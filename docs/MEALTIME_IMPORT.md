@@ -60,3 +60,14 @@ The backend currently pins better-sqlite3 9.x and Docker uses Node20. On this Ma
 - Two additional development privacy tests passed: the ZIP is denied by Vite (regular and /@fs URLs), and .local is excluded from Git and Docker context.
 - With MEALTIME_OFF_LIVE=1 during the isolated browser run, the real NutriTrace proxy successfully read product6111035000058 from Open Food Facts. No food or diary was created by this external read.
 - Docker source-import wiring is covered by existing tests; the shared recipe helper is explicitly copied into the runtime image. Docker containers, real server deployment, SMTP, physical barcode cameras and native Android/iOS were not executed as part of this change.
+
+
+## Publishing this fork (2026-11-30 correction)
+
+The fork's root Compose now builds `nutritrace-mealtime:local` from its own Dockerfile with `pull_policy: build`, instead of downloading the unmodified official image. DB/upload volumes, container paths, port3001 and runtime environment are unchanged. Nested node_modules are excluded from the Docker context so a Mac SQLite binary cannot replace the container's Linux dependencies.
+
+In Coolify, the Git source must be `zgurea1/nutritrace`, branch `feature/mealtime-notebook`. For Compose strategy, use `/docker-compose.yml` and reload the Compose definition from Git. For Dockerfile strategy, use `/Dockerfile` and internal port3001. Keep the exact existing DB/upload mounts and JWT_SECRET; do not recreate volumes or regenerate secrets. If the resource is a prebuilt-image service, merely pushing Git cannot update it: the operator needs to configure a source build, preserving those mounts first.
+
+On2026-11-30, read-only checks of the supplied staging site returned HTTP200 and auth status `active:true`, `setup_required:false`. Its public JS bundle did not contain the MealTime importer or recipe envelope, confirming it still served an older frontend. No login, user data, DB, role, domain or server configuration was changed during these checks. The URL fragment `#/wizard` alone is not a server setup status; open the root `/#/` for the existing normal login flow after the correct build is published.
+
+Validated with the official standalone Docker Compose CLI: source image/build policy selected; every other resolved service setting, including volumes, environment and ports, equals the previous configuration. Docker Engine/deployment was not run.

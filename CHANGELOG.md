@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Build this MealTime fork from source in Compose instead of pulling upstream NutriTrace. Existing database/upload mounts and runtime settings are preserved.
+
 ### Added
 
 - Personal MealTime notebook ZIP import with preview, duplicate/conflict protection, private photographs, full preparation text and declared nutrition/unknown-weight handling. Existing Open Food Facts and normal recipe workflows are retained. See `docs/MEALTIME_IMPORT.md`.

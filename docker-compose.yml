@@ -1,6 +1,11 @@
 services:
   nutritrace:
-    image: ghcr.io/traceapps/nutritrace:latest
+    # This fork contains the MealTime importer: build its source, not upstream latest.
+    image: nutritrace-mealtime:local
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: nutritrace
     ports:
       - "3001:3001"
