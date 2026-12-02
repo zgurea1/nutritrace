@@ -12,6 +12,7 @@
   import Sheet       from '../components/ui/Sheet.svelte';
   import FoodDetailSheet from '../components/ui/FoodDetailSheet.svelte';
   import UnitPicker  from '../components/ui/UnitPicker.svelte';
+  import RecipeDiaryQuantity from '../components/foods/RecipeDiaryQuantity.svelte';
   import { portal } from '../lib/portal.js';
   import { decimalInput, parseDecimal } from '../lib/decimal-input.js';
   import { scaleFactor as _unitScaleFactor, unitSystem as _unitSystem, amountAndUnit } from '../lib/units.js';
@@ -519,32 +520,29 @@
   // already typing in another field.
   let _searchInputEl = null;
   let promptUnit = 'g';
-  let recipeAmountMode = 'serving';
-  let recipeAmountText = '1';
-  let recipeServingWeight = '';
+  let recipeMeasurement = null;
   const isMealTimeRecipe = food => food?.is_recipe && food.source_app === 'mealtime';
   $: promptIsMealTime = isMealTimeRecipe(promptFood);
-  $: promptDiaryRecipe = promptIsMealTime
-    ? diaryRecipeAmount(promptFood, recipeAmountMode, parseDecimal(recipeAmountText),
-      recipeAmountMode === 'g' ? parseDecimal(recipeServingWeight) : null)
-    : null;
+  $: promptDiaryRecipe = promptIsMealTime ? measuredDiaryRecipe(promptFood, recipeMeasurement) : null;
   $: promptNotes = recipeDisplayNotes(promptFood?.notes);
+
+  function defaultRecipeMeasurement(food) {
+    const hasWeight = food.unit === 'g';
+    return { mode: hasWeight ? 'g' : 'serving', amount: hasWeight ? String(food.portion) : '1', servingWeight: '' };
+  }
+
+  function measuredDiaryRecipe(food, measurement) {
+    const { mode, amount, servingWeight } = measurement;
+    return diaryRecipeAmount(food, mode, parseDecimal(amount), mode === 'g' ? parseDecimal(servingWeight) : null);
+  }
 
   function openQtyPrompt(food) {
     promptFood = food;
     promptServings = 1;
     promptPortion = food.portion || 100;
     promptUnit = food.unit || 'g';
-    recipeAmountMode = food.unit === 'g' ? 'g' : 'serving';
-    recipeAmountText = recipeAmountMode === 'g' ? String(food.portion) : '1';
-    recipeServingWeight = '';
+    recipeMeasurement = defaultRecipeMeasurement(food);
     showQtyPrompt = true;
-  }
-
-  function selectRecipeAmountMode(mode) {
-    if (recipeAmountMode === mode) return;
-    recipeAmountMode = mode;
-    recipeAmountText = mode === 'g' ? (promptFood.unit === 'g' ? String(promptFood.portion) : '') : '1';
   }
 
   // Reactive nutrition preview for the qty prompt — recomputes whenever
@@ -583,7 +581,10 @@
   // Multi-select (pick mode only)
   let selectedFoods = new Set();      // Set<food object reference>
   let showMultiPortionSheet = false;
-  let multiPortionItems = [];         // [{ food, portion, unit, servings }]
+  let multiPortionItems = [];
+  $: multiRecipeAmounts = multiPortionItems.map(item =>
+    item.measurement ? measuredDiaryRecipe(item.food, item.measurement) : null);
+  $: multiPortionsValid = multiPortionItems.every((item, i) => !item.measurement || multiRecipeAmounts[i]);
   let _multiPortionSheetEl = null;
   // Same autofocus + Enter-submit treatment as the single qty prompt (#170).
   // Query the first portion input inside the sheet root after mount so we
@@ -595,7 +596,7 @@
   function _onMultiPortionKey(e) {
     if (e.key !== 'Enter') return;
     const t = e.target;
-    if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+    if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.tagName === 'BUTTON')) return;
     e.preventDefault();
     if (!multiAdding) confirmMultiPortionSheet();
   }
@@ -1341,12 +1342,13 @@
     foods = await _resolveOffPicks(foods);
     if (!foods.length) return;
 
-    if ($diaryPromptQuantity) {
+    if ($diaryPromptQuantity || foods.some(isMealTimeRecipe)) {
       multiPortionItems = foods.map(food => ({
         food,
         portion: food.portion || 100,
         unit: food.unit || 'g',
         servings: 1,
+        measurement: isMealTimeRecipe(food) ? defaultRecipeMeasurement(food) : null,
       }));
       showMultiPortionSheet = true;
       return;
@@ -1362,9 +1364,14 @@
   }
 
   async function confirmMultiPortionSheet() {
-    if (multiAdding) return;
+    if (multiAdding || !multiPortionsValid) return;
+    const recipeAmounts = multiRecipeAmounts;
     multiAdding = true;
-    for (const item of multiPortionItems) {
+    for (const [index, item] of multiPortionItems.entries()) {
+      if (item.measurement) {
+        await _addFoodToDiaryNoNav(recipeAmounts[index], 1);
+        continue;
+      }
       const origPortion = parseFloat(item.food.portion) || 100;
       const origUnit    = item.food.unit || 'g';
       const newPortion  = parseDecimal(item.portion) || origPortion;
@@ -2696,7 +2703,7 @@
     {#each multiPortionItems as item, i}
       {@const notes = recipeDisplayNotes(item.food.notes)}
       {#if i > 0}<div style="height:1px;background:var(--border);margin:12px 0"></div>{/if}
-      <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="multi-portion-item" style="display:flex;flex-direction:column;gap:10px">
         <span style="font-size:13px;font-weight:600;color:var(--text-1)">{item.food.name}</span>
         {#if notes.trim()}
           <div class="qty-notes qty-notes-compact">
@@ -2704,28 +2711,28 @@
             <span class="qty-notes-text">{notes}</span>
           </div>
         {/if}
-        <div style="display:flex;gap:10px">
-          <div style="flex:1">
-            <label class="form-label" style="font-size:11px;color:var(--text-3);display:block;margin-bottom:5px">{$_('foods_deep.serving_size')}</label>
-            <input class="input" type="text" inputmode="decimal" use:decimalInput bind:value={item.portion} data-field="portion" style="font-size:16px;width:100%" />
-          </div>
-          <div style="width:100px">
-            <label class="form-label" style="font-size:11px;color:var(--text-3);display:block;margin-bottom:5px">Unit</label>
-            {#if isMealTimeRecipe(item.food)}
-              <span>{item.unit === 'g' ? 'g' : $_('mealtime.serving_unit')}</span>
-            {:else}
+        {#if item.measurement}
+          <RecipeDiaryQuantity food={item.food} bind:measurement={item.measurement} />
+        {:else}
+          <div style="display:flex;gap:10px">
+            <div style="flex:1">
+              <label class="form-label" style="font-size:11px;color:var(--text-3);display:block;margin-bottom:5px">{$_('foods_deep.serving_size')}</label>
+              <input class="input" type="text" inputmode="decimal" use:decimalInput bind:value={item.portion} data-field="portion" style="font-size:16px;width:100%" />
+            </div>
+            <div style="width:100px">
+              <label class="form-label" style="font-size:11px;color:var(--text-3);display:block;margin-bottom:5px">Unit</label>
               <UnitPicker bind:value={item.unit} />
-            {/if}
+            </div>
+            <div style="width:72px">
+              <label class="form-label" style="font-size:11px;color:var(--text-3);display:block;margin-bottom:5px">{$_('foods_deep.servings')}</label>
+              <input class="input" type="text" inputmode="decimal" use:decimalInput bind:value={item.servings} data-field="servings" style="font-size:16px;width:100%" />
+            </div>
           </div>
-          <div style="width:72px">
-            <label class="form-label" style="font-size:11px;color:var(--text-3);display:block;margin-bottom:5px">{$_('foods_deep.servings')}</label>
-            <input class="input" type="text" inputmode="decimal" use:decimalInput bind:value={item.servings} data-field="servings" style="font-size:16px;width:100%" />
-          </div>
-        </div>
+        {/if}
       </div>
     {/each}
     <button class="btn btn-primary w-full" style="margin-top:16px"
-      on:click={confirmMultiPortionSheet} disabled={multiAdding}>
+      on:click={confirmMultiPortionSheet} disabled={multiAdding || !multiPortionsValid}>
       {#if multiAdding}
         <span class="material-symbols-rounded spin" style="font-size:18px">refresh</span>
       {:else}
@@ -2768,27 +2775,7 @@
       </div>
     {/if}
     {#if promptIsMealTime}
-      <div style="display:flex;gap:8px">
-        <button type="button" class="btn" class:btn-primary={recipeAmountMode === 'g'}
-          aria-pressed={recipeAmountMode === 'g'} on:click={() => selectRecipeAmountMode('g')}>
-          {$_('mealtime.diary_grams')}
-        </button>
-        <button type="button" class="btn" class:btn-primary={recipeAmountMode === 'serving'}
-          aria-pressed={recipeAmountMode === 'serving'} on:click={() => selectRecipeAmountMode('serving')}>
-          {$_('mealtime.serving_unit')}
-        </button>
-      </div>
-      {#if recipeAmountMode === 'g' && promptFood.unit !== 'g'}
-        <label>
-          <span class="form-label">{$_('mealtime.diary_weighed_serving')}</span>
-          <input class="input" type="text" inputmode="decimal" use:decimalInput bind:value={recipeServingWeight} />
-        </label>
-      {/if}
-      <label>
-        <span class="form-label">{recipeAmountMode === 'g' ? $_('mealtime.diary_eaten_grams') : $_('foods_deep.num_servings')}</span>
-        <input class="input" type="text" inputmode="decimal" use:decimalInput
-          bind:value={recipeAmountText} bind:this={_qtyPromptPortionEl} />
-      </label>
+      <RecipeDiaryQuantity food={promptFood} bind:measurement={recipeMeasurement} bind:amountInput={_qtyPromptPortionEl} />
     {:else}
     <!-- Quick-pick chips for per-food alt_units (slice/cookie/bottle).
          Tapping fills portion=1 + unit=abbr so the user gets the right

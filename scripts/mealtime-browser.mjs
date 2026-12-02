@@ -107,8 +107,42 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     assert.equal(diaryItem?.unit, 'g');
     assert.equal(diaryItem?.nutrition.calories, 94.5);
     assert.equal(diaryItem?.notes, 'Browser diary note');
+    const knownRecipe = db.prepare("SELECT * FROM meals WHERE user_id=? AND source_app='mealtime' AND unit='g' LIMIT 1").get(row.user_id);
+    assert.ok(knownRecipe?.portion > 0);
+    await page.evaluate(() => { location.hash = '/foods?pick=1&meal=0&date=2026-11-26'; });
+    await page.getByText('Recipes', { exact: true }).first().click();
+    for (const name of [knownRecipe.name, row.name]) {
+      await page.locator('li.food-item').filter({ has: page.getByText(name, { exact: true }) })
+        .getByRole('button', { name: 'Select', exact: true }).click();
+    }
+    await page.locator('.pick-confirm-btn').click();
+    const knownRow = page.locator('.multi-portion-item').filter({ hasText: knownRecipe.name });
+    const unknownRow = page.locator('.multi-portion-item').filter({ hasText: row.name });
+    await knownRow.getByRole('button', { name: 'servings', exact: true }).click();
+    await knownRow.getByRole('textbox', { name: 'Number of Servings', exact: false }).fill('0.5');
+    await unknownRow.getByRole('button', { name: 'Grams', exact: true }).click();
+    await unknownRow.getByRole('textbox', { name: 'Amount eaten (g)' }).fill('150');
+    const addBatch = page.getByRole('button', { name: 'Add 2 Items to Diary', exact: true });
+    assert.equal(await addBatch.isDisabled(), true);
+    await unknownRow.getByRole('textbox', { name: 'Weight of one cooked serving (g)' }).fill('300');
+    await addBatch.click();
+    const batchDeadline = Date.now() + 5000;
+    let logged = [];
+    while (Date.now() < batchDeadline && logged.length < 2) {
+      const entry = db.prepare('SELECT items FROM diary WHERE date=?').get('2026-11-26');
+      if (entry) logged = JSON.parse(entry.items);
+      if (logged.length < 2) await delay(50);
+    }
+    assert.equal(logged.length, 2);
+    const knownItem = logged.find(item => item.name === knownRecipe.name);
+    const unknownItem = logged.find(item => item.name === row.name);
+    assert.equal(knownItem?.portion, knownRecipe.portion / 2);
+    assert.equal(knownItem?.nutrition.calories, JSON.parse(knownRecipe.nutrition).calories / 2);
+    assert.equal(unknownItem?.portion, 150);
+    assert.equal(unknownItem?.unit, 'g');
+    assert.equal(unknownItem?.nutrition.calories, 94.5);
     assert.deepEqual(errors, []);
-    console.log('PASS Chromium 390px: private photo, full ingredients/preparation, no invented grams, repeat saves preserve declared nutrition, owner access settings, no manual import UI.');
+    console.log('PASS Chromium 390px: private photo, full ingredients/preparation, no invented grams, repeat saves preserve declared nutrition, owner access, and independent gram/serving selection in a mixed recipe batch.');
   } finally {
     await browser?.close();
     if (child.exitCode === null) { const exited = once(child, 'exit'); child.kill('SIGTERM'); await exited; }
