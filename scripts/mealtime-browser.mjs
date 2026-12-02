@@ -144,6 +144,27 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     assert.equal(unknownItem?.portion, 150);
     assert.equal(unknownItem?.unit, 'g');
     assert.equal(unknownItem?.nutrition.calories, 94.5);
+    const peppers = db.prepare("SELECT name FROM meals WHERE user_id=? AND source_external_id='pranz_28'").get(row.user_id);
+    await page.evaluate(() => { location.hash = '/foods?pick=1&meal=0&date=2026-11-27'; });
+    await page.getByText('Recipes', { exact: true }).first().click();
+    const pepperRow = page.locator('li.food-item').filter({ has: page.getByText(peppers.name, { exact: true }) });
+    await pepperRow.getByRole('button', { name: 'Select', exact: true }).click();
+    await page.locator('.pick-confirm-btn').click();
+    const quantity = page.getByRole('textbox', { name: 'Grams', exact: true });
+    await quantity.waitFor();
+    assert.equal(await quantity.inputValue(), '320');
+    assert.equal(await page.getByRole('textbox', { name: 'Weight of one cooked serving (g)' }).count(), 0);
+    await quantity.fill('160');
+    await page.getByRole('button', { name: 'Add to Diary', exact: true }).click();
+    const selectedDeadline = Date.now() + 5000;
+    let selectedItem;
+    while (Date.now() < selectedDeadline && !selectedItem) {
+      const entry = db.prepare('SELECT items FROM diary WHERE date=?').get('2026-11-27');
+      if (entry) selectedItem = JSON.parse(entry.items).find(item => item.name === peppers.name);
+      if (!selectedItem) await delay(50);
+    }
+    assert.equal(selectedItem?.portion, 160);
+    assert.equal(selectedItem?.nutrition.calories, 202.5);
     assert.deepEqual(errors, []);
     console.log('PASS Chromium 390px: private photo, full ingredients/preparation, no invented grams, repeat saves preserve declared nutrition, owner access, and independent gram/serving selection in a mixed recipe batch.');
   } finally {

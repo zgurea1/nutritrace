@@ -537,6 +537,7 @@
   }
 
   function openQtyPrompt(food) {
+    food = resolveRecipeWeight(food);
     promptFood = food;
     promptServings = 1;
     promptPortion = food.portion || 100;
@@ -1343,6 +1344,11 @@
     // Foods & Recipes: if prompt setting on, show single stacked portion sheet
     foods = await _resolveOffPicks(foods);
     if (!foods.length) return;
+    foods = foods.map(resolveRecipeWeight);
+    if (foods.length === 1 && isMealTimeRecipe(foods[0])) {
+      openQtyPrompt(foods[0]);
+      return;
+    }
 
     if ($diaryPromptQuantity || foods.some(isMealTimeRecipe)) {
       multiPortionItems = foods.map(food => ({
