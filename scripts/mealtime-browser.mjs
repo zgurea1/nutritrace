@@ -45,7 +45,7 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     await page.getByRole('textbox', { name: 'Ingredients — one per line' }).waitFor();
     const input = page.getByLabel('Total cooked weight (g), when measured');
     assert.equal(await input.inputValue(), '');
-    await page.getByText('Cooked weight is unknown.', { exact: false }).waitFor();
+    await page.getByText('1 serving', { exact: true }).waitFor();
     const image = page.locator('img.photo-preview-img');
     await image.waitFor(); assert.ok(await image.evaluate(i => i.complete && i.naturalWidth > 0));
     const servings = page.locator('input[type="number"][min="1"]').first();

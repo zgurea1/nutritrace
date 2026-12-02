@@ -2337,6 +2337,8 @@
     }
   },
   "mealtime": {
+    "one_serving": "1 serving",
+    "per_serving": "per serving",
     "diary_grams": "Grams",
     "diary_weighed_serving": "Weight of one cooked serving (g)",
     "diary_eaten_grams": "Amount eaten (g)",

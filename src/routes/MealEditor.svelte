@@ -819,6 +819,11 @@
 
   let showAllNutrients = false;
   $: totals = notebook ? notebook.nutrition : Nutrition.sum((meal.items||[]).map(i => Nutrition.calculate(i)));
+  $: nutritionServings = notebook ? Math.max(1, Number(recipeYields) || 1) : 1;
+  $: perServingNutrition = notebook
+    ? Object.fromEntries(Object.entries(totals).map(([key, value]) => [key, value / nutritionServings]))
+    : totals;
+
 
   // ── Category chips ─────────────────────────────────────────────────────────
   function toggleCat(cat) {
@@ -1019,11 +1024,25 @@
     {#if notebook || meal.items.length > 0}
       <div class="card editor-card">
         <div class="editor-card-title">{$_('meal_editor.card_nutrition_totals')}</div>
-        {#each _orderedNutriments.filter(n => (showAllNutrients ? true : _isVisibleByDefault(n)) && (notebook ? totals[n.id] != null : totals[n.id])) as n}
+        {#if notebook}
+          <p class="text-3 recipe-serving-summary">
+            {$_('mealtime.one_serving')}{String(recipeAmount ?? '').trim() ? ` · ${amountAndUnit(Math.round(parseDecimal(recipeAmount) / nutritionServings * 10) / 10, 'g')}` : ''}
+          </p>
+          {#if editingNotebook}
+            <div class="recipe-serving-fields">
+              <label for="mealtime-final-weight">{$_('mealtime.final_weight')}</label>
+              <input id="mealtime-final-weight" class="input" type="text" inputmode="decimal"
+                use:decimalInput bind:value={recipeAmount} placeholder={$_('mealtime.unknown_weight')} />
+              <label for="mealtime-yields">{$_('meal_editor.servings.yields_hint')}</label>
+              <input id="mealtime-yields" class="input" type="number" min="1" step="1" bind:value={recipeYields} />
+            </div>
+          {/if}
+        {/if}
+        {#each _orderedNutriments.filter(n => (showAllNutrients ? true : _isVisibleByDefault(n)) && (notebook ? perServingNutrition[n.id] != null : perServingNutrition[n.id])) as n}
           {@const _kjMode = n.id === 'calories' && $energyUnit === 'kJ'}
           <div style="display:flex;justify-content:space-between;padding:4px 0">
-            <span class="text-sm">{_kjMode ? 'Energy' : n.label}</span>
-            <span class="text-sm font-medium">{_kjMode ? Math.round(totals[n.id] * 4.184) : Math.round(totals[n.id]*10)/10} {_kjMode ? 'kJ' : n.unit}</span>
+            <span class="text-sm">{_kjMode ? 'Energy' : n.label}{#if notebook && n.id === 'calories'} ({$_('mealtime.per_serving')}){/if}</span>
+            <span class="text-sm font-medium">{_kjMode ? Math.round(perServingNutrition[n.id] * 4.184) : Math.round(perServingNutrition[n.id]*10)/10} {_kjMode ? 'kJ' : n.unit}</span>
           </div>
         {/each}
         <button class="btn btn-ghost w-full" style="margin-top:8px"
@@ -1178,7 +1197,7 @@
     {/if}
 
     <!-- Recipe servings: total weight + yields -->
-    {#if isRecipe}
+    {#if isRecipe && !notebook}
       <div class="card editor-card">
         <div class="editor-card-title">{$_('meal_editor.servings.title')}</div>
         {#if notebook}
@@ -1354,11 +1373,25 @@
     {#if notebook || meal.items.length > 0}
       <div class="card editor-card">
         <div class="editor-card-title">{$_('meal_editor.card_nutrition_totals')}</div>
-        {#each _orderedNutriments.filter(n => (showAllNutrients ? true : _isVisibleByDefault(n)) && (notebook ? totals[n.id] != null : totals[n.id])) as n}
+        {#if notebook}
+          <p class="text-3 recipe-serving-summary">
+            {$_('mealtime.one_serving')}{String(recipeAmount ?? '').trim() ? ` · ${amountAndUnit(Math.round(parseDecimal(recipeAmount) / nutritionServings * 10) / 10, 'g')}` : ''}
+          </p>
+          {#if editingNotebook}
+            <div class="recipe-serving-fields">
+              <label for="mealtime-final-weight">{$_('mealtime.final_weight')}</label>
+              <input id="mealtime-final-weight" class="input" type="text" inputmode="decimal"
+                use:decimalInput bind:value={recipeAmount} placeholder={$_('mealtime.unknown_weight')} />
+              <label for="mealtime-yields">{$_('meal_editor.servings.yields_hint')}</label>
+              <input id="mealtime-yields" class="input" type="number" min="1" step="1" bind:value={recipeYields} />
+            </div>
+          {/if}
+        {/if}
+        {#each _orderedNutriments.filter(n => (showAllNutrients ? true : _isVisibleByDefault(n)) && (notebook ? perServingNutrition[n.id] != null : perServingNutrition[n.id])) as n}
           {@const _kjMode = n.id === 'calories' && $energyUnit === 'kJ'}
           <div style="display:flex;justify-content:space-between;padding:4px 0">
-            <span class="text-sm">{_kjMode ? 'Energy' : n.label}</span>
-            <span class="text-sm font-medium">{_kjMode ? Math.round(totals[n.id] * 4.184) : Math.round(totals[n.id]*10)/10} {_kjMode ? 'kJ' : n.unit}</span>
+            <span class="text-sm">{_kjMode ? 'Energy' : n.label}{#if notebook && n.id === 'calories'} ({$_('mealtime.per_serving')}){/if}</span>
+            <span class="text-sm font-medium">{_kjMode ? Math.round(perServingNutrition[n.id] * 4.184) : Math.round(perServingNutrition[n.id]*10)/10} {_kjMode ? 'kJ' : n.unit}</span>
           </div>
         {/each}
         <button class="btn btn-ghost w-full" style="margin-top:8px"
@@ -1574,6 +1607,8 @@
 {/if}
 
 <style>
+  .recipe-serving-summary { margin: 0 0 12px; }
+  .recipe-serving-fields { display: grid; gap: 8px; margin-bottom: 16px; }
   .recipe-reading { max-width: 820px; margin: 0 auto; display: grid; gap: 16px; }
   .recipe-reading-photo { width: 100%; max-height: 420px; object-fit: cover; border-radius: var(--radius-lg); }
   .recipe-reading h3 { margin: 0 0 14px; }
