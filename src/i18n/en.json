@@ -2364,5 +2364,40 @@
     "not_installed": "The private notebook must be installed once on the server by the operator. No import in the app is needed.",
     "save_access": "Save access",
     "access_saved": "Library access updated."
+  },
+  "regional_ui": {
+    "formats": "Language & Formats",
+    "formats_help": "Interface language and how dates and times are shown.",
+    "units": "Units",
+    "units_help": "Unit choices apply everywhere the value shows."
+  },
+  "recipe_ui": {
+    "title": "Recipe",
+    "edit": "Edit",
+    "show_all": "Show all nutrients",
+    "show_less": "Show less",
+    "photo_camera": "Camera",
+    "upload": "Upload",
+    "name": "Name",
+    "new_recipe": "New Recipe",
+    "new_meal": "New Meal",
+    "edit_recipe": "Edit Recipe",
+    "edit_meal": "Edit Meal",
+    "add_items": "Add {count} Items to Diary"
+  },
+  "recipe_tabs": {
+    "meals": "Meals",
+    "recipes": "Recipes"
+  },
+  "nutrient_labels": {
+    "energy": "Energy",
+    "calories": "Calories",
+    "proteins": "Protein",
+    "fat": "Fat",
+    "carbohydrates": "Carbs",
+    "fiber": "Fiber",
+    "sugars": "Sugars",
+    "sodium": "Sodium",
+    "salt": "Salt"
   }
 }

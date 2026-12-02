@@ -1,0 +1,672 @@
+{
+  "nav": {
+    "diary": "Jurnal",
+    "foods": "Alimente",
+    "wellness": "Stare de bine",
+    "statistics": "Statistici",
+    "goals": "Obiective",
+    "settings": "Setări"
+  },
+  "routes": {
+    "diary": {
+      "title": "Jurnal"
+    },
+    "foods": {
+      "title": "Alimente"
+    },
+    "wellness": {
+      "title": "Stare de bine"
+    },
+    "statistics": {
+      "title": "Statistici"
+    },
+    "goals": {
+      "title": "Obiective"
+    },
+    "settings": {
+      "title": "Setări"
+    }
+  },
+  "common": {
+    "sign_out": "Deconectare",
+    "log_out": "Deconectare",
+    "signing_out": "Se deconectează…",
+    "experimental": "Experimental",
+    "hide": "Ascunde",
+    "save": "Salvează",
+    "saving": "Se salvează…",
+    "cancel": "Anulează",
+    "back": "Înapoi",
+    "close": "Închide",
+    "delete": "Șterge",
+    "signed_in": "Autentificat",
+    "signed_out": "Deconectat",
+    "linked": "Conectat",
+    "unlinked": "Deconectat",
+    "admin": "administrator",
+    "errors": {
+      "cant_reach_server": "Conexiunea la server a eșuat",
+      "failed": "Operațiunea a eșuat",
+      "unlink_failed": "Deconectarea a eșuat",
+      "save_failed": "Salvarea a eșuat",
+      "delete_failed": "Ștergerea a eșuat",
+      "name_required": "Denumirea este obligatorie",
+      "network_error_upload": "Eroare de conexiune la încărcare",
+      "voice_unsupported": "Acest browser nu acceptă introducerea vocală",
+      "cant_start_mic": "Microfonul nu a putut fi pornit"
+    }
+  },
+  "sync": {
+    "retry": "Reîncearcă"
+  },
+  "settings": {
+    "appearance": {
+      "section": "Aspect",
+      "theme": "Temă"
+    },
+    "regional": {
+      "section": "Limbă și unități",
+      "language": "Limbă",
+      "date_format": "Formatul datei",
+      "time_format": "Formatul orei",
+      "energy": "Energie",
+      "weight": "Greutate",
+      "height": "Înălțime",
+      "circumference": "Circumferință",
+      "distance": "Distanță",
+      "temperature": "Temperatură",
+      "time_12h": "12 ore (AM/PM)",
+      "time_24h": "24 de ore"
+    },
+    "diary": {
+      "section": "Jurnal"
+    },
+    "water": {
+      "section": "Apă"
+    },
+    "foods": {
+      "section": "Alimente"
+    },
+    "categories": {
+      "section": "Categorii"
+    },
+    "body_stats": {
+      "section": "Măsurători corporale"
+    },
+    "statistics": {
+      "section": "Statistici",
+      "categories": "Categorii"
+    },
+    "connected_services": {
+      "off": {
+        "auto_refresh_off": "Dezactivat"
+      }
+    },
+    "notifications": {
+      "section": "Notificări"
+    },
+    "wellness": {
+      "section": "Stare de bine"
+    },
+    "users": {
+      "username": "Nume de utilizator",
+      "role_admin": "administrator",
+      "delete": "Șterge",
+      "reset_password": "Resetare parolă",
+      "save": "Salvează",
+      "err_passwords_mismatch": "Parolele nu coincid",
+      "err_could_not_reach_server": "Conexiunea la server a eșuat",
+      "hide": "Ascunde"
+    },
+    "importExport": {
+      "section": "Import și export"
+    },
+    "support": {
+      "section": "Suport"
+    },
+    "about": {
+      "section": "Despre aplicație"
+    }
+  },
+  "updates": {
+    "last_checked_never": "Niciodată"
+  },
+  "login": {
+    "subtitle": "Autentifică-te în cont",
+    "username": "Nume de utilizator",
+    "username_placeholder": "Introdu numele de utilizator",
+    "password": "Parolă",
+    "password_placeholder": "Introdu parola",
+    "sign_in": "Autentificare",
+    "signing_in": "Se autentifică…",
+    "forgot_password": "Ai uitat parola?",
+    "locked_out": "Nu poți accesa contul?",
+    "sso_sign_in_with": "Autentificare cu {provider}",
+    "sso_or": "sau",
+    "no_signin_methods": "Nu există metode de autentificare disponibile. Contactează administratorul.",
+    "biometric": {
+      "sign_in_button": "Autentificare biometrică",
+      "prompt": "Autentifică-te în NutriTrace",
+      "no_saved": "Autentifică-te mai întâi folosind parola.",
+      "expired": "Autentificarea salvată a expirat. Folosește parola.",
+      "failed": "Autentificarea biometrică a eșuat. Folosește parola."
+    },
+    "errors": {
+      "failed": "Autentificarea a eșuat"
+    }
+  },
+  "forgot_password": {
+    "title": "Resetare parolă",
+    "intro": "Introdu adresa de e-mail pentru a primi un link de resetare a parolei.",
+    "email_label": "Adresă de e-mail",
+    "send_link": "Trimite linkul de resetare",
+    "sending": "Se trimite…",
+    "back_to_signin": "Înapoi la autentificare",
+    "sent": "Dacă există un cont pentru <strong>{email}</strong>, a fost trimis un link de resetare. Verifică e-mailul."
+  },
+  "reset_password": {
+    "title": "Parolă nouă",
+    "verifying": "Se verifică linkul…",
+    "invalid_link": "Linkul de resetare este invalid sau a expirat.",
+    "request_new": "Solicită un link nou",
+    "success": "Parola a fost actualizată. Se redirecționează…",
+    "set_for": "Setează o parolă nouă pentru <strong>{username}</strong>",
+    "new_password": "Parolă nouă",
+    "confirm_password": "Confirmă parola",
+    "password_placeholder": "Minimum 8 caractere, majusculă, minusculă, cifră și simbol",
+    "submit": "Setează parola nouă",
+    "saving": "Se salvează…",
+    "errors": {
+      "required": "Parola este obligatorie",
+      "mismatch": "Parolele nu coincid",
+      "failed": "Resetarea a eșuat"
+    }
+  },
+  "native_setup": {
+    "back": "Înapoi",
+    "or": "sau",
+    "username": "Nume de utilizator",
+    "password": "Parolă",
+    "signing_in": "Se autentifică…",
+    "sign_in": "Autentificare",
+    "errors": {
+      "login_failed": "Autentificarea a eșuat"
+    }
+  },
+  "profile": {
+    "title": "Profil",
+    "security": "Securitate"
+  },
+  "wizard": {
+    "usermgmt": {
+      "username_placeholder": "administrator",
+      "nickname_placeholder": "Opțional",
+      "full_name_placeholder": "Opțional"
+    },
+    "height": {
+      "label": "Înălțime"
+    }
+  },
+  "diary": {
+    "add_food": "Adaugă aliment",
+    "quick_calories": {
+      "add": "Adaugă",
+      "adding": "Se adaugă…",
+      "cancel": "Anulează"
+    },
+    "nav": {
+      "previous_day": "Ziua precedentă",
+      "next_day": "Ziua următoare",
+      "jump_to_date": "Alege data"
+    },
+    "actions": {
+      "cancel_selection": "Anulează selecția",
+      "delete_selected": "Șterge selecția",
+      "log_water": "Înregistrează apa",
+      "nutrition_summary": "Rezumat nutrițional",
+      "mark_day_complete": "Marchează ziua încheiată",
+      "unmark_day_complete": "Redeschide ziua",
+      "body_stats": "Măsurători corporale"
+    },
+    "day_complete": {
+      "marked_toast": "Zi marcată ca încheiată",
+      "unmarked_toast": "Zi redeschisă",
+      "error_toast": "Starea zilei nu a putut fi actualizată",
+      "status": {
+        "today": "Astăzi",
+        "yesterday": "Ieri",
+        "progress": "{done} din {total} mese înregistrate",
+        "mark_complete": "Marchează ziua încheiată",
+        "closed_headline": "Zi încheiată",
+        "closed_at": "Încheiată la {time}",
+        "reopen": "Redeschide"
+      }
+    },
+    "toast": {
+      "body_stats_saved": "Măsurători salvate",
+      "updated": "Actualizat",
+      "item_removed": "Element eliminat",
+      "activity_removed": "Activitate eliminată"
+    },
+    "empty": {
+      "tap_to_add_food": "Apasă pentru a adăuga un aliment"
+    },
+    "server_error": {
+      "unreachable": "Conexiunea la server a eșuat —",
+      "retry": "Reîncearcă"
+    },
+    "water": {
+      "custom": "Personalizat",
+      "add": "Adaugă",
+      "remove": "Elimină"
+    },
+    "edit_item": {
+      "save": "Salvează",
+      "remove_ingredient": "Elimină ingredientul",
+      "remove_qc_entry": "Elimină înregistrarea"
+    },
+    "errors": {
+      "note_save_failed": "Salvarea notiței a eșuat",
+      "name_required": "Introdu o denumire",
+      "nothing_to_save": "Nicio modificare de salvat",
+      "activity_save_failed": "Activitatea nu a putut fi salvată",
+      "activity_delete_failed": "Activitatea nu a putut fi ștearsă"
+    },
+    "activity": {
+      "section": "Activitate",
+      "tap_to_add": "Apasă pentru a adăuga o activitate",
+      "add": "Adaugă activitate",
+      "add_to_diary": "Adaugă în jurnal",
+      "save_changes": "Salvează modificările",
+      "title_add": "Adaugă activitate",
+      "title_edit": "Editează activitatea",
+      "field_name": "Activitate",
+      "field_kcal": "Calorii consumate prin mișcare",
+      "field_duration": "Durată",
+      "field_duration_placeholder": "minute",
+      "field_distance": "Distanță",
+      "field_optional": "(opțional)",
+      "saving": "Se adaugă…",
+      "estimated_short": "aprox.",
+      "save_as_template": "Salvează ca șablon",
+      "suggest": {
+        "templates": "Șabloane",
+        "past_entries": "Înregistrări anterioare",
+        "template_badge": "Șablon"
+      },
+      "browse": {
+        "title": "Explorează activitățile",
+        "search_placeholder": "Caută în toate activitățile",
+        "all_categories": "Toate categoriile"
+      },
+      "actions": {
+        "edit": "Editează",
+        "delete": "Șterge"
+      },
+      "errors": {
+        "name_required": "Denumirea este obligatorie",
+        "kcal_required": "Caloriile sunt obligatorii"
+      }
+    }
+  },
+  "foods": {
+    "off_no_values_listed": "Valorile lipsesc",
+    "category_all": "Toate",
+    "saved_meals": "Mese salvate",
+    "search_empty_hint": "Încearcă să cauți în Open Food Facts sau USDA",
+    "multi_portion_sheet": "Cantități pentru {count} produse",
+    "add_to_diary": "Adaugă în jurnal",
+    "tier": {
+      "reset": "Resetează",
+      "off_high": "Ridicată",
+      "off_medium": "Medie",
+      "off_low": "Scăzută",
+      "off_unknown": "Necunoscut",
+      "usda_experimental": "Experimental"
+    },
+    "search_placeholder": "Caută alimente sau scanează codul de bare…",
+    "scan_barcode": "Scanează codul de bare",
+    "add_new": "Adaugă",
+    "n_selected": "{n} selectate",
+    "add_n": "Adaugă {n}",
+    "adding": "Se adaugă…",
+    "add_selected_to_diary": "Adaugă selecția în jurnal",
+    "search_in": "Caută în {source}",
+    "searching_in": "Se caută în {source}…",
+    "no_results_in": "Niciun rezultat în {source}",
+    "looking_up_barcode": "Se caută codul de bare",
+    "detail": {
+      "edit": "Editează",
+      "edit_aria": "Editează alimentul",
+      "add_to_diary": "Adaugă în jurnal",
+      "add_to_diary_aria": "Adaugă în jurnal",
+      "add_to_which_meal": "La ce masă adaugi?",
+      "per_serving": "pe porție",
+      "barcode": "Cod de bare",
+      "added_to": "Adăugat la {meal}",
+      "delete_aria": "Șterge alimentul",
+      "delete_confirm_title": "Ștergi acest aliment?",
+      "deleted": "Aliment șters"
+    },
+    "sources": {
+      "local": "Proprii",
+      "from_others": "De la alții",
+      "all": "Toate",
+      "shared": "Partajate"
+    },
+    "all_mode": {
+      "search_hint": "Caută în toate sursele activate",
+      "searching": "Se caută în toate sursele…",
+      "loading_more": "Se încarcă mai multe…",
+      "still_searching_others": "Căutarea continuă în celelalte surse…"
+    },
+    "offline": {
+      "source": "necesită conexiune"
+    },
+    "loading_library": "Se încarcă…",
+    "pagination": {
+      "showing_x_of_y": "Se afișează {shown} din {total}",
+      "loading_more": "Se încarcă mai multe…"
+    },
+    "toast": {
+      "deleted": "Șters",
+      "cloned": "Duplicat",
+      "added_to_diary": "Adăugat în jurnal"
+    }
+  },
+  "goals_page": {
+    "sections": {
+      "body_stats": "Măsurători corporale",
+      "water": "Apă",
+      "wellness": "Stare de bine"
+    },
+    "templates": {
+      "cancel": "Anulează"
+    }
+  },
+  "settings_main": {
+    "banner_off": "Dezactivat"
+  },
+  "settings_diary": {
+    "opt_num_servings": "Număr de porții",
+    "opt_serving_size": "Cantitatea porției"
+  },
+  "settings_integrations": {
+    "username": "Nume de utilizator",
+    "password": "Parolă"
+  },
+  "settings_merge": {
+    "cancel": "Anulează"
+  },
+  "time_picker": {
+    "hour": "Oră",
+    "minute": "Minut",
+    "cancel": "Anulează",
+    "set_time": "Setează ora"
+  },
+  "nutrition_facts": {
+    "title": "Informații nutriționale",
+    "serving_size": "Cantitatea porției",
+    "amount_per": "Cantitate pe porție"
+  },
+  "bulk_import": {
+    "cancel": "Anulează"
+  },
+  "meal_editor_deep": {
+    "total_amount": "Cantitate totală",
+    "take_photo": "Fotografiază",
+    "crop_photo": "Decupează fotografia"
+  },
+  "quick_calories": {
+    "optional_macros": "Macronutrienți opționali",
+    "protein": "Proteine",
+    "carbs": "Carbohidrați",
+    "cancel": "Anulează"
+  },
+  "fasting": {
+    "cancel": "Anulează"
+  },
+  "smart_log": {
+    "badge_local": "Proprii",
+    "badge_recipe": "Rețetă",
+    "badge_yesterday": "Ieri",
+    "badge_water": "Apă"
+  },
+  "foods_deep": {
+    "retry": "Reîncearcă",
+    "serving_size": "Cantitatea porției",
+    "servings": "Porții",
+    "num_servings": "Număr de porții",
+    "total_amount": "Cantitate totală",
+    "total": "Total"
+  },
+  "wellness_deep": {
+    "duration": "Durată",
+    "distance": "Distanță"
+  },
+  "diary_deep": {
+    "day_notes": "Notițele zilei",
+    "consumed": "Consumat",
+    "remaining": "Rămas",
+    "water": "Apă",
+    "quick_add": "Adăugare rapidă",
+    "no_water_today": "Încă nu ai înregistrat apă astăzi",
+    "optional_macros": "Macronutrienți opționali",
+    "protein": "Proteine",
+    "carbs": "Carbohidrați",
+    "fat": "Grăsimi",
+    "serving_size": "Cantitatea porției",
+    "num_servings": "Număr de porții",
+    "logged_time": "Ora înregistrării",
+    "total_amount": "Cantitate totală",
+    "cancel": "Anulează",
+    "meal_name": "Denumirea mesei",
+    "body_stats": "Măsurători corporale",
+    "nutrition_summary": "Rezumat nutrițional"
+  },
+  "barcode_scanner": {
+    "close_short": "Închide",
+    "title": "Scanează codul de bare"
+  },
+  "food_editor": {
+    "name_placeholder": "Denumirea alimentului",
+    "brand_placeholder": "Marcă (opțional)",
+    "saved": "Salvat",
+    "added_to_diary": "Adăugat în jurnal",
+    "card_photo": "Fotografie",
+    "card_basic": "Informații de bază",
+    "card_categories": "Categorii",
+    "card_notes": "Notițe",
+    "card_nutrition": "Valori nutriționale",
+    "take_photo": "Fotografiază",
+    "crop_photo": "Decupează fotografia",
+    "draft_restored": "Modificările nesalvate au fost restaurate.",
+    "draft_discard": "Renunță",
+    "field_brand": "Marcă",
+    "field_serving_size": "Cantitatea porției",
+    "field_unit": "Unitate",
+    "field_nutrition_basis": "Baza valorilor nutriționale",
+    "field_serving_units": "Unități de porție",
+    "field_barcode": "Cod de bare",
+    "placeholder_optional": "Opțional",
+    "notes_placeholder": "Notițe opționale",
+    "photo_remove": "Elimină fotografia",
+    "close_camera": "Închide camera",
+    "cancel": "Anulează",
+    "scan_barcode": "Scanează codul de bare",
+    "errors": {
+      "name_required": "Introdu o denumire"
+    }
+  },
+  "meal_editor": {
+    "meal_name_placeholder": "Denumirea mesei",
+    "recipe_name_placeholder": "Denumirea rețetei",
+    "card_photo": "Fotografie",
+    "draft_restored": "Modificările nesalvate au fost restaurate.",
+    "draft_discard": "Renunță",
+    "card_categories": "Categorii",
+    "card_notes": "Notițe",
+    "card_nutrition_totals": "Valori nutriționale",
+    "add_ingredient": "Adaugă ingredient",
+    "save_changes": "Salvează modificările",
+    "ct_deleted": {
+      "delete": "Șterge"
+    },
+    "use_this_crop": "Folosește decupajul",
+    "back": "Înapoi",
+    "search_placeholder": "Caută…",
+    "scan_barcode": "Scanează codul de bare",
+    "field_serving_size": "Cantitatea porției",
+    "field_unit": "Unitate",
+    "field_quantity": "Cantitate",
+    "servings": {
+      "title": "Porții",
+      "amount_placeholder": "Calculat din ingrediente",
+      "yields_unit": "porții",
+      "yields_hint": "Numărul de porții obținute.",
+      "per_serving_label": "Pe porție:"
+    },
+    "errors": {
+      "no_ingredients": "Adaugă cel puțin un ingredient"
+    }
+  },
+  "settings_wellness": {
+    "common": {
+      "sync": "Sincronizare",
+      "save": "Salvează",
+      "linked": "Conectat",
+      "hide": "Ascunde",
+      "experimental": "Experimental"
+    }
+  },
+  "settings_auth": {
+    "providers": {
+      "edit_title": "Editează",
+      "delete_title": "Șterge"
+    },
+    "form": {
+      "remove_title": "Elimină",
+      "cancel": "Anulează",
+      "saving": "Se salvează…",
+      "save_changes": "Salvează modificările"
+    }
+  },
+  "settings_nutrition_import": {
+    "cancel": "Anulează",
+    "importing": "Se importă…"
+  },
+  "settings_email": {
+    "form": {
+      "password": "Parolă",
+      "hide": "Ascunde",
+      "saved": "Salvat",
+      "saving": "Se salvează…",
+      "save": "Salvează"
+    },
+    "test_dialog": {
+      "cancel": "Anulează"
+    }
+  },
+  "settings_api_tokens": {
+    "form": {
+      "cancel": "Anulează"
+    }
+  },
+  "settings_webhooks": {
+    "row": {
+      "enabled_title": "Activat"
+    },
+    "form": {
+      "cancel": "Anulează"
+    },
+    "confirm": {
+      "delete_confirm": "Șterge"
+    }
+  },
+  "settings_trace": {
+    "labels": {
+      "hide": "Ascunde"
+    }
+  },
+  "settings_backup": {
+    "full_backup": {
+      "schedule_off": "Dezactivat",
+      "col_name": "Denumire"
+    },
+    "dialogs": {
+      "delete_backup_confirm": "Șterge",
+      "cancel": "Anulează"
+    }
+  },
+  "settings_notifications": {
+    "push": {
+      "hide": "Ascunde"
+    }
+  },
+  "wellness_page": {
+    "chip": {
+      "activity": "Activitate"
+    }
+  },
+  "mealtime": {
+    "one_serving": "1 porție",
+    "per_serving": "pe porție",
+    "diary_grams": "Grame",
+    "diary_weighed_serving": "Greutatea unei porții gătite (g)",
+    "diary_eaten_grams": "Grame",
+    "import_title": "Importă biblioteca MealTime",
+    "archive": "Arhivă ZIP MealTime",
+    "preview": "Verifică arhiva",
+    "rights": "Am dreptul de a importa aceste rețete și fotografii.",
+    "import_action": "Importă rețetele și fotografiile",
+    "importing": "Se importă…",
+    "ingredients": "Ingrediente",
+    "instructions": "Mod de preparare",
+    "declared_help": "Valorile nutriționale sunt declarate pentru rețeta originală întreagă. Modificarea ingredientelor nu recalculează automat aceste valori.",
+    "final_weight": "Greutatea totală după gătire (g)",
+    "unknown_weight": "Necunoscută — lasă câmpul gol",
+    "portions_only": "Greutatea după gătire este necunoscută. Poți înregistra cantitatea în porții.",
+    "invalid_weight": "Introdu o greutate gătită mai mare decât zero sau lasă câmpul gol.",
+    "serving_unit": "porții",
+    "access_title": "Acces la rețetele MealTime",
+    "access_help": "Rețetele tale apar automat. Conturile selectate le pot vedea și adăuga în propriul jurnal. Debifează un cont pentru a-i retrage accesul.",
+    "not_installed": "Administratorul trebuie să instaleze biblioteca privată pe server o singură dată.",
+    "save_access": "Salvează accesul",
+    "access_saved": "Accesul la bibliotecă a fost actualizat."
+  },
+  "regional_ui": {
+    "formats": "Limbă și formate",
+    "formats_help": "Limba interfeței și formatul datelor și orelor.",
+    "units": "Unități de măsură",
+    "units_help": "Unitățile alese se aplică în întreaga aplicație."
+  },
+  "recipe_ui": {
+    "title": "Rețetă",
+    "edit": "Editează",
+    "show_all": "Arată toți nutrienții",
+    "show_less": "Arată mai puțin",
+    "photo_camera": "Fotografiază",
+    "upload": "Încarcă",
+    "name": "Denumire",
+    "new_recipe": "Rețetă nouă",
+    "new_meal": "Masă nouă",
+    "edit_recipe": "Editează rețeta",
+    "edit_meal": "Editează masa",
+    "add_items": "Adaugă {count} produse în jurnal"
+  },
+  "recipe_tabs": {
+    "meals": "Mese",
+    "recipes": "Rețete"
+  },
+  "nutrient_labels": {
+    "energy": "Energie",
+    "calories": "Calorii",
+    "proteins": "Proteine",
+    "fat": "Grăsimi",
+    "carbohydrates": "Carbohidrați",
+    "fiber": "Fibre",
+    "sugars": "Zaharuri",
+    "sodium": "Sodiu",
+    "salt": "Sare"
+  }
+}

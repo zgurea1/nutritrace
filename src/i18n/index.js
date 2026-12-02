@@ -4,6 +4,7 @@ import { register, init, getLocaleFromNavigator } from 'svelte-i18n';
 // register them here and add an entry to AVAILABLE_LOCALES so the language
 // picker in Settings → Regional & Units shows the new option.
 register('en', () => import('./en.json'));
+register('ro', () => import('./ro.json'));
 register('fr', () => import('./fr.json'));
 register('de', () => import('./de.json'));
 register('es', () => import('./es.json'));
@@ -11,6 +12,7 @@ register('ru', () => import('./ru.json'));
 
 export const AVAILABLE_LOCALES = [
   { code: 'en', label: 'English' },
+  { code: 'ro', label: 'Română' },
   { code: 'fr', label: 'Français' },
   { code: 'de', label: 'Deutsch' },
   { code: 'es', label: 'Español' },

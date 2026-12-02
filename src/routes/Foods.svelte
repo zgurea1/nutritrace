@@ -50,10 +50,10 @@
   $: pickMeal  = params.meal;
   $: pickDate  = params.date;
 
-  const TABS = [
-    { label: 'Foods',   value: 'foodList' },
-    { label: 'Meals',   value: 'meals' },
-    { label: 'Recipes', value: 'recipes' },
+  $: TABS = [
+    { label: $_('nav.foods'),   value: 'foodList' },
+    { label: $_('recipe_tabs.meals'),   value: 'meals' },
+    { label: $_('recipe_tabs.recipes'), value: 'recipes' },
   ];
   let activeTab = 0;
   // Reset source + category filter when switching tabs (not when searchSource itself changes)
@@ -2753,7 +2753,7 @@
       {#if multiAdding}
         <span class="material-symbols-rounded spin" style="font-size:18px">refresh</span>
       {:else}
-        Add {multiPortionItems.length} Item{multiPortionItems.length > 1 ? 's' : ''} to Diary
+        {$_('recipe_ui.add_items', { values: { count: multiPortionItems.length } })}
       {/if}
     </button>
   </div>

@@ -959,7 +959,7 @@
     <button class="btn-icon" on:click={pop} aria-label={$_('common.back')} title={$_('common.back')}>
       <span class="material-symbols-rounded">arrow_back</span>
     </button>
-    <h2 class="editor-title">{notebook && !editingNotebook ? 'Recipe' : _readOnly ? `Shared by ${meal._shared_by}` : `${meal.id ? 'Edit' : 'New'} ${isRecipe ? 'Recipe' : 'Meal'}`}</h2>
+    <h2 class="editor-title">{notebook && !editingNotebook ? $_('recipe_ui.title') : _readOnly ? `Shared by ${meal._shared_by}` : $_(isRecipe ? (meal.id ? 'recipe_ui.edit_recipe' : 'recipe_ui.new_recipe') : (meal.id ? 'recipe_ui.edit_meal' : 'recipe_ui.new_meal'))}</h2>
     {#if meal.id && !_readOnly}
       <button class="btn-icon fav-btn" class:on={!!meal.favorite}
         on:click={() => { meal.favorite = meal.favorite ? 0 : 1; meal = meal; }}
@@ -976,7 +976,7 @@
     {:else if !_readOnly && (!notebook || editingNotebook)}
       <button class="btn btn-primary" style="height:36px;padding:0 16px;font-size:13px"
         on:click={save} disabled={saving}>
-        {saving ? 'Saving…' : 'Save'}
+        {saving ? $_('common.saving') : $_('common.save')}
       </button>
     {/if}
   </header>
@@ -1041,19 +1041,19 @@
         {#each _orderedNutriments.filter(n => (showAllNutrients ? true : _isVisibleByDefault(n)) && (notebook ? perServingNutrition[n.id] != null : perServingNutrition[n.id])) as n}
           {@const _kjMode = n.id === 'calories' && $energyUnit === 'kJ'}
           <div style="display:flex;justify-content:space-between;padding:4px 0">
-            <span class="text-sm">{_kjMode ? 'Energy' : n.label}{#if notebook && n.id === 'calories'} ({$_('mealtime.per_serving')}){/if}</span>
+            <span class="text-sm">{_kjMode ? $_('nutrient_labels.energy') : $_(`nutrient_labels.${n.id}`, { default: n.label })}{#if notebook && n.id === 'calories'}{' '}({$_('mealtime.per_serving')}){/if}</span>
             <span class="text-sm font-medium">{_kjMode ? Math.round(perServingNutrition[n.id] * 4.184) : Math.round(perServingNutrition[n.id]*10)/10} {_kjMode ? 'kJ' : n.unit}</span>
           </div>
         {/each}
         <button class="btn btn-ghost w-full" style="margin-top:8px"
           on:click={() => showAllNutrients = !showAllNutrients}>
-          {showAllNutrients ? 'Show less' : 'Show all nutrients'}
+          {showAllNutrients ? $_('recipe_ui.show_less') : $_('recipe_ui.show_all')}
         </button>
       </div>
     {/if}
 
       {#if !_readOnly}
-        <button class="btn btn-primary w-full" on:click={() => editingNotebook = true}>Edit</button>
+        <button class="btn btn-primary w-full" on:click={() => editingNotebook = true}>{$_('recipe_ui.edit')}</button>
       {/if}
     </div>
   {:else}
@@ -1390,13 +1390,13 @@
         {#each _orderedNutriments.filter(n => (showAllNutrients ? true : _isVisibleByDefault(n)) && (notebook ? perServingNutrition[n.id] != null : perServingNutrition[n.id])) as n}
           {@const _kjMode = n.id === 'calories' && $energyUnit === 'kJ'}
           <div style="display:flex;justify-content:space-between;padding:4px 0">
-            <span class="text-sm">{_kjMode ? 'Energy' : n.label}{#if notebook && n.id === 'calories'} ({$_('mealtime.per_serving')}){/if}</span>
+            <span class="text-sm">{_kjMode ? $_('nutrient_labels.energy') : $_(`nutrient_labels.${n.id}`, { default: n.label })}{#if notebook && n.id === 'calories'}{' '}({$_('mealtime.per_serving')}){/if}</span>
             <span class="text-sm font-medium">{_kjMode ? Math.round(perServingNutrition[n.id] * 4.184) : Math.round(perServingNutrition[n.id]*10)/10} {_kjMode ? 'kJ' : n.unit}</span>
           </div>
         {/each}
         <button class="btn btn-ghost w-full" style="margin-top:8px"
           on:click={() => showAllNutrients = !showAllNutrients}>
-          {showAllNutrients ? 'Show less' : 'Show all nutrients'}
+          {showAllNutrients ? $_('recipe_ui.show_less') : $_('recipe_ui.show_all')}
         </button>
       </div>
     {/if}

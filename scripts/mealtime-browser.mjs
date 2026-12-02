@@ -195,6 +195,18 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     }
     assert.equal(selectedItem?.portion, 160);
     assert.equal(selectedItem?.nutrition.calories, 202.5);
+    await page.evaluate(() => { location.hash = '/settings/regional'; });
+    await page.locator('select').filter({ has: page.locator('option[value="ro"]') }).selectOption('ro');
+    await page.getByText('Limbă și formate', { exact: true }).waitFor();
+    await page.reload();
+    await page.getByText('Limbă și formate', { exact: true }).waitFor();
+    assert.equal(await page.locator('select').filter({ has: page.locator('option[value="ro"]') }).inputValue(), 'ro');
+    await page.evaluate(() => { location.hash = '/foods'; });
+    await page.getByText('Rețete', { exact: true }).first().click();
+    await page.getByText(peppers.name, { exact: true }).first().click();
+    await page.getByRole('button', { name: 'Editează', exact: true }).waitFor();
+    await page.getByText('Mod de preparare', { exact: true }).waitFor();
+    await page.getByText(/Calorii\s*\(pe porție\)/).waitFor();
     assert.deepEqual(errors, []);
     console.log('PASS Chromium 390px: private photo, full ingredients/preparation, no invented grams, repeat saves preserve declared nutrition, owner access, and independent gram/serving selection in a mixed recipe batch.');
   } finally {
