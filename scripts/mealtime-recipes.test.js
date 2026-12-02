@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { encodeRecipe, readRecipe, recipePortion } from '../src/lib/mealtime/recipe.js';
+import { diaryRecipeAmount, encodeRecipe, readRecipe, recipeDisplayNotes, recipePortion } from '../src/lib/mealtime/recipe.js';
 const recipe = { version: 1, sourceId: 'breakfast_01', title: 'Test recipe', ingredients: ['Cheese 100 g', 'One egg'], instructions: ['Mix.', 'Bake.'], category: 'Breakfast', reference: 'Authorized test fixture', cookedYieldG: null, nutrition: { calories: 378, proteins: 30.2, fat: 24.3, carbohydrates: 9.1 } };
 test('declared nutrition scales from the immutable whole recipe on every edit', () => {
   const notes = encodeRecipe(recipe, 'Personal notes');
@@ -19,4 +19,28 @@ test('declared nutrition scales from the immutable whole recipe on every edit', 
   assert.ok(!Object.hasOwn(a.nutrition, 'fiber'));
   assert.throws(() => encodeRecipe(recipe, 'x'.repeat(150000)), /too long/);
   assert.throws(() => encodeRecipe({ ...recipe, ingredients: Array(30).fill('x'.repeat(5000)) }), /too long/);
+});
+
+test('diary scales MealTime recipes by grams only when a cooked serving weight is known', () => {
+  const food = { id: 42, unit: 'g', portion: 300, nutrition: { calories: 360, proteins: 18, fiber: null } };
+  const known = diaryRecipeAmount(food, 'g', 150);
+  assert.equal(known.id, 42);
+  assert.equal(known.portion, 150);
+  assert.equal(known.unit, 'g');
+  assert.deepEqual(known.nutrition, { calories: 180, proteins: 9, fiber: null });
+  assert.equal(diaryRecipeAmount(food, 'serving', 0.5).portion, 150);
+
+  const unknown = { ...food, unit: 'serving', portion: 1 };
+  assert.equal(diaryRecipeAmount(unknown, 'g', 150), null);
+  assert.equal(diaryRecipeAmount(unknown, 'g', 150, 0), null);
+  assert.equal(diaryRecipeAmount(unknown, 'g', 150, 300).nutrition.calories, 180);
+  assert.equal(diaryRecipeAmount(unknown, 'serving', 0.5).unit, 'serving');
+  assert.equal(food.nutrition.calories, 360);
+});
+
+test('diary notes show personal text and omit MealTime metadata', () => {
+  assert.equal(recipeDisplayNotes(encodeRecipe(recipe)), '');
+  assert.equal(recipeDisplayNotes(encodeRecipe(recipe, 'Personal notes')), 'Personal notes');
+  assert.equal(recipeDisplayNotes('Ordinary notes'), 'Ordinary notes');
+  assert.equal(recipeDisplayNotes('<!-- nutritrace-mealtime:v1 broken'), '');
 });

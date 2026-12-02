@@ -49,6 +49,7 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     await servings.fill('2');
     await page.getByRole('textbox', { name: 'Ingredients — one per line' }).fill('100 g cheese\nOne egg');
     await page.getByRole('textbox', { name: 'Preparation — separate steps with a blank line' }).fill('Mix.\n\nBake.');
+    await page.getByRole('textbox', { name: 'Notes', exact: true }).fill('Browser diary note');
     // Set csrf from the authenticated endpoint, just as normal login does.
     const me = await context.request.get(origin + '/api/auth/me');
     const account = await me.json();
@@ -84,6 +85,28 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     await page.screenshot({ path: '.local/qa/mealtime-recipe-390.png', fullPage: true });
     await page.getByRole('textbox', { name: 'Ingredients — one per line' }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: '.local/qa/mealtime-ingredients-390.png', fullPage: true });
+    await page.evaluate(() => { location.hash = '/foods?pick=1&meal=0&date=2026-11-25'; });
+    await page.getByText('Recipes', { exact: true }).first().click();
+    await page.getByText(row.name, { exact: true }).first().click();
+    await page.getByText('Browser diary note', { exact: true }).waitFor();
+    assert.equal(await page.getByText('nutritrace-mealtime:v1', { exact: false }).count(), 0);
+    await page.getByRole('button', { name: 'Grams', exact: true }).click();
+    await page.getByRole('textbox', { name: 'Amount eaten (g)' }).fill('150');
+    const logButton = page.getByRole('button', { name: 'Add to Diary', exact: true });
+    assert.equal(await logButton.isDisabled(), true);
+    await page.getByRole('textbox', { name: 'Weight of one cooked serving (g)' }).fill('300');
+    await logButton.click();
+    const deadline = Date.now() + 5000;
+    let diaryItem;
+    while (Date.now() < deadline && !diaryItem) {
+      const entry = db.prepare('SELECT items FROM diary WHERE date=?').get('2026-11-25');
+      if (entry) diaryItem = JSON.parse(entry.items).find(item => item.name === row.name);
+      if (!diaryItem) await delay(50);
+    }
+    assert.equal(diaryItem?.portion, 150);
+    assert.equal(diaryItem?.unit, 'g');
+    assert.equal(diaryItem?.nutrition.calories, 94.5);
+    assert.equal(diaryItem?.notes, 'Browser diary note');
     assert.deepEqual(errors, []);
     console.log('PASS Chromium 390px: private photo, full ingredients/preparation, no invented grams, repeat saves preserve declared nutrition, owner access settings, no manual import UI.');
   } finally {

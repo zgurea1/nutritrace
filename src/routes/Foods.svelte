@@ -23,6 +23,7 @@
   import { loadEntry } from '../stores/diary.js';
   import { API, USDA, NtApi } from '../lib/api.js';
   import { Nutrition } from '../lib/nutrition.js';
+  import { diaryRecipeAmount, recipeDisplayNotes } from '../lib/mealtime/recipe.js';
   import { Mealie } from '../lib/mealieApi.js';
   import { CookTrace } from '../lib/cooktraceApi.js';
   import { offlineState } from '../lib/offline-api.js';
@@ -493,7 +494,7 @@
   function _onQtyPromptKey(e) {
     if (e.key !== 'Enter') return;
     const t = e.target;
-    if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+    if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.tagName === 'BUTTON')) return;
     e.preventDefault();
     if (!_addingToDiary) confirmQtyPrompt();
   }
@@ -518,6 +519,33 @@
   // already typing in another field.
   let _searchInputEl = null;
   let promptUnit = 'g';
+  let recipeAmountMode = 'serving';
+  let recipeAmountText = '1';
+  let recipeServingWeight = '';
+  const isMealTimeRecipe = food => food?.is_recipe && food.source_app === 'mealtime';
+  $: promptIsMealTime = isMealTimeRecipe(promptFood);
+  $: promptDiaryRecipe = promptIsMealTime
+    ? diaryRecipeAmount(promptFood, recipeAmountMode, parseDecimal(recipeAmountText),
+      recipeAmountMode === 'g' ? parseDecimal(recipeServingWeight) : null)
+    : null;
+  $: promptNotes = recipeDisplayNotes(promptFood?.notes);
+
+  function openQtyPrompt(food) {
+    promptFood = food;
+    promptServings = 1;
+    promptPortion = food.portion || 100;
+    promptUnit = food.unit || 'g';
+    recipeAmountMode = food.unit === 'g' ? 'g' : 'serving';
+    recipeAmountText = recipeAmountMode === 'g' ? String(food.portion) : '1';
+    recipeServingWeight = '';
+    showQtyPrompt = true;
+  }
+
+  function selectRecipeAmountMode(mode) {
+    if (recipeAmountMode === mode) return;
+    recipeAmountMode = mode;
+    recipeAmountText = mode === 'g' ? (promptFood.unit === 'g' ? String(promptFood.portion) : '') : '1';
+  }
 
   // Reactive nutrition preview for the qty prompt — recomputes whenever
   // portion/unit/servings change so the macro pills above the "Add to
@@ -525,6 +553,7 @@
   // the editCalc pattern in Diary.svelte's edit sheet. Fixes #30.
   $: qtyCalc = (() => {
     if (!promptFood) return {};
+    if (promptIsMealTime) return promptDiaryRecipe ? Nutrition.calculate({ ...promptDiaryRecipe, quantity: 1 }) : {};
     const origPortion = parseFloat(promptFood.portion) || 100;
     const origUnit    = promptFood.unit || 'g';
     const newPortion  = parseDecimal(promptPortion) || origPortion;
@@ -1061,12 +1090,8 @@
     const chosenMeal = Number(e.detail.meal) || 0;
     pickMeal = String(chosenMeal);
     pickDate = localDateStr();
-    if ($diaryPromptQuantity) {
-      promptFood = food;
-      promptServings = 1;
-      promptPortion = food.portion || 100;
-      promptUnit = food.unit || 'g';
-      showQtyPrompt = true;
+    if ($diaryPromptQuantity || isMealTimeRecipe(food)) {
+      openQtyPrompt(food);
       return;
     }
     // No-prompt path: log 1 serving at the food's stored portion to the
@@ -1179,12 +1204,8 @@
       return;
     }
     // Foods & Recipes: prompt for quantity if setting enabled
-    if ($diaryPromptQuantity) {
-      promptFood = food;
-      promptServings = 1;
-      promptPortion = food.portion || 100;
-      promptUnit = food.unit || 'g';
-      showQtyPrompt = true;
+    if ($diaryPromptQuantity || isMealTimeRecipe(food)) {
+      openQtyPrompt(food);
       return;
     }
     await _addFoodToDiary(food, 1);
@@ -1268,6 +1289,7 @@
     }
     const item = {
       ...savedFood,
+      ...(isMealTimeRecipe(savedFood) ? { notes: recipeDisplayNotes(savedFood.notes) } : {}),
       portion: savedFood.portion || 100,
       unit: savedFood.unit || 'g',
       quantity: qty,
@@ -1361,6 +1383,10 @@
 
   async function confirmQtyPrompt() {
     if (!promptFood || _addingToDiary) return;
+    if (promptIsMealTime) {
+      if (promptDiaryRecipe) await _addFoodToDiary(promptDiaryRecipe, 1);
+      return;
+    }
     const origPortion = parseFloat(promptFood.portion) || 100;
     const origUnit    = promptFood.unit || 'g';
     const newPortion  = parseDecimal(promptPortion) || origPortion;
@@ -2668,13 +2694,14 @@
 <Sheet bind:open={showMultiPortionSheet} title={$_('foods.multi_portion_sheet', { values: { count: multiPortionItems.length } })}>
   <div bind:this={_multiPortionSheetEl} style="display:flex;flex-direction:column;gap:0;padding-top:4px" on:keydown={_onMultiPortionKey}>
     {#each multiPortionItems as item, i}
+      {@const notes = recipeDisplayNotes(item.food.notes)}
       {#if i > 0}<div style="height:1px;background:var(--border);margin:12px 0"></div>{/if}
       <div style="display:flex;flex-direction:column;gap:10px">
         <span style="font-size:13px;font-weight:600;color:var(--text-1)">{item.food.name}</span>
-        {#if (item.food.notes || '').trim()}
+        {#if notes.trim()}
           <div class="qty-notes qty-notes-compact">
             <span class="material-symbols-rounded qty-notes-icon">sticky_note_2</span>
-            <span class="qty-notes-text">{item.food.notes}</span>
+            <span class="qty-notes-text">{notes}</span>
           </div>
         {/if}
         <div style="display:flex;gap:10px">
@@ -2684,7 +2711,11 @@
           </div>
           <div style="width:100px">
             <label class="form-label" style="font-size:11px;color:var(--text-3);display:block;margin-bottom:5px">Unit</label>
-            <UnitPicker bind:value={item.unit} />
+            {#if isMealTimeRecipe(item.food)}
+              <span>{item.unit === 'g' ? 'g' : $_('mealtime.serving_unit')}</span>
+            {:else}
+              <UnitPicker bind:value={item.unit} />
+            {/if}
           </div>
           <div style="width:72px">
             <label class="form-label" style="font-size:11px;color:var(--text-3);display:block;margin-bottom:5px">{$_('foods_deep.servings')}</label>
@@ -2730,12 +2761,35 @@
         Nutrition per 100 {promptFood.nutrition_basis}
       </div>
     {/if}
-    {#if promptFood && (promptFood.notes || '').trim()}
+    {#if (promptNotes || '').trim()}
       <div class="qty-notes">
         <span class="material-symbols-rounded qty-notes-icon">sticky_note_2</span>
-        <span class="qty-notes-text">{promptFood.notes}</span>
+        <span class="qty-notes-text">{promptNotes}</span>
       </div>
     {/if}
+    {#if promptIsMealTime}
+      <div style="display:flex;gap:8px">
+        <button type="button" class="btn" class:btn-primary={recipeAmountMode === 'g'}
+          aria-pressed={recipeAmountMode === 'g'} on:click={() => selectRecipeAmountMode('g')}>
+          {$_('mealtime.diary_grams')}
+        </button>
+        <button type="button" class="btn" class:btn-primary={recipeAmountMode === 'serving'}
+          aria-pressed={recipeAmountMode === 'serving'} on:click={() => selectRecipeAmountMode('serving')}>
+          {$_('mealtime.serving_unit')}
+        </button>
+      </div>
+      {#if recipeAmountMode === 'g' && promptFood.unit !== 'g'}
+        <label>
+          <span class="form-label">{$_('mealtime.diary_weighed_serving')}</span>
+          <input class="input" type="text" inputmode="decimal" use:decimalInput bind:value={recipeServingWeight} />
+        </label>
+      {/if}
+      <label>
+        <span class="form-label">{recipeAmountMode === 'g' ? $_('mealtime.diary_eaten_grams') : $_('foods_deep.num_servings')}</span>
+        <input class="input" type="text" inputmode="decimal" use:decimalInput
+          bind:value={recipeAmountText} bind:this={_qtyPromptPortionEl} />
+      </label>
+    {:else}
     <!-- Quick-pick chips for per-food alt_units (slice/cookie/bottle).
          Tapping fills portion=1 + unit=abbr so the user gets the right
          gram math via scaleFactor's tier-1 lookup. Issues #69 + #70.
@@ -2787,6 +2841,8 @@
       <span style="font-size:13px;color:var(--text-3)">{$_('foods_deep.total_amount')}</span>
       <span style="font-size:14px;font-weight:500">{Math.round((parseDecimal(promptPortion) || 100) * (parseDecimal(promptServings) || 1) * 10) / 10}{promptUnit || 'g'}</span>
     </div>
+    {/if}
+    {#if !promptIsMealTime || promptDiaryRecipe}
     <!-- Live nutrition preview (#30) — recomputes with portion/unit/servings changes.
          Color scheme mirrors the Nutrition Summary sheet + diary totals so the
          four macros read with the same visual language app-wide. -->
@@ -2808,7 +2864,8 @@
         <span class="qty-macro-label">fat</span>
       </div>
     </div>
-    <button class="btn btn-primary w-full" on:click={confirmQtyPrompt} disabled={_addingToDiary}>{$_('foods.add_to_diary')}</button>
+    {/if}
+    <button class="btn btn-primary w-full" on:click={confirmQtyPrompt} disabled={_addingToDiary || (promptIsMealTime && !promptDiaryRecipe)}>{$_('foods.add_to_diary')}</button>
   </div>
 </Sheet>
 

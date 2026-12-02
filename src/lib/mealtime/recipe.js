@@ -34,6 +34,11 @@ export function readRecipe(notes) {
   try { return { recipe: validateRecipe(JSON.parse(notes.slice(PREFIX.length, end))), userNotes: notes.slice(end + END.length) }; }
   catch { return null; }
 }
+export function recipeDisplayNotes(notes) {
+  if (typeof notes !== 'string') return '';
+  if (notes.startsWith('<!-- nutritrace-mealtime:')) return readRecipe(notes)?.userNotes ?? '';
+  return notes;
+}
 export function recipePortion(recipe, servings) {
   if (!Number.isSafeInteger(servings) || servings < 1 || servings > 1000) throw Error('Invalid servings');
   const r = validateRecipe(recipe);
@@ -41,5 +46,24 @@ export function recipePortion(recipe, servings) {
     nutrition: Object.fromEntries(MACROS.map(k => [k, r.nutrition[k] / servings])),
     portion: r.cookedYieldG === null ? 1 : r.cookedYieldG / servings,
     unit: r.cookedYieldG === null ? 'serving' : 'g', servings,
+  };
+}
+
+// Stored nutrition describes one serving, even when its mass is unknown.
+export function diaryRecipeAmount(food, mode, amount, measuredServingGrams) {
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+  const gramsPerServing = Number(food.unit === 'g' ? food.portion : measuredServingGrams);
+  const hasWeight = Number.isFinite(gramsPerServing) && gramsPerServing > 0;
+  if (mode === 'g' && !hasWeight) return null;
+  const servings = mode === 'g' ? amount / gramsPerServing : amount;
+  const portion = mode === 'g' ? amount : hasWeight ? gramsPerServing * servings : servings;
+  if (!Number.isFinite(portion) || !Number.isFinite(servings)) return null;
+  return {
+    ...food,
+    portion,
+    unit: hasWeight ? 'g' : 'serving',
+    nutrition: Object.fromEntries(Object.entries(food.nutrition || {}).map(([key, value]) => [
+      key, typeof value === 'number' ? value * servings : value,
+    ])),
   };
 }

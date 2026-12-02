@@ -2337,6 +2337,9 @@
     }
   },
   "mealtime": {
+    "diary_grams": "Grams",
+    "diary_weighed_serving": "Weight of one cooked serving (g)",
+    "diary_eaten_grams": "Amount eaten (g)",
     "import_title": "Import MealTime notebook",
     "import_help": "Import your authorized recipes and photos from a MealTime ZIP. Preview first; existing recipes are never overwritten. Requires a server connection.",
     "archive": "MealTime ZIP archive",
