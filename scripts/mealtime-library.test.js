@@ -86,7 +86,7 @@ test('operator installer requires an existing DB and dry-run never pins or creat
 
 test('translated recipe text is private, source-matched and keeps nutrient values', async () => {
  const { translationSource, validateTranslations } = await import('../server/lib/mealtime/translations.js');
- const { readRecipe, localizedRecipe } = await import('../src/lib/mealtime/recipe.js');
+ const { readRecipe, localizedRecipe, matchingRecipeTranslations } = await import('../src/lib/mealtime/recipe.js');
  const records = db.prepare("SELECT * FROM meals WHERE source_app='mealtime' ORDER BY id").all();
  const payload = { format: 'nutritrace-mealtime-translations-v1', recipes: records.map(food => {
    const source = translationSource(readRecipe(food.notes).recipe);
@@ -122,6 +122,8 @@ test('translated recipe text is private, source-matched and keeps nutrient value
  db.prepare('UPDATE meals SET notes=? WHERE id=?').run(encodeRecipe({ ...original.recipe, instructions: ['Changed preparation.'] }), food.id);
  const changed = await (await api('/api/meals/' + food.id)).json();
  assert.equal(changed.recipe_translations, undefined);
+ assert.equal(matchingRecipeTranslations(changed, food), undefined);
+ assert.deepEqual(matchingRecipeTranslations(food, food), food.recipe_translations);
  const invalid = structuredClone(payload);
  invalid.recipes[0].en.ingredients[0] = 'Changed to 500 g';
  assert.throws(() => validateTranslations(invalid), /numbers/);

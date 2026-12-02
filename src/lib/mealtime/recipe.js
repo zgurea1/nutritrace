@@ -107,3 +107,16 @@ export function localizedRecipe(food, language) {
   if (!translated) return recipe;
   return { ...recipe, title: translated.title, ingredients: translated.ingredients, instructions: translated.instructions };
 }
+
+export function translationSource(recipe) {
+  return { title: recipe.title, ingredients: recipe.ingredients, instructions: recipe.instructions };
+}
+
+// Local edits can be ahead of sync; never overlay text from an older source.
+export function matchingRecipeTranslations(local, remote) {
+  const a = readRecipe(local?.notes)?.recipe;
+  const b = readRecipe(remote?.notes)?.recipe;
+  if (!a || !b || a.sourceId !== b.sourceId ||
+      JSON.stringify(translationSource(a)) !== JSON.stringify(translationSource(b))) return undefined;
+  return remote.recipe_translations;
+}

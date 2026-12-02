@@ -208,28 +208,41 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     await page.getByText('Mod de preparare', { exact: true }).waitFor();
     await page.getByText(/Calorii\s*\(pe porție\)/).waitFor();
     const { default: AdmZip } = await import('../server/node_modules/adm-zip/adm-zip.js');
-    const { writeFile } = await import('node:fs/promises');
+    const { writeFile, readFile } = await import('node:fs/promises');
     const archiveRecipes = JSON.parse(new AdmZip(archive).readAsText('manifest.json')).recipes;
-    const translations = { format: 'nutritrace-mealtime-translations-v1', recipes: archiveRecipes.map(recipe => ({
+    const translations = process.env.MEALTIME_TRANSLATIONS_TEST ? JSON.parse(await readFile(process.env.MEALTIME_TRANSLATIONS_TEST, 'utf8')) : { format: 'nutritrace-mealtime-translations-v1', recipes: archiveRecipes.map(recipe => ({
       sourceId: recipe.sourceId,
       source: { title: recipe.title, ingredients: recipe.ingredients, instructions: recipe.instructions },
       en: { title: 'English ' + recipe.sourceId, ingredients: recipe.ingredients.map(text => 'English ' + text), instructions: recipe.instructions.map(text => 'English ' + text) },
       ru: { title: 'Русский ' + recipe.sourceId, ingredients: recipe.ingredients.map(text => 'Русский ' + text), instructions: recipe.instructions.map(text => 'Русский ' + text) },
     })) };
+    const peppersText = translations.recipes.find(recipe => recipe.sourceId === 'pranz_28');
     await writeFile(process.env.UPLOADS_PATH + '/mealtime-private/translations.json', JSON.stringify(translations));
+    const { readRecipe } = await import('../src/lib/mealtime/recipe.js');
+    const translatedRows = await (await context.request.get(origin + '/api/meals?recipes=1')).json();
+    for (const expected of translations.recipes) {
+      const actual = translatedRows.find(food => readRecipe(food.notes)?.recipe.sourceId === expected.sourceId);
+      assert.ok(actual, expected.sourceId);
+      assert.deepEqual(actual.recipe_translations, { en: expected.en, ru: expected.ru }, expected.sourceId);
+    }
+
     await page.evaluate(() => { location.hash = '/settings/regional'; });
     await page.locator('select').filter({ has: page.locator('option[value="en"]') }).selectOption('en');
     await page.evaluate(() => { location.hash = '/foods'; });
     await page.getByText('Recipes', { exact: true }).first().click();
-    await page.getByText('English pranz_28', { exact: true }).click();
-    await page.getByRole('heading', { name: 'English pranz_28', exact: true }).waitFor();
+    await page.getByText(peppersText.en.title, { exact: true }).click();
+    await page.getByRole('heading', { name: peppersText.en.title, exact: true }).waitFor();
     assert.equal(await page.locator('.recipe-reading-ingredients').innerText(), translations.recipes.find(recipe => recipe.sourceId === 'pranz_28').en.ingredients.join('\n'));
     await page.evaluate(() => { location.hash = '/settings/regional'; });
     await page.locator('select').filter({ has: page.locator('option[value="ru"]') }).selectOption('ru');
     await page.evaluate(() => { location.hash = '/foods'; });
-    await page.getByText('Recipes', { exact: true }).first().click();
-    await page.getByText('Русский pranz_28', { exact: true }).click();
-    await page.getByRole('heading', { name: 'Русский pranz_28', exact: true }).waitFor();
+    await page.getByText('Рецепты', { exact: true }).first().click();
+    await page.getByText(peppersText.ru.title, { exact: true }).click();
+    await page.getByRole('heading', { name: peppersText.ru.title, exact: true }).waitFor();
+    assert.equal(await page.locator('.recipe-reading-steps').innerText(), peppersText.ru.instructions.join('\n'));
+    await page.locator('.recipe-reading-photo').evaluate(image => image.decode());
+    await delay(400); // Finish the existing route transition before visual capture.
+    await page.screenshot({ path: '.local/qa/mealtime-russian-390.png', fullPage: true });
     assert.deepEqual(errors, []);
     console.log('PASS Chromium 390px: private photo, full ingredients/preparation, no invented grams, repeat saves preserve declared nutrition, owner access, and independent gram/serving selection in a mixed recipe batch.');
   } finally {

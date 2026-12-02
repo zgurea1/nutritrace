@@ -1000,7 +1000,7 @@
       </div>
       {#if photoPreviewUrl}<img src={photoPreviewUrl} alt={meal.name} class="recipe-reading-photo" />{/if}
       <section class="card editor-card">
-        <h3>{$_('mealtime.ingredients')}</h3>
+        <h3>{$_('mealtime.ingredients_title')}</h3>
         <ul class="recipe-reading-ingredients">
           {#each (readingRecipe?.ingredients || []).filter(line => line.trim()) as ingredient}
             <li>{ingredient}</li>

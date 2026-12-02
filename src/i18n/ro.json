@@ -632,7 +632,8 @@
     "access_help": "Rețetele tale apar automat. Conturile selectate le pot vedea și adăuga în propriul jurnal. Debifează un cont pentru a-i retrage accesul.",
     "not_installed": "Administratorul trebuie să instaleze biblioteca privată pe server o singură dată.",
     "save_access": "Salvează accesul",
-    "access_saved": "Accesul la bibliotecă a fost actualizat."
+    "access_saved": "Accesul la bibliotecă a fost actualizat.",
+    "ingredients_title": "Ingrediente"
   },
   "regional_ui": {
     "formats": "Limbă și formate",

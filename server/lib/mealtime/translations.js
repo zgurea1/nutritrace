@@ -1,14 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { privateRoot } from './import.js';
-import { readRecipe } from '../../../src/lib/mealtime/recipe.js';
+import { readRecipe, translationSource } from '../../../src/lib/mealtime/recipe.js';
 
 let cacheKey = '';
 let translations = new Map();
 
-export function translationSource(recipe) {
-  return { title: recipe.title, ingredients: recipe.ingredients, instructions: recipe.instructions };
-}
+export { translationSource };
 
 function validText(value, maximum) {
   return typeof value === 'string' && value.trim().length > 0 && value.length <= maximum;

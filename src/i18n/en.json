@@ -2363,7 +2363,8 @@
     "access_help": "Your private recipes appear automatically. Only selected accounts can view and log them; their private diary stays separate. Uncheck an account to revoke library access.",
     "not_installed": "The private notebook must be installed once on the server by the operator. No import in the app is needed.",
     "save_access": "Save access",
-    "access_saved": "Library access updated."
+    "access_saved": "Library access updated.",
+    "ingredients_title": "Ingredients"
   },
   "regional_ui": {
     "formats": "Language & Formats",

@@ -23,6 +23,7 @@ import {
   apiUrl,
 } from './platform.js';
 import { schedulePush, flushCompletionOps } from './sync.js';
+import { matchingRecipeTranslations } from './mealtime/recipe.js';
 
 function _headers() {
   const h = { 'Content-Type': 'application/json' };
@@ -212,7 +213,7 @@ export const NtApiCached = {
       const byServerId = new Map(serverRecipes.map(row => [row.id, row]));
       const localizedOwn = own.map(row => ({
         ...row,
-        recipe_translations: byServerId.get(row.server_id)?.recipe_translations,
+        recipe_translations: matchingRecipeTranslations(row, byServerId.get(row.server_id)),
       }));
       const library = serverRecipes.filter(row => row.mealtime_library).map(row => _mealFromApi({ ...row, server_id: row.id, food_server_id: row.id }));
       return [...localizedOwn, ...library];
@@ -229,7 +230,7 @@ export const NtApiCached = {
     if (local?.source_app === 'mealtime' && local.server_id) {
       try {
         const remote = await _serverFetch('GET', `/api/meals/${local.server_id}`);
-        return _mealFromApi({ ...local, recipe_translations: remote.recipe_translations });
+        return _mealFromApi({ ...local, recipe_translations: matchingRecipeTranslations(local, remote) });
       } catch { /* The original recipe remains available offline. */ }
     }
     return _mealFromApi(local);

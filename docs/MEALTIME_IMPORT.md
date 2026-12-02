@@ -24,7 +24,7 @@ Startup and the owner's normal recipe request load missing recipes automatically
 
 The old authenticated import API remains for compatibility; its file-picker UI is no longer displayed. It retains preview, explicit rights confirmation, atomic import, digest conflicts and bounded ZIP validation. Recipe data and private files are excluded from Git, Vite serving and Docker context.
 
-**Deployment status:** this implementation is locally verified; installing the private bundle and pinning the real account on the deployed server has not been performed. A Git push alone cannot install private content absent from the repository.
+**Deployment status (updated 2026-12-02):** the private 110-recipe bundle is installed on the existing server and pinned to the owner-selected account. Git contains only implementation code; private recipe content is stored in the existing uploads volume.
 
 ## Prepare an archive again
 
@@ -102,3 +102,5 @@ node scripts/install-mealtime-translations.js --file /private/translations.json 
 The first command reports matches without installing. The second atomically installs mode0600 `UPLOADS_PATH/mealtime-private/translations.json`; it does not rewrite recipe rows or grant access. Include this file in the existing private uploads backup. Existing authorized recipe endpoints attach only matching translations; other accounts cannot obtain them. Native cached recipes use authorized online translations and retain the original offline; native device verification is still required.
 
 Verification: production build, i18n catalogue check and 19 focused tests passed, including Chromium at390px switching recipe text between English and Russian, source-edit invalidation, nutrient preservation, denied outsider reads and private installer dry-run/apply. Translation content review and actual server installation are tracked separately from synthetic integration fixtures.
+
+2026-12-02 translation delivery: all110 bilingual rows were prepared privately, including760 ingredient lines and501 preparation steps in each language. Numeric comparison against the Romanian source found zero changes. The actual private bundle passed the server validator and the390px Chromium flow; English ingredients and Russian preparation were compared against the supplied file. The real Coolify container reported `recipes:110, matched:110` in dry-run and `ready:true, matched:110` after installation. The private file is installed in the existing persistent uploads volume with no recipe-row rewrite, access changes or new service. A mode0600 local copy is beside the recipe ZIP at `../MealTime-translations-en-ru.json`. Native device and the user's authenticated production browser were not tested.
