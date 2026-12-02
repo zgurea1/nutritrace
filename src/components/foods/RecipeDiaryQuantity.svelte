@@ -34,7 +34,7 @@
     </label>
   {/if}
   <label>
-    <span class="form-label">{measurement.mode === 'g' ? $_('mealtime.diary_eaten_grams') : $_('foods_deep.num_servings')}</span>
+    <span class="form-label">{measurement.mode === 'g' ? $_('mealtime.diary_grams') : $_('foods_deep.num_servings')}</span>
     <input class="input" type="text" inputmode="decimal" use:decimalInput
       bind:value={measurement.amount} bind:this={amountInput} data-field="portion" />
   </label>

@@ -67,3 +67,33 @@ export function diaryRecipeAmount(food, mode, amount, measuredServingGrams) {
     ])),
   };
 }
+
+// Portion descriptions belong to the cooked plate. Ranges use their midpoint.
+// ml portions are approximate at 1 g/ml, explicitly labelled as estimates.
+export function sourcePortionWeight(recipe) {
+  const text = recipe.reference.split('16.11.2026.').slice(1).join('16.11.2026.').trim();
+  if (!text) return null;
+  const amounts = [...text.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:[-–]\s*(\d+(?:[.,]\d+)?))?\s*(g|ml)\b/gi)];
+  if (!amounts.length) {
+    // This source's soup portion omits the unit after 320.
+    if (recipe.sourceId === 'cina_43' && /supă-cremă\s*~320/.test(text)) {
+      return { grams: 320, approximate: true };
+    }
+    return null;
+  }
+  const number = value => Number(value.replace(',', '.'));
+  const grams = amounts.reduce((total, match) => total + (number(match[1]) + number(match[2] || match[1])) / 2, 0);
+  return { grams: Math.round(grams * 10) / 10, approximate: /[~≈–-]/.test(text) || amounts.length > 1 || amounts.some(m => m[3].toLowerCase() === 'ml') };
+}
+
+export function resolveRecipeWeight(food) {
+  const imported = readRecipe(food?.notes);
+  if (!imported) return food;
+  const recipe = imported.recipe;
+  if (recipe.cookedYieldG !== null) return food;
+  const weight = sourcePortionWeight(recipe);
+  if (!weight) return food;
+  const servings = Number.isSafeInteger(food.servings) && food.servings > 0 ? food.servings : 1;
+  const updated = { ...recipe, cookedYieldG: weight.grams };
+  return { ...food, ...recipePortion(updated, servings), notes: encodeRecipe(updated, imported.userNotes), weight_approximate: weight.approximate };
+}

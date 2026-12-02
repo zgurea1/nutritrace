@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { resolveRecipeWeight } from '../../src/lib/mealtime/recipe.js';
 import { ensureLibrary, libraryOwnerId, allowedLibraryRows } from '../lib/mealtime/library.js';
 import { notebookImage } from '../lib/mealtime/images.js';
 import { linkBase } from '../lib/public-url.js';
@@ -291,14 +292,14 @@ function parse(row) {
   if (row.import_warnings) {
     try { warnings = JSON.parse(row.import_warnings); } catch { warnings = null; }
   }
-  return {
+  return resolveRecipeWeight({
     ...row,
     nutrition: JSON.parse(row.nutrition || '{}'),
     items: JSON.parse(row.items || '[]'),
     is_recipe: row.is_recipe === 1,
     import_warnings: Array.isArray(warnings) ? warnings : undefined,
     _specific_users: row._specific_users || undefined,
-  };
+  });
 }
 
 export default router;

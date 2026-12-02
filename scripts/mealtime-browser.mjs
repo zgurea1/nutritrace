@@ -48,7 +48,7 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     const servings = page.locator('input[type="number"][min="1"]').first();
     await servings.fill('2');
     await page.getByRole('textbox', { name: 'Ingredients — one per line' }).fill('100 g cheese\nOne egg');
-    await page.getByRole('textbox', { name: 'Preparation — separate steps with a blank line' }).fill('Mix.\n\nBake.');
+    await page.getByRole('textbox', { name: 'Pas 1', exact: true }).fill('Mix.\n\nBake.');
     await page.getByRole('textbox', { name: 'Notes', exact: true }).fill('Browser diary note');
     // Set csrf from the authenticated endpoint, just as normal login does.
     const me = await context.request.get(origin + '/api/auth/me');
@@ -87,11 +87,14 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     await page.screenshot({ path: '.local/qa/mealtime-ingredients-390.png', fullPage: true });
     await page.evaluate(() => { location.hash = '/foods?pick=1&meal=0&date=2026-11-25'; });
     await page.getByText('Recipes', { exact: true }).first().click();
+    await page.getByRole('button', { name: 'Prânz', exact: true }).click();
+    assert.equal(await page.getByText(row.name, { exact: true }).count(), 0);
+    await page.getByRole('button', { name: 'Prânz', exact: true }).click();
     await page.getByText(row.name, { exact: true }).first().click();
     await page.getByText('Browser diary note', { exact: true }).waitFor();
     assert.equal(await page.getByText('nutritrace-mealtime:v1', { exact: false }).count(), 0);
     await page.getByRole('button', { name: 'Grams', exact: true }).click();
-    await page.getByRole('textbox', { name: 'Amount eaten (g)' }).fill('150');
+    await page.getByRole('textbox', { name: 'Grams' }).fill('150');
     const logButton = page.getByRole('button', { name: 'Add to Diary', exact: true });
     assert.equal(await logButton.isDisabled(), true);
     await page.getByRole('textbox', { name: 'Weight of one cooked serving (g)' }).fill('300');
@@ -121,7 +124,7 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     await knownRow.getByRole('button', { name: 'servings', exact: true }).click();
     await knownRow.getByRole('textbox', { name: 'Number of Servings', exact: false }).fill('0.5');
     await unknownRow.getByRole('button', { name: 'Grams', exact: true }).click();
-    await unknownRow.getByRole('textbox', { name: 'Amount eaten (g)' }).fill('150');
+    await unknownRow.getByRole('textbox', { name: 'Grams' }).fill('150');
     const addBatch = page.getByRole('button', { name: 'Add 2 Items to Diary', exact: true });
     assert.equal(await addBatch.isDisabled(), true);
     await unknownRow.getByRole('textbox', { name: 'Weight of one cooked serving (g)' }).fill('300');

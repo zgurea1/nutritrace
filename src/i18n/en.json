@@ -2350,7 +2350,7 @@
     "importing": "Importing…",
     "import_result": "Imported {create} recipes; kept {skipped} existing recipes.",
     "ingredients": "Ingredients — one per line",
-    "instructions": "Preparation — separate steps with a blank line",
+    "instructions": "Preparation",
     "declared_help": "Nutrition is declared for the entire original recipe. Editing ingredients does not recalculate these values. Only supplied nutrients are shown.",
     "final_weight": "Total cooked weight (g), when measured",
     "unknown_weight": "Unknown — leave empty",

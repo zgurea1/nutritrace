@@ -44,3 +44,16 @@ test('diary notes show personal text and omit MealTime metadata', () => {
   assert.equal(recipeDisplayNotes('Ordinary notes'), 'Ordinary notes');
   assert.equal(recipeDisplayNotes('<!-- nutritrace-mealtime:v1 broken'), '');
 });
+
+test('source portions sum midpoint weights and preserve declared nutrition', async () => {
+  const { sourcePortionWeight, resolveRecipeWeight } = await import('../src/lib/mealtime/recipe.js');
+  const plate = { ...recipe, reference: 'Confirmed 16.11.2026. 1 porție: ardei ~280-300 g iaurt ~30 g' };
+  assert.equal(sourcePortionWeight(plate).grams, 320);
+  const food = { notes: encodeRecipe(plate), servings: 1, unit: 'serving', portion: 1 };
+  const resolved = resolveRecipeWeight(food);
+  assert.equal(resolved.portion, 320);
+  assert.equal(resolved.unit, 'g');
+  assert.equal(resolved.nutrition.calories, recipe.nutrition.calories);
+  assert.equal(resolved.weight_approximate, true);
+  assert.equal(resolveRecipeWeight(resolved).portion, 320);
+});

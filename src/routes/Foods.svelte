@@ -24,7 +24,7 @@
   import { loadEntry } from '../stores/diary.js';
   import { API, USDA, NtApi } from '../lib/api.js';
   import { Nutrition } from '../lib/nutrition.js';
-  import { diaryRecipeAmount, recipeDisplayNotes } from '../lib/mealtime/recipe.js';
+  import { diaryRecipeAmount, recipeDisplayNotes, readRecipe, resolveRecipeWeight } from '../lib/mealtime/recipe.js';
   import { Mealie } from '../lib/mealieApi.js';
   import { CookTrace } from '../lib/cooktraceApi.js';
   import { offlineState } from '../lib/offline-api.js';
@@ -814,9 +814,11 @@
   $: filteredBySearch = search
     ? displayList.filter(f => _fuzzyMatch(f, search))
     : displayList;
+  let recipeMealFilter = '';
+  $: mealFilteredRecipes = activeTab === 2 && recipeMealFilter ? filteredBySearch.filter(food => readRecipe(food.notes)?.recipe.category === recipeMealFilter) : filteredBySearch;
   $: filteredList = activeCategoryFilter
-    ? filteredBySearch.filter(f => (f.categories||[]).includes(activeCategoryFilter))
-    : filteredBySearch;
+    ? mealFilteredRecipes.filter(f => (f.categories||[]).includes(activeCategoryFilter))
+    : mealFilteredRecipes;
 
   // Returns a NEW sorted array. Don't mutate in-place: under Svelte 5
   // compat mode the reactive cascade (_ownList → displayList → filteredList)
@@ -859,7 +861,7 @@
       ]);
       localFoods   = _applySort(foods,   foodsSort.get());
       localMeals   = _applySort(meals,   mealsSort.get());
-      localRecipes = _applySort(recipes, recipesSort.get());
+      localRecipes = _applySort(recipes.map(resolveRecipeWeight), recipesSort.get());
     } catch(e) {
       console.error('[foods] load error:', e);
       loadError = true;
@@ -2052,6 +2054,15 @@
   <div class="foods-sticky-bar">
   <div class="foods-tabs">
     <Tabs tabs={TABS} bind:active={activeTab} on:change={onTabChange} />
+    {#if activeTab === 2}
+      <div class="cat-chips" style="display:flex;gap:8px;padding:12px 0">
+        {#each ['Mic dejun', 'Prânz', 'Cină'] as category}
+          <button class="chip" class:accent={recipeMealFilter === category}
+            aria-pressed={recipeMealFilter === category}
+            on:click={() => recipeMealFilter = recipeMealFilter === category ? '' : category}>{category}</button>
+        {/each}
+      </div>
+    {/if}
   </div>
 
   <div class="foods-search">
@@ -2421,7 +2432,7 @@
                   {:else}
                     {@const _kcal = Math.round(Nutrition.sum((food.items||[]).map(i => Nutrition.calculate(i))).calories || food.nutrition?.calories || 0)}
                     {@const _mealEnergy = Nutrition.displayEnergy(_kcal, $energyUnit)}
-                    <span class="food-brand text-3 text-sm">{mealServing(food.items)}{#if food._shared_by} · <span style="color:var(--accent)">by {food._shared_by}</span>{/if}</span>
+                    <span class="food-brand text-3 text-sm">{food.source_app === 'mealtime' ? (food.unit === 'g' ? (food.weight_approximate ? '≈ ' : '') + amountAndUnit(food.portion, 'g') : '1 porție') : mealServing(food.items)}{#if food._shared_by} · <span style="color:var(--accent)">by {food._shared_by}</span>{/if}</span>
                     <span class="food-kcal text-sm">{_mealEnergy.value.toLocaleString()} {_mealEnergy.unit}</span>
                   {/if}
                 </div>

@@ -1205,9 +1205,19 @@
       </div>
       <div class="card editor-card">
         <div class="editor-card-title">{$_('mealtime.instructions')}</div>
-        <textarea class="input" rows="9" style="min-height:200px;resize:vertical" bind:value={notebookInstructions} aria-label={$_('mealtime.instructions')}></textarea>
-        <p class="text-3">{notebook.category}</p>
-        <p class="text-3">{notebook.reference}</p>
+        <ol style="padding-left:28px;display:grid;gap:16px">
+          {#each notebookInstructions.split(/\n\s*\n/).filter(step => step.trim()) as step, i}
+            <li style="padding-left:8px">
+              <textarea class="input" rows="3" style="width:100%;resize:vertical"
+                aria-label={`Pas ${i + 1}`} value={step}
+                on:input={event => {
+                  const steps = notebookInstructions.split(/\n\s*\n/).filter(step => step.trim());
+                  steps[i] = event.target.value;
+                  notebookInstructions = steps.join('\n\n');
+                }}></textarea>
+            </li>
+          {/each}
+        </ol>
       </div>
     {:else}
     <!-- Ingredients -->
