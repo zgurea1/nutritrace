@@ -39,6 +39,9 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     const errors = []; page.on('pageerror', e => errors.push(e.message));
     await page.goto(origin + '/#/foods');
     await page.evaluate(id => { location.hash = '/meal-editor/' + id; }, recipeId);
+    await page.getByRole('button', { name: 'Edit', exact: true }).waitFor();
+    assert.equal(await page.locator('input:visible, textarea:visible').count(), 0);
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
     await page.getByRole('textbox', { name: 'Ingredients — one per line' }).waitFor();
     const input = page.getByLabel('Total cooked weight (g), when measured');
     assert.equal(await input.inputValue(), '');
@@ -61,6 +64,9 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     let row = db.prepare('SELECT * FROM meals WHERE id=?').get(recipeId);
     assert.equal(JSON.parse(row.nutrition).calories, 189); assert.equal(row.unit, 'serving');
     await page.evaluate(id => { location.hash = '/meal-editor/' + id; }, recipeId);
+    await page.getByRole('button', { name: 'Edit', exact: true }).waitFor();
+    assert.equal(await page.locator('input:visible, textarea:visible').count(), 0);
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
     await page.getByRole('textbox', { name: 'Ingredients — one per line' }).waitFor();
     assert.equal(await page.getByRole('textbox', { name: 'Ingredients — one per line' }).inputValue(), '100 g cheese\nOne egg');
     const again = page.waitForResponse(r => r.url().endsWith('/api/meals/' + recipeId) && r.request().method() === 'PUT');
@@ -79,6 +85,15 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     await page.getByRole('heading', { name: 'MealTime recipe access' }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: '.local/qa/mealtime-access-390.png', fullPage: true });
     await page.evaluate(id => { location.hash = '/meal-editor/' + id; }, realRecipeId);
+    await page.getByRole('button', { name: 'Edit', exact: true }).waitFor();
+    await mkdir('.local/qa', { recursive: true });
+    await page.screenshot({ path: '.local/qa/mealtime-reading-390.png', fullPage: true });
+    assert.ok(await page.locator('.recipe-reading-ingredients li').count() > 0);
+    assert.ok(await page.locator('.recipe-reading-steps li').count() > 0);
+
+    await page.getByRole('button', { name: 'Edit', exact: true }).waitFor();
+    assert.equal(await page.locator('input:visible, textarea:visible').count(), 0);
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
     await page.getByRole('textbox', { name: 'Ingredients — one per line' }).waitFor();
     await delay(400);
     await page.locator('img.photo-preview-img').evaluate(i => i.decode());

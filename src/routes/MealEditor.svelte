@@ -32,6 +32,7 @@
   let meal   = { name: '', notes: '', categories: [], items: [], imgUrl: '' };
   let store  = 'meals';
   let saving = false;
+  let editingNotebook = false;
   let isRecipe = false;
 
   // Photo state
@@ -953,7 +954,7 @@
     <button class="btn-icon" on:click={pop} aria-label={$_('common.back')} title={$_('common.back')}>
       <span class="material-symbols-rounded">arrow_back</span>
     </button>
-    <h2 class="editor-title">{_readOnly ? `Shared by ${meal._shared_by}` : `${meal.id ? 'Edit' : 'New'} ${isRecipe ? 'Recipe' : 'Meal'}`}</h2>
+    <h2 class="editor-title">{notebook && !editingNotebook ? 'Recipe' : _readOnly ? `Shared by ${meal._shared_by}` : `${meal.id ? 'Edit' : 'New'} ${isRecipe ? 'Recipe' : 'Meal'}`}</h2>
     {#if meal.id && !_readOnly}
       <button class="btn-icon fav-btn" class:on={!!meal.favorite}
         on:click={() => { meal.favorite = meal.favorite ? 0 : 1; meal = meal; }}
@@ -967,7 +968,7 @@
         on:click={saveAsCopy} disabled={saving}>
         {saving ? 'Copying…' : 'Save to My Catalog'}
       </button>
-    {:else if !_readOnly}
+    {:else if !_readOnly && (!notebook || editingNotebook)}
       <button class="btn btn-primary" style="height:36px;padding:0 16px;font-size:13px"
         on:click={save} disabled={saving}>
         {saving ? 'Saving…' : 'Save'}
@@ -985,6 +986,58 @@
     </div>
   {/if}
 
+  {#if notebook && !editingNotebook}
+    <div class="page-content recipe-reading">
+      <div>
+        <span class="chip accent">{notebook.category}</span>
+        <h1 style="margin:12px 0">{meal.name}</h1>
+      </div>
+      {#if photoPreviewUrl}<img src={photoPreviewUrl} alt={meal.name} class="recipe-reading-photo" />{/if}
+      <section class="card editor-card">
+        <h3>{$_('mealtime.ingredients')}</h3>
+        <ul class="recipe-reading-ingredients">
+          {#each notebookIngredients.split('\n').filter(line => line.trim()) as ingredient}
+            <li>{ingredient}</li>
+          {/each}
+        </ul>
+      </section>
+      <section class="card editor-card">
+        <h3>{$_('mealtime.instructions')}</h3>
+        <ol class="recipe-reading-steps">
+          {#each notebookInstructions.split(/\n\s*\n/).filter(step => step.trim()) as step}
+            <li>{step}</li>
+          {/each}
+        </ol>
+      </section>
+      {#if notebookNotes.trim()}
+        <section class="card editor-card">
+          <h3>{$_('meal_editor.card_notes')}</h3>
+          <p style="white-space:pre-wrap">{notebookNotes}</p>
+        </section>
+      {/if}
+    <!-- Nutrition totals -->
+    {#if notebook || meal.items.length > 0}
+      <div class="card editor-card">
+        <div class="editor-card-title">{$_('meal_editor.card_nutrition_totals')}</div>
+        {#each _orderedNutriments.filter(n => (showAllNutrients ? true : _isVisibleByDefault(n)) && (notebook ? totals[n.id] != null : totals[n.id])) as n}
+          {@const _kjMode = n.id === 'calories' && $energyUnit === 'kJ'}
+          <div style="display:flex;justify-content:space-between;padding:4px 0">
+            <span class="text-sm">{_kjMode ? 'Energy' : n.label}</span>
+            <span class="text-sm font-medium">{_kjMode ? Math.round(totals[n.id] * 4.184) : Math.round(totals[n.id]*10)/10} {_kjMode ? 'kJ' : n.unit}</span>
+          </div>
+        {/each}
+        <button class="btn btn-ghost w-full" style="margin-top:8px"
+          on:click={() => showAllNutrients = !showAllNutrients}>
+          {showAllNutrients ? 'Show less' : 'Show all nutrients'}
+        </button>
+      </div>
+    {/if}
+
+      {#if !_readOnly}
+        <button class="btn btn-primary w-full" on:click={() => editingNotebook = true}>Edit</button>
+      {/if}
+    </div>
+  {:else}
   <div class="page-content editor-content" class:readonly-content={_readOnly} inert={_readOnly || null}>
     <!-- Left column (desktop ≥1024px): identity + metadata.
          Photo, Name, Servings, Categories, Notes stack here.
@@ -1051,6 +1104,7 @@
       {/if}
     </div>
 
+    {#if notebook}<span class="chip accent">{notebook.category}</span>{/if}
     <!-- Name -->
     <div class="card editor-card">
       <div class="editor-card-title">Name *</div>
@@ -1060,13 +1114,13 @@
     <!-- Federation-source badge + import-warnings banner (CT push, and
          any future cross-app source). Only renders on rows that came
          in via a source_app; regular in-NT-authored meals see nothing. -->
-    {#if meal.source_app}
+    {#if meal.source_app && !notebook}
       <div class="card editor-card ct-source-card">
         <div class="ct-source-row">
           <span class="material-symbols-rounded ct-source-icon">restaurant_menu</span>
           <div class="ct-source-text">
             <span class="ct-source-label">
-              {notebook ? 'MealTime' : meal.source_app === 'cooktrace' ? 'From CookTrace' : `From ${meal.source_app}`}
+              {notebook ? notebook.category : meal.source_app === 'cooktrace' ? 'From CookTrace' : `From ${meal.source_app}`}
             </span>
             {#if meal.source_url && !notebook}
               <a class="ct-source-link" href={meal.source_url} target="_blank" rel="noopener noreferrer">
@@ -1317,6 +1371,7 @@
     <div style="height:16px"></div>
     </div><!-- /.editor-right-col -->
   </div>
+  {/if}
 </div>
 
 <!-- ── Ingredient picker overlay ── -->
@@ -1519,6 +1574,16 @@
 {/if}
 
 <style>
+  .recipe-reading { max-width: 820px; margin: 0 auto; display: grid; gap: 16px; }
+  .recipe-reading-photo { width: 100%; max-height: 420px; object-fit: cover; border-radius: var(--radius-lg); }
+  .recipe-reading h3 { margin: 0 0 14px; }
+  .recipe-reading-ingredients { padding-left: 22px; margin: 0; }
+  .recipe-reading-ingredients li { padding: 10px 0 10px 4px; border-bottom: 1px solid var(--border); }
+  .recipe-reading-ingredients li::marker { color: var(--accent); }
+  .recipe-reading-steps { padding-left: 28px; margin: 0; }
+  .recipe-reading-steps li { padding: 10px 0 16px 8px; white-space: pre-wrap; line-height: 1.6; }
+  .recipe-reading-steps li::marker { color: var(--accent); font-weight: 700; }
+
   .editor-page {
     padding-top: 0;
     position: fixed;
