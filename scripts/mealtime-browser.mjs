@@ -168,6 +168,21 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     const quantity = page.getByRole('textbox', { name: 'Grams', exact: true });
     await quantity.waitFor();
     assert.equal(await quantity.inputValue(), '320');
+    await quantity.focus();
+    await page.evaluate(() => {
+      Object.defineProperty(window.visualViewport, 'height', { value: 400, configurable: true });
+      window.visualViewport.dispatchEvent(new Event('resize'));
+    });
+    await page.waitForFunction(() => {
+      const field = document.activeElement.getBoundingClientRect();
+      const panel = document.activeElement.closest('.sheet-panel').getBoundingClientRect();
+      return panel.bottom <= 400 && field.top >= panel.top && field.bottom <= 400;
+    });
+    await page.evaluate(() => {
+      delete window.visualViewport.height;
+      window.visualViewport.dispatchEvent(new Event('resize'));
+    });
+
     assert.equal(await page.getByRole('textbox', { name: 'Weight of one cooked serving (g)' }).count(), 0);
     await quantity.fill('160');
     await page.getByRole('button', { name: 'Add to Diary', exact: true }).click();

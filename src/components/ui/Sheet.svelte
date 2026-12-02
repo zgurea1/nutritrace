@@ -5,6 +5,7 @@
   import { createEventDispatcher } from 'svelte';
   import { _ } from 'svelte-i18n';
   import { portal } from '../../lib/portal.js';
+  import { sheetViewport } from '../../lib/sheet-viewport.js';
 
   export let open   = false;
   export let title  = '';
@@ -37,7 +38,7 @@
 {#if open}
   <!-- svelte-ignore a11y-click-events-have-key-events -->
   <!-- svelte-ignore a11y-no-static-element-interactions -->
-  <div use:portal class="sheet-backdrop" on:click={onBackdropClick} use:closeOnBack={close}
+  <div use:portal use:sheetViewport class="sheet-backdrop" on:click={onBackdropClick} use:closeOnBack={close}
     in:fade={{ duration: 200 }} out:fade={{ duration: 160 }}>
     <div
       class="sheet-panel"
@@ -86,7 +87,7 @@
   }
   .sheet-panel {
     width: 100%;
-    max-height: min(90dvh, calc(100dvh - var(--safe-top) - 8px));
+    max-height: min(90dvh, calc(var(--sheet-viewport-height, 100dvh) - var(--safe-top) - 8px));
     background: var(--surface-1);
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
     border-top: 1px solid var(--border);
@@ -107,7 +108,7 @@
   @media (min-width: 768px) {
     .sheet-panel {
       width: min(720px, calc(100% - 48px));
-      max-height: min(85dvh, 800px);
+      max-height: min(85dvh, 800px, calc(var(--sheet-viewport-height, 100dvh) - 32px));
       margin-bottom: 24px;
       border-radius: var(--radius-xl);
       box-shadow: 0 24px 64px rgba(0,0,0,0.45);
@@ -139,6 +140,7 @@
   }
   .sheet-title { font-size: 17px; font-weight: 600; }
   .sheet-body {
+    min-height: 0;
     flex: 1;
     overflow-y: auto;
     overscroll-behavior: contain;
