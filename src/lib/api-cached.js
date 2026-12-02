@@ -208,8 +208,14 @@ export const NtApiCached = {
     const own = (await dbGetMeals(true).catch(() => [])).map(_mealFromApi);
     // Granted notebook rows are read-only, server-authorized and not persisted as owned rows.
     try {
-      const library = (await _serverFetch('GET', '/api/meals?recipes=1')).filter(row => row.mealtime_library).map(row => _mealFromApi({ ...row, server_id: row.id, food_server_id: row.id }));
-      return [...own, ...library];
+      const serverRecipes = await _serverFetch('GET', '/api/meals?recipes=1');
+      const byServerId = new Map(serverRecipes.map(row => [row.id, row]));
+      const localizedOwn = own.map(row => ({
+        ...row,
+        recipe_translations: byServerId.get(row.server_id)?.recipe_translations,
+      }));
+      const library = serverRecipes.filter(row => row.mealtime_library).map(row => _mealFromApi({ ...row, server_id: row.id, food_server_id: row.id }));
+      return [...localizedOwn, ...library];
     } catch { return own; }
   },
 
@@ -219,7 +225,14 @@ export const NtApiCached = {
   },
 
   async getMeal(id) {
-    return _mealFromApi(await dbGetMeal(id).catch(() => null));
+    const local = await dbGetMeal(id).catch(() => null);
+    if (local?.source_app === 'mealtime' && local.server_id) {
+      try {
+        const remote = await _serverFetch('GET', `/api/meals/${local.server_id}`);
+        return _mealFromApi({ ...local, recipe_translations: remote.recipe_translations });
+      } catch { /* The original recipe remains available offline. */ }
+    }
+    return _mealFromApi(local);
   },
 
   async createMeal(data) {

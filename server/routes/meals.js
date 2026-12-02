@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { recipeTranslations } from '../lib/mealtime/translations.js';
 import { resolveRecipeWeight } from '../../src/lib/mealtime/recipe.js';
 import { ensureLibrary, libraryOwnerId, allowedLibraryRows } from '../lib/mealtime/library.js';
 import { notebookImage } from '../lib/mealtime/images.js';
@@ -294,6 +295,7 @@ function parse(row) {
   }
   return resolveRecipeWeight({
     ...row,
+    recipe_translations: recipeTranslations(row),
     nutrition: JSON.parse(row.nutrition || '{}'),
     items: JSON.parse(row.items || '[]'),
     is_recipe: row.is_recipe === 1,

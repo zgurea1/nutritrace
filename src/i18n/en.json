@@ -2399,5 +2399,10 @@
     "sugars": "Sugars",
     "sodium": "Sodium",
     "salt": "Salt"
+  },
+  "recipe_categories": {
+    "mic": "Breakfast",
+    "pranz": "Lunch",
+    "cina": "Dinner"
   }
 }

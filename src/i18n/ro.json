@@ -668,5 +668,10 @@
     "sugars": "Zaharuri",
     "sodium": "Sodiu",
     "salt": "Sare"
+  },
+  "recipe_categories": {
+    "mic": "Mic dejun",
+    "pranz": "Prânz",
+    "cina": "Cină"
   }
 }

@@ -97,3 +97,13 @@ export function resolveRecipeWeight(food) {
   const updated = { ...recipe, cookedYieldG: weight.grams };
   return { ...food, ...recipePortion(updated, servings), notes: encodeRecipe(updated, imported.userNotes), weight_approximate: weight.approximate };
 }
+
+// Translations are display data. Editing and nutrition always use the source.
+export function localizedRecipe(food, language) {
+  const recipe = readRecipe(food?.notes)?.recipe;
+  if (!recipe) return null;
+  const code = String(language || 'ro').split(/[-_]/)[0];
+  const translated = food.recipe_translations?.[code];
+  if (!translated) return recipe;
+  return { ...recipe, title: translated.title, ingredients: translated.ingredients, instructions: translated.instructions };
+}

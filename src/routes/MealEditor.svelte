@@ -2,7 +2,7 @@
   import { closeOnBack } from '../lib/back-stack.js';
   import { onMount, tick } from 'svelte';
   import { pop } from 'svelte-spa-router';
-  import { _ } from 'svelte-i18n';
+  import { _, locale } from 'svelte-i18n';
   import { NtApi, API, USDA } from '../lib/api.js';
   import { offNutritionStatus, needsFullLookup } from '../lib/off-nutrition.js';
   import { Mealie } from '../lib/mealieApi.js';
@@ -18,7 +18,7 @@
   import { scaleFactor as _unitScaleFactor, amountAndUnit } from '../lib/units.js';
   import { showSuccess, showError } from '../stores/toast.js';
   import { editorState, clearMealEditorState } from '../stores/editorState.js';
-  import { readRecipe, encodeRecipe, recipePortion } from '../lib/mealtime/recipe.js';
+  import { readRecipe, encodeRecipe, recipePortion, localizedRecipe } from '../lib/mealtime/recipe.js';
   import { Nutrition, NUTRIMENTS } from '../lib/nutrition.js';
   import { foodsShowCategories, foodsShowLabels, foodsShowNotes, foodCategories, cropPhotos, visibleNutriments, nutrimentsOrder, catName as _catName, catDisplay as _catDisplay, energyUnit, foodsSort, mealsSort, recipesSort, offEnabled, usdaEnabled, usdaApiKey } from '../stores/settings.js';
   import { fitImageDataUrl } from '../lib/image-fit.js';
@@ -33,6 +33,7 @@
   let store  = 'meals';
   let saving = false;
   let editingNotebook = false;
+  $: readingRecipe = localizedRecipe(meal, $locale);
   let isRecipe = false;
 
   // Photo state
@@ -994,14 +995,14 @@
   {#if notebook && !editingNotebook}
     <div class="page-content recipe-reading">
       <div>
-        <span class="chip accent">{notebook.category}</span>
-        <h1 style="margin:12px 0">{meal.name}</h1>
+        <span class="chip accent">{$_(`recipe_categories.${notebook.sourceId.split('_')[0]}`, { default: notebook.category })}</span>
+        <h1 style="margin:12px 0">{readingRecipe?.title || meal.name}</h1>
       </div>
       {#if photoPreviewUrl}<img src={photoPreviewUrl} alt={meal.name} class="recipe-reading-photo" />{/if}
       <section class="card editor-card">
         <h3>{$_('mealtime.ingredients')}</h3>
         <ul class="recipe-reading-ingredients">
-          {#each notebookIngredients.split('\n').filter(line => line.trim()) as ingredient}
+          {#each (readingRecipe?.ingredients || []).filter(line => line.trim()) as ingredient}
             <li>{ingredient}</li>
           {/each}
         </ul>
@@ -1009,7 +1010,7 @@
       <section class="card editor-card">
         <h3>{$_('mealtime.instructions')}</h3>
         <ol class="recipe-reading-steps">
-          {#each notebookInstructions.split(/\n\s*\n/).filter(step => step.trim()) as step}
+          {#each (readingRecipe?.instructions || []).filter(step => step.trim()) as step}
             <li>{step}</li>
           {/each}
         </ol>
@@ -1123,7 +1124,7 @@
       {/if}
     </div>
 
-    {#if notebook}<span class="chip accent">{notebook.category}</span>{/if}
+    {#if notebook}<span class="chip accent">{$_(`recipe_categories.${notebook.sourceId.split('_')[0]}`, { default: notebook.category })}</span>{/if}
     <!-- Name -->
     <div class="card editor-card">
       <div class="editor-card-title">Name *</div>

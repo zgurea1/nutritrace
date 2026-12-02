@@ -83,3 +83,46 @@ test('operator installer requires an existing DB and dry-run never pins or creat
  assert.equal(db.prepare('SELECT count(*) n FROM meals').get().n, before);
  assert.equal(libraryOwnerId(), owner.id);
 });
+
+test('translated recipe text is private, source-matched and keeps nutrient values', async () => {
+ const { translationSource, validateTranslations } = await import('../server/lib/mealtime/translations.js');
+ const { readRecipe, localizedRecipe } = await import('../src/lib/mealtime/recipe.js');
+ const records = db.prepare("SELECT * FROM meals WHERE source_app='mealtime' ORDER BY id").all();
+ const payload = { format: 'nutritrace-mealtime-translations-v1', recipes: records.map(food => {
+   const source = translationSource(readRecipe(food.notes).recipe);
+   return { sourceId: readRecipe(food.notes).recipe.sourceId, source,
+     en: { title: 'English title', ingredients: ['English ingredient'], instructions: ['Prepare in English.'] },
+     ru: { title: 'Русское название', ingredients: ['Ингредиент'], instructions: ['Приготовьте.'] } };
+ }) };
+ assert.equal(validateTranslations(payload).size, 110);
+ const input = join(temp, 'translations-input.json');
+ writeFileSync(input, JSON.stringify(payload));
+ const installer = fileURLToPath(new URL('../server/scripts/install-mealtime-translations.js', import.meta.url));
+ const dry = spawnSync(process.execPath, [installer, '--file', input], { env: process.env, encoding: 'utf8' });
+ assert.equal(dry.status, 0, dry.stderr);
+ assert.match(dry.stdout, /"dryRun":true/);
+ assert.match(dry.stdout, /"matched":109/);
+ const installed = join(process.env.UPLOADS_PATH, 'mealtime-private', 'translations.json');
+ const { existsSync } = await import('node:fs');
+ assert.equal(existsSync(installed), false);
+ const apply = spawnSync(process.execPath, [installer, '--file', input, '--apply'], { env: process.env, encoding: 'utf8' });
+ assert.equal(apply.status, 0, apply.stderr);
+ assert.match(apply.stdout, /"ready":true/);
+ assert.equal((await api('/uploads/mealtime-private/translations.json', outsider)).status, 404);
+
+ writeFileSync(join(process.env.UPLOADS_PATH, 'mealtime-private', 'translations.json'), JSON.stringify(payload));
+ const food = await (await api('/api/meals/' + records[2].id)).json();
+ assert.equal(localizedRecipe(food, 'en-US').title, 'English title');
+ assert.equal(localizedRecipe(food, 'ru').title, 'Русское название');
+ assert.equal(localizedRecipe(food, 'ro').title, 'Fixture 2');
+ assert.deepEqual(localizedRecipe(food, 'ru').nutrition, readRecipe(food.notes).recipe.nutrition);
+ assert.equal((await api('/api/meals/' + food.id, outsider)).status, 403);
+ const { encodeRecipe } = await import('../src/lib/mealtime/recipe.js');
+ const original = readRecipe(food.notes);
+ db.prepare('UPDATE meals SET notes=? WHERE id=?').run(encodeRecipe({ ...original.recipe, instructions: ['Changed preparation.'] }), food.id);
+ const changed = await (await api('/api/meals/' + food.id)).json();
+ assert.equal(changed.recipe_translations, undefined);
+ const invalid = structuredClone(payload);
+ invalid.recipes[0].en.ingredients[0] = 'Changed to 500 g';
+ assert.throws(() => validateTranslations(invalid), /numbers/);
+});

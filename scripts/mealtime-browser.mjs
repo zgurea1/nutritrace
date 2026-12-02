@@ -102,9 +102,9 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     await page.screenshot({ path: '.local/qa/mealtime-ingredients-390.png', fullPage: true });
     await page.evaluate(() => { location.hash = '/foods?pick=1&meal=0&date=2026-11-25'; });
     await page.getByText('Recipes', { exact: true }).first().click();
-    await page.getByRole('button', { name: 'Prânz', exact: true }).click();
+    await page.getByRole('button', { name: 'Lunch', exact: true }).click();
     assert.equal(await page.getByText(row.name, { exact: true }).count(), 0);
-    await page.getByRole('button', { name: 'Prânz', exact: true }).click();
+    await page.getByRole('button', { name: 'Lunch', exact: true }).click();
     await page.getByText(row.name, { exact: true }).first().click();
     await page.getByText('Browser diary note', { exact: true }).waitFor();
     assert.equal(await page.getByText('nutritrace-mealtime:v1', { exact: false }).count(), 0);
@@ -207,6 +207,29 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     await page.getByRole('button', { name: 'Editează', exact: true }).waitFor();
     await page.getByText('Mod de preparare', { exact: true }).waitFor();
     await page.getByText(/Calorii\s*\(pe porție\)/).waitFor();
+    const { default: AdmZip } = await import('../server/node_modules/adm-zip/adm-zip.js');
+    const { writeFile } = await import('node:fs/promises');
+    const archiveRecipes = JSON.parse(new AdmZip(archive).readAsText('manifest.json')).recipes;
+    const translations = { format: 'nutritrace-mealtime-translations-v1', recipes: archiveRecipes.map(recipe => ({
+      sourceId: recipe.sourceId,
+      source: { title: recipe.title, ingredients: recipe.ingredients, instructions: recipe.instructions },
+      en: { title: 'English ' + recipe.sourceId, ingredients: recipe.ingredients.map(text => 'English ' + text), instructions: recipe.instructions.map(text => 'English ' + text) },
+      ru: { title: 'Русский ' + recipe.sourceId, ingredients: recipe.ingredients.map(text => 'Русский ' + text), instructions: recipe.instructions.map(text => 'Русский ' + text) },
+    })) };
+    await writeFile(process.env.UPLOADS_PATH + '/mealtime-private/translations.json', JSON.stringify(translations));
+    await page.evaluate(() => { location.hash = '/settings/regional'; });
+    await page.locator('select').filter({ has: page.locator('option[value="en"]') }).selectOption('en');
+    await page.evaluate(() => { location.hash = '/foods'; });
+    await page.getByText('Recipes', { exact: true }).first().click();
+    await page.getByText('English pranz_28', { exact: true }).click();
+    await page.getByRole('heading', { name: 'English pranz_28', exact: true }).waitFor();
+    assert.equal(await page.locator('.recipe-reading-ingredients').innerText(), translations.recipes.find(recipe => recipe.sourceId === 'pranz_28').en.ingredients.join('\n'));
+    await page.evaluate(() => { location.hash = '/settings/regional'; });
+    await page.locator('select').filter({ has: page.locator('option[value="ru"]') }).selectOption('ru');
+    await page.evaluate(() => { location.hash = '/foods'; });
+    await page.getByText('Recipes', { exact: true }).first().click();
+    await page.getByText('Русский pranz_28', { exact: true }).click();
+    await page.getByRole('heading', { name: 'Русский pranz_28', exact: true }).waitFor();
     assert.deepEqual(errors, []);
     console.log('PASS Chromium 390px: private photo, full ingredients/preparation, no invented grams, repeat saves preserve declared nutrition, owner access, and independent gram/serving selection in a mixed recipe batch.');
   } finally {

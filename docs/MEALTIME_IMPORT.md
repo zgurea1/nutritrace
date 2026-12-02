@@ -85,3 +85,20 @@ Validated with the official standalone Docker Compose CLI: source image/build po
 Automatic-library integration tests cover all110 records, owner pinning, email-change isolation, other-admin denial, grant/revoke, stale revision conflicts, private photos and preservation of edits/deletions. The operator installer refuses an absent DB path.
 
 2026-12-02 verification: production build and i18n check passed; 15 targeted tests including mobile-width browser verification passed. The full suite in an isolated no-spaces copy reported 923 passed / 2 failed (925 total). Both failures are unchanged get_steps fixtures hard-coded to September 1–2, now outside their default 90-day window; the related files were not modified. No real server account, private archive or permissions were changed.
+
+## Recipe text languages (2026-12-02)
+
+The interface language also selects MealTime recipe titles, ingredients and preparation steps (`ro`, `en`, `ru`). Romanian remains the canonical source. Display translations never change declared nutrition, portion weight, photographs, permissions, diary snapshots or editable original text. Search matches both original and displayed names. Category chips use the selected interface language. Missing translations fall back to the original. Source edits invalidate translations until reviewed against the new source.
+
+Proprietary translations are not committed to this public repository and are not sent to a translation service at runtime. Prepare the private JSON bundle with format `nutritrace-mealtime-translations-v1` and 110 recipe rows. Each row contains `sourceId` and `source`, `en`, `ru` objects with `title`, `ingredients[]`, `instructions[]`. The source must match the installed canonical text exactly; line counts and numeric quantities are validated.
+
+Install inside the existing container, using its existing DB_PATH and UPLOADS_PATH:
+
+```sh
+node scripts/install-mealtime-translations.js --file /private/translations.json
+node scripts/install-mealtime-translations.js --file /private/translations.json --apply
+```
+
+The first command reports matches without installing. The second atomically installs mode0600 `UPLOADS_PATH/mealtime-private/translations.json`; it does not rewrite recipe rows or grant access. Include this file in the existing private uploads backup. Existing authorized recipe endpoints attach only matching translations; other accounts cannot obtain them. Native cached recipes use authorized online translations and retain the original offline; native device verification is still required.
+
+Verification: production build, i18n catalogue check and 19 focused tests passed, including Chromium at390px switching recipe text between English and Russian, source-edit invalidation, nutrient preservation, denied outsider reads and private installer dry-run/apply. Translation content review and actual server installation are tracked separately from synthetic integration fixtures.

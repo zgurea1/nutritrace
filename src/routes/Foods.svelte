@@ -1,7 +1,7 @@
 <script>
   import { onMount, onDestroy, tick } from 'svelte';
   import { push, location } from 'svelte-spa-router';
-  import { _ } from 'svelte-i18n';
+  import { _, locale } from 'svelte-i18n';
   import { closeOnBack } from '../lib/back-stack.js';
   import { fade, fly, slide } from 'svelte/transition';
 
@@ -24,7 +24,7 @@
   import { loadEntry } from '../stores/diary.js';
   import { API, USDA, NtApi } from '../lib/api.js';
   import { Nutrition } from '../lib/nutrition.js';
-  import { diaryRecipeAmount, recipeDisplayNotes, readRecipe, resolveRecipeWeight } from '../lib/mealtime/recipe.js';
+  import { diaryRecipeAmount, recipeDisplayNotes, readRecipe, resolveRecipeWeight, localizedRecipe } from '../lib/mealtime/recipe.js';
   import { Mealie } from '../lib/mealieApi.js';
   import { CookTrace } from '../lib/cooktraceApi.js';
   import { offlineState } from '../lib/offline-api.js';
@@ -36,6 +36,8 @@
   import { mealIcon } from '../lib/mealIcon.js';
   import { focusDefaultField } from '../lib/default-field.js';
   import { pageScrollTop, restorePageScroll } from '../lib/scroll-anchor.js';
+
+  function recipeName(food) { return localizedRecipe(food, $locale)?.title || food.name; }
 
   // Query string params
   function qs() {
@@ -795,7 +797,7 @@
   }
 
   function _fuzzyMatch(food, q) {
-    const name  = (food.name  || '').toLowerCase();
+    const name  = ((food.name || '') + ' ' + recipeName(food)).toLowerCase();
     const brand = (food.brand || '').toLowerCase();
     const combined = name + (brand ? ' ' + brand : '');
     const qLow = q.toLowerCase().trim();
@@ -2065,7 +2067,7 @@
         {#each ['Mic dejun', 'Prânz', 'Cină'] as category}
           <button class="chip" class:accent={recipeMealFilter === category}
             aria-pressed={recipeMealFilter === category}
-            on:click={() => recipeMealFilter = recipeMealFilter === category ? '' : category}>{category}</button>
+            on:click={() => recipeMealFilter = recipeMealFilter === category ? '' : category}>{$_(`recipe_categories.${({ 'Mic dejun': 'mic', 'Prânz': 'pranz', 'Cină': 'cina' })[category]}`, { default: category })}</button>
         {/each}
       </div>
     {/if}
@@ -2430,7 +2432,7 @@
                 <div class="food-info">
                   <span class="food-name">
                     {#if food.favorite}<span class="material-symbols-rounded fav-mark" title="Favorite">favorite</span>{/if}
-                    {food.name}
+                    {recipeName(food)}
                   </span>
                   {#if activeTab === 0}
                     {#if food.brand}<span class="food-brand text-3 text-sm">{food.brand}</span>{/if}
@@ -2448,7 +2450,7 @@
               </button>
               {#if (activeTab === 1 || activeTab === 2) && (food.items || []).length > 0 && !manageMode}
                 <button class="btn-icon meal-info-btn" on:click|stopPropagation={() => openMealInfo(food)}
-                  aria-label="Show items in {food.name}" title="Show items">
+                  aria-label="Show items in {recipeName(food)}" title="Show items">
                   <span class="material-symbols-rounded">info</span>
                 </button>
               {/if}
@@ -2528,7 +2530,7 @@
                   {/if}
                   <div class="food-info">
                     <span class="food-name">
-                      {food.name}
+                      {recipeName(food)}
                       {#if searchSource === 'off' && food.originTag}
                         {@const _flag = offCountryTagToFlag(food.originTag)}
                         {#if _flag}
@@ -2721,7 +2723,7 @@
       {@const notes = recipeDisplayNotes(item.food.notes)}
       {#if i > 0}<div style="height:1px;background:var(--border);margin:12px 0"></div>{/if}
       <div class="multi-portion-item" style="display:flex;flex-direction:column;gap:10px">
-        <span style="font-size:13px;font-weight:600;color:var(--text-1)">{item.food.name}</span>
+        <span style="font-size:13px;font-weight:600;color:var(--text-1)">{recipeName(item.food)}</span>
         {#if notes.trim()}
           <div class="qty-notes qty-notes-compact">
             <span class="material-symbols-rounded qty-notes-icon">sticky_note_2</span>
@@ -2774,7 +2776,7 @@
   on:deleted={() => { detailSheetFood = null; load(); }} />
 
 <!-- Quantity prompt sheet -->
-<Sheet bind:open={showQtyPrompt} title={promptFood ? promptFood.name : 'Add to Diary'}>
+<Sheet bind:open={showQtyPrompt} title={promptFood ? recipeName(promptFood) : $_('foods.add_to_diary')}>
   <div style="display:flex;flex-direction:column;gap:16px;padding-top:8px" on:keydown={_onQtyPromptKey}>
     <!-- Issues #69 + #70: surface the OFF nutrition basis so users know
          whether values are per-100-g or per-100-ml at a glance. Gated on
