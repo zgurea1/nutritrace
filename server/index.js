@@ -22,6 +22,7 @@ import activityRoutes from './routes/activity.js';
 import fastsRoutes    from './routes/fasts.js';
 import uploadRoutes from './routes/upload.js';
 import mealTimeRoutes from './routes/mealtime.js';
+import { ensureLibrary } from './lib/mealtime/library.js';
 import mealieRoutes    from './routes/mealie.js';
 import cooktraceRoutes from './routes/cooktrace.js';
 import settingsRoutes  from './routes/settings.js';
@@ -443,6 +444,8 @@ process.on('uncaughtException', (err) => {
 });
 
 app.listen(PORT, async () => {
+  try { if (ensureLibrary().ready) logger.info('[mealtime] private notebook ready'); }
+  catch { logger.error('[mealtime] private notebook initialization failed; check private bundle and owner configuration'); }
   logger.info(`NutriTrace ${APP_VERSION} running on port ${PORT}`);
 
   // One-time repair for instances that enabled user management on a build

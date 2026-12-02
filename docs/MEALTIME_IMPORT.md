@@ -2,19 +2,29 @@
 
 This feature imports an owner's authorized MealTime recipe notebook into the existing NutriTrace personal Recipes catalogue. NutriTrace remains Svelte/Express/SQLite. Its Open Food Facts barcode, name search and scanner integration is retained; no second provider client, database, MealTime backend, account system or paid service is introduced.
 
-## Import the prepared notebook
+## Automatic private library
 
-On the Mac used for this change, the private archive is `.local/notebook.zip`. A visible mode0600 copy is available beside the repository at `../MealTime-notebook-2026-11-26.zip`, for selecting in the file picker. It contains 110 real recipes and their 110 matched photographs. It is ignored by Git, denied by the Vite development server, and is not included in the frontend or Docker image. A custom reverse proxy must allow an upload of at least25MB for this import endpoint.
+Recipes appear directly in **Foods → Recipes** for the pinned owner and explicitly selected recipients. No import action is required inside the application. The owner manages recipients in **Settings → Import & Export → MealTime recipe access**. Other users and other administrators do not receive implicit access. Recipients can view and log recipes using the existing diary flow, but cannot edit, delete or copy the library into owned recipes. Granted rows are excluded from the PWA owned-recipe mirror and native owned-row sync. Revocation blocks subsequent API/image reads; already downloaded content cannot be recalled.
 
-1. Start/deploy this branch using the existing NutriTrace procedure and sign into the intended account.
-2. Open **Settings → Import & Export → Import MealTime notebook**.
-3. Select the ZIP and press **Check archive**. This validates the entire file, counts new/already-imported/conflicting recipes and does not create recipes or image files.
-4. Confirm your rights to use the content, then press **Import recipes and photos**.
-5. Open **Foods → Recipes**. Existing logging, diary snapshots and nutrition calculations are reused.
+### One-time private installation by the deployment operator
 
-Import is server-backed. Native standalone mode does not offer this server import. Server-connected Android triggers the existing full sync after import. No real user database was imported, reset or migrated during implementation; tests use disposable SQLite databases.
+The public repository deliberately contains neither proprietary recipe text nor photos nor a real owner email. Deploy this branch first, preserving the existing DB, uploads volumes and JWT secret. Copy the authorized 110-recipe ZIP privately into the server (outside publicly served folders). The local prepared file is `.local/notebook.zip`; a mode0600 copy is beside the repository at `../MealTime-notebook-2026-11-26.zip`.
 
-Existing source IDs are skipped, preserving personal edits. If the supplied source content differs for an already imported ID, the import reports a conflict and does not overwrite any recipe. Do not delete existing recipes or reset a database just to resolve such a conflict. All new recipe rows are written in one transaction. The entire archive is checked before the first write; recipes/files created by a failed transaction are rolled back. Repeating the same archive creates no duplicate rows/files. The importer accepts at most 200 recipes, a 25 MB compressed file, 40 MB total expanded size and 2 MB per entry, with bounded decompression, exact entry names and image SHA-256 validation. Import requests are limited to five per minute per authenticated user (or IP in intentional single-user mode).
+Inside the existing server container at `/app` (locally use `server/scripts/install-mealtime.js`), with its actual `DB_PATH` and `UPLOADS_PATH` environment:
+
+```sh
+node scripts/install-mealtime.js --file /private/notebook.zip --owner-email OWNER_EMAIL
+# Inspect the dry-run owner ID and 110-recipe count, then apply:
+node scripts/install-mealtime.js --file /private/notebook.zip --owner-email OWNER_EMAIL --apply
+```
+
+Use the account's verified identity supplied privately by its owner; the tool requires exactly one existing email/username match and never creates an account. `DB_PATH` must already exist. Back up the SQLite DB and uploads volume before this operator write. The owner ID is pinned in existing app_config; changing a profile email cannot transfer ownership. The ZIP is installed with private permissions under `UPLOADS_PATH/mealtime-private/notebook.zip`, or `MEALTIME_NOTEBOOK_FILE` when configured. Keep that file and directory in the private persistent volume.
+
+Startup and the owner's normal recipe request load missing recipes automatically. Repeated startup does not duplicate records, overwrite edits or resurrect soft-deleted recipes. Existing grants use meal_shares and visibility, with revision checks to prevent stale permission saves. No new auth system, user role or database schema is introduced.
+
+The old authenticated import API remains for compatibility; its file-picker UI is no longer displayed. It retains preview, explicit rights confirmation, atomic import, digest conflicts and bounded ZIP validation. Recipe data and private files are excluded from Git, Vite serving and Docker context.
+
+**Deployment status:** this implementation is locally verified; installing the private bundle and pinning the real account on the deployed server has not been performed. A Git push alone cannot install private content absent from the repository.
 
 ## Prepare an archive again
 
@@ -39,11 +49,11 @@ The extra source details use a validated version1 envelope in the existing `note
 
 ## Photographs and access
 
-Imported photographs are stored under `UPLOADS_PATH/mealtime-private` and served only through `/api/mealtime/images/:name`. The public static uploads handler blocks this folder, including encoded, repeated-slash and case variants. When user management is enabled, only the importing owner can load the photo; anonymous/other accounts are denied. With user management deliberately disabled, NutriTrace remains its existing single-user self-hosted application: this is not a publicly authenticated or premium mode.
+Imported photographs are stored under `UPLOADS_PATH/mealtime-private` and served only through `/api/mealtime/images/:name`. The public static uploads handler blocks this folder, including encoded, repeated-slash and case variants. When user management is enabled, the owner and explicitly granted recipients can load the photo; anonymous and unapproved accounts are denied. With user management deliberately disabled, NutriTrace remains its existing single-user self-hosted application: this is not a publicly authenticated or premium mode.
 
 Photo replacement through the recipe editor and native sync uses the private store too. JPEG/PNG up to2MB are supported; external photo URL imports are not offered for this source. Incoming private image paths are checked for ownership, including writes through sync. Native image download sends the existing bearer token only to this server's private image route, never to external image hosts. PWA private images are not added to the public service-worker image cache; viewing them in PWA requires an authenticated connection. Existing native account/cache lifecycle is preserved; physical Android was not tested.
 
-These imports are **personal**, not a premium marketplace or an automatic grant to other users. Sharing of this source is explicitly refused. Entitlements/payments and multi-user publication of a paid notebook would require a separate, reviewed feature. User journals, other users' records and access roles are unchanged.
+The library is private and uses explicit owner-controlled recipients, not a premium marketplace or a blanket grant to all users. Generic group sharing is refused. User journals, other records and roles remain unchanged.
 
 Back up the existing SQLite database **and** the uploads volume, including `mealtime-private`. The notes envelope and source metadata are included by existing backups; do not restore a partial database without its image volume.
 
@@ -55,7 +65,7 @@ The backend currently pins better-sqlite3 9.x and Docker uses Node20. On this Ma
 - `npm run i18n:check`: passed; existing incomplete locales continue to fall back to English. New strings are in the English source catalogue.
 - `node --test scripts/mealtime-*.test.js` on the backend-compatible runtime: fixture integration tests cover preview/no-write, explicit rights, idempotence, conflict/no-overwrite, owner isolation, static path variants, image replacement, sync, source spoof attempts, declared nutrient scaling and rate limits.
 - With `MEALTIME_ARCHIVE_TEST=/private/path/notebook.zip`, the same isolated test imports all110 actual recipes and photos, repeats import, verifies74unknown weights and compares every downloaded image's SHA-256 with the source.
-- With `MEALTIME_BROWSER_TEST=1`, `MEALTIME_PLAYWRIGHT_MODULE` and optional `MEALTIME_CHROME_BIN`, the real built app is tested at390px with a temporary database/server: full details, private photo, repeated editor saves, no invented grams, import preview and disabled duplicate import. Screenshots inspected, kept in ignored `.local/qa`.
+- With `MEALTIME_BROWSER_TEST=1`, `MEALTIME_PLAYWRIGHT_MODULE` and optional `MEALTIME_CHROME_BIN`, the real built app is tested at390px with a temporary database/server: full details, private photo, repeated editor saves, no invented grams, owner-only recipient settings without manual import UI. Screenshots inspected, kept in ignored `.local/qa`.
 - Full existing test suite:920tests passed in a disposable code copy with a path without spaces. Direct execution in `APP Nutritrace` first produced nine pre-existing path handling failures (`URL.pathname` retains `%20`); no unrelated test files were rewritten.
 - Two additional development privacy tests passed: the ZIP is denied by Vite (regular and /@fs URLs), and .local is excluded from Git and Docker context.
 - With MEALTIME_OFF_LIVE=1 during the isolated browser run, the real NutriTrace proxy successfully read product6111035000058 from Open Food Facts. No food or diary was created by this external read.
@@ -71,3 +81,7 @@ In Coolify, the Git source must be `zgurea1/nutritrace`, branch `feature/mealtim
 On2026-11-30, read-only checks of the supplied staging site returned HTTP200 and auth status `active:true`, `setup_required:false`. Its public JS bundle did not contain the MealTime importer or recipe envelope, confirming it still served an older frontend. No login, user data, DB, role, domain or server configuration was changed during these checks. The URL fragment `#/wizard` alone is not a server setup status; open the root `/#/` for the existing normal login flow after the correct build is published.
 
 Validated with the official standalone Docker Compose CLI: source image/build policy selected; every other resolved service setting, including volumes, environment and ports, equals the previous configuration. Docker Engine/deployment was not run.
+
+Automatic-library integration tests cover all110 records, owner pinning, email-change isolation, other-admin denial, grant/revoke, stale revision conflicts, private photos and preservation of edits/deletions. The operator installer refuses an absent DB path.
+
+2026-12-02 verification: production build and i18n check passed; 15 targeted tests including mobile-width browser verification passed. The full suite in an isolated no-spaces copy reported 923 passed / 2 failed (925 total). Both failures are unchanged get_steps fixtures hard-coded to September 1–2, now outside their default 90-day window; the related files were not modified. No real server account, private archive or permissions were changed.

@@ -2353,6 +2353,11 @@
     "unknown_weight": "Unknown — leave empty",
     "portions_only": "Cooked weight is unknown. Log this recipe by servings; no gram conversion is available.",
     "invalid_weight": "Enter a positive measured cooked weight, or leave it empty.",
-    "serving_unit": "servings"
+    "serving_unit": "servings",
+    "access_title": "MealTime recipe access",
+    "access_help": "Your private recipes appear automatically. Only selected accounts can view and log them; their private diary stays separate. Uncheck an account to revoke library access.",
+    "not_installed": "The private notebook must be installed once on the server by the operator. No import in the app is needed.",
+    "save_access": "Save access",
+    "access_saved": "Library access updated."
   }
 }

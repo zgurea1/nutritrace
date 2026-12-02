@@ -1165,7 +1165,7 @@
     }
 
     // If item is from another user's catalogue, copy it into ours first
-    if (searchSource === 'shared' && food._shared_by != null) {
+    if (searchSource === 'shared' && food._shared_by != null && !food.mealtime_library) {
       const mine = await copyAndUse(food);
       if (!mine) return;
       food = mine;
@@ -2925,7 +2925,9 @@
 <ActionSheet
   bind:open={showItemActions}
   title={selectedItem ? selectedItem.name : ''}
-  actions={selectedItem?._shared_by != null ? [
+  actions={selectedItem?.mealtime_library ? [
+    { label: 'View', icon: 'visibility', value: 'edit' },
+  ] : selectedItem?._shared_by != null ? [
     { label: 'Save to My Catalog', icon: 'bookmark_add', value: 'copy' },
   ] : !selectedItem?.id ? [
     { label: 'Save to My Foods', icon: 'bookmark_add', value: 'copy' },

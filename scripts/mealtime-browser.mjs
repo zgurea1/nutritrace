@@ -68,13 +68,15 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     await page.waitForURL('**/#/foods');
     row = db.prepare('SELECT * FROM meals WHERE id=?').get(recipeId);
     assert.equal(JSON.parse(row.nutrition).calories, 189);
+    const { pinLibraryOwner } = await import('../server/lib/mealtime/library.js');
+    pinLibraryOwner(db.prepare("SELECT user_id FROM meals WHERE id=?").get(recipeId).user_id);
     await page.evaluate(() => { location.hash = '/settings/importExport'; });
-    await page.getByRole('heading', { name: 'Import MealTime notebook' }).waitFor();
-    await page.locator('input[type=file][accept=".zip,application/zip"]').setInputFiles(archive);
-    await page.getByRole('button', { name: 'Check archive' }).click();
-    await page.getByText('110 recipes: 0 new, 110 already imported, 0 conflicts.', { exact: true }).waitFor();
-    assert.equal(await page.getByRole('button', { name: 'Import recipes and photos', exact: true }).isDisabled(), true);
-    await mkdir('.local/qa', { recursive: true }); await delay(400); await page.getByRole('heading', { name: 'Import MealTime notebook' }).scrollIntoViewIfNeeded(); await page.screenshot({ path: '.local/qa/mealtime-import-390.png', fullPage: true });
+    await page.getByRole('heading', { name: 'MealTime recipe access' }).waitFor();
+    assert.equal(await page.locator('input[type=file][accept=".zip,application/zip"]').count(), 0);
+    await page.getByRole('button', { name: 'Save access', exact: true }).waitFor();
+    await mkdir('.local/qa', { recursive: true });
+    await page.getByRole('heading', { name: 'MealTime recipe access' }).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: '.local/qa/mealtime-access-390.png', fullPage: true });
     await page.evaluate(id => { location.hash = '/meal-editor/' + id; }, realRecipeId);
     await page.getByRole('textbox', { name: 'Ingredients — one per line' }).waitFor();
     await delay(400);
@@ -83,7 +85,7 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     await page.getByRole('textbox', { name: 'Ingredients — one per line' }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: '.local/qa/mealtime-ingredients-390.png', fullPage: true });
     assert.deepEqual(errors, []);
-    console.log('PASS Chromium 390px: private photo, full ingredients/preparation, no invented grams, repeat saves preserve declared nutrition, import preview, no duplicate import.');
+    console.log('PASS Chromium 390px: private photo, full ingredients/preparation, no invented grams, repeat saves preserve declared nutrition, owner access settings, no manual import UI.');
   } finally {
     await browser?.close();
     if (child.exitCode === null) { const exited = once(child, 'exit'); child.kill('SIGTERM'); await exited; }

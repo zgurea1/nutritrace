@@ -1080,12 +1080,13 @@ export function createOfflineApi(http) {
     async getRecipes() {
       try {
         const recipes = await http.getRecipes();
-        await _replace('recipes', recipes);
+        // Granted library rows remain online-authorized; never mirror them as owned recipes.
+        await _replace('recipes', recipes.filter(recipe => !recipe.mealtime_library));
         return recipes;
       } catch (err) {
         if (!isOfflineError(err)) throw err;
         _publish({ online: false });
-        return [...applyCatalogOps(await _all('recipes'), await _loadOps(), 'meals').values()].filter(m => m.is_recipe !== false);
+        return [...applyCatalogOps(await _all('recipes'), await _loadOps(), 'meals').values()].filter(m => m.is_recipe !== false && !m.mealtime_library);
       }
     },
   };

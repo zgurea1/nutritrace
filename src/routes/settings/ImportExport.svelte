@@ -1,6 +1,6 @@
 <script>
   import SettingsImportExport from '../../components/settings/SettingsImportExport.svelte';
-  import SettingsMealTimeImport from '../../components/settings/SettingsMealTimeImport.svelte';
+  import SettingsMealTimeAccess from '../../components/settings/SettingsMealTimeAccess.svelte';
   import SettingsNutritionImport from '../../components/settings/SettingsNutritionImport.svelte';
   import { isNative, getServerUrl } from '../../lib/platform.js';
 
@@ -12,6 +12,6 @@
   <SettingsImportExport />
   {#if !isNativeLocal}
     <SettingsNutritionImport />
-    <SettingsMealTimeImport />
+    <SettingsMealTimeAccess />
   {/if}
 </div>

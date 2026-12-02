@@ -195,6 +195,8 @@ export async function cacheAllImages(onProgress) {
   try {
     const meals = await fetch(`${serverUrl}/api/meals`, { headers }).then(r => r.json());
     for (const m of meals) addUrl(m.img_url);
+    const recipes = await fetch(`${serverUrl}/api/meals?recipes=1`, { headers }).then(r => r.json());
+    for (const r of recipes) addUrl(r.img_url);
   } catch {}
 
   try {

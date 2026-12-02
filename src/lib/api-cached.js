@@ -205,7 +205,12 @@ export const NtApiCached = {
   },
 
   async getRecipes() {
-    return (await dbGetMeals(true).catch(() => [])).map(_mealFromApi);
+    const own = (await dbGetMeals(true).catch(() => [])).map(_mealFromApi);
+    // Granted notebook rows are read-only, server-authorized and not persisted as owned rows.
+    try {
+      const library = (await _serverFetch('GET', '/api/meals?recipes=1')).filter(row => row.mealtime_library).map(row => _mealFromApi({ ...row, server_id: row.id, food_server_id: row.id }));
+      return [...own, ...library];
+    } catch { return own; }
   },
 
   async getGroupRecipes() {

@@ -962,12 +962,12 @@
         <span class="material-symbols-rounded">{meal.favorite ? 'favorite' : 'favorite_border'}</span>
       </button>
     {/if}
-    {#if _readOnly}
+    {#if _readOnly && !notebook}
       <button class="btn btn-primary" style="height:36px;padding:0 14px;font-size:13px;white-space:nowrap"
         on:click={saveAsCopy} disabled={saving}>
         {saving ? 'Copying…' : 'Save to My Catalog'}
       </button>
-    {:else}
+    {:else if !_readOnly}
       <button class="btn btn-primary" style="height:36px;padding:0 16px;font-size:13px"
         on:click={save} disabled={saving}>
         {saving ? 'Saving…' : 'Save'}

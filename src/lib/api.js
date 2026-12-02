@@ -995,6 +995,9 @@ export async function importMealTimeNotebook(file, apply = false, rightsConfirme
   return _NtApiHttp._fetch('POST', '/api/mealtime/import', form, true);
 }
 
+export const mealTimeLibraryAccess = () => _NtApiHttp.get('/api/mealtime/access');
+export const saveMealTimeLibraryAccess = (userIds, expectedRevision) => _NtApiHttp.put('/api/mealtime/access', { userIds, expectedRevision });
+
 // ── Platform-aware NtApi export ────────────────────────────────────────────
 // In Capacitor native standalone mode: use SQLite-backed NtApiNative.
 // In all other cases (web, native + server URL): use the HTTP implementation.

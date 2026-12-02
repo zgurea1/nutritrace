@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { ensureLibrary, libraryOwnerId, allowedLibraryRows } from '../lib/mealtime/library.js';
 import { notebookImage } from '../lib/mealtime/images.js';
 import { linkBase } from '../lib/public-url.js';
 import db from '../db.js';
@@ -23,6 +24,7 @@ const canRead = (meal, u) => _canRead(meal, u, 'meal_shares', 'meal_id');
 router.get('/', wrap((req, res) => {
   const isRecipe = req.query.recipes === '1' ? 1 : 0;
   const u = uid(req);
+  if (isRecipe && u === libraryOwnerId()) ensureLibrary();
 
   if (u == null) {
     return res.json(db.prepare('SELECT * FROM meals WHERE is_recipe = ? AND deleted_at IS NULL ORDER BY name ASC').all(isRecipe).map(parse));
@@ -44,18 +46,20 @@ router.get('/', wrap((req, res) => {
   }
 
   const rows = db.prepare('SELECT * FROM meals WHERE is_recipe = ? AND user_id = ? AND deleted_at IS NULL ORDER BY name ASC').all(isRecipe, u);
-  res.json(rows.map(parse));
+  const permitted = isRecipe ? allowedLibraryRows(u) : [];
+  res.json([...rows, ...permitted].map(parse));
 }));
 
 // ── GET /:id ──────────────────────────────────────────────────────────────
 router.get('/:id', wrap((req, res) => {
   const u = uid(req);
   const row = db.prepare('SELECT * FROM meals WHERE id = ?').get(req.params.id);
-  if (!row) return res.status(404).json({ error: 'Not found' });
+  if (!row || (row.source_app === 'mealtime' && row.deleted_at)) return res.status(404).json({ error: 'Not found' });
   if (u != null && !canRead(row, u)) return res.status(403).json({ error: 'Forbidden' });
   if (u != null && row.user_id === u && row.visibility === 'specific') {
     row._specific_users = db.prepare('SELECT user_id FROM meal_shares WHERE meal_id = ?').all(row.id).map(r => r.user_id);
   }
+  if (row.source_app === 'mealtime' && row.user_id !== u) { row._shared_by = 'MealTime'; row.mealtime_library = true; }
   res.json(parse(row));
 }));
 
@@ -173,6 +177,7 @@ router.post('/:id/used', wrap((req, res) => {
   const u = uid(req);
   const meal = db.prepare('SELECT * FROM meals WHERE id = ?').get(req.params.id);
   if (!meal) return res.status(404).json({ error: 'Not found' });
+  if (meal.source_app === 'mealtime' && u != null && !canRead(meal, u)) return res.status(403).json({ error: 'Forbidden' });
   if (u != null && meal.user_id !== u && meal.visibility === 'private') return res.status(403).json({ error: 'Forbidden' });
   const date = (req.body?.date && /^\d{4}-\d{2}-\d{2}$/.test(req.body.date))
     ? req.body.date
@@ -262,6 +267,7 @@ router.post('/:id/copy', wrap((req, res) => {
   if (u != null && meal.user_id === u) return res.status(400).json({ error: 'Already yours' });
   if (u != null && !canRead(meal, u)) return res.status(403).json({ error: 'Forbidden' });
 
+  if (meal.source_app === 'mealtime') return res.status(403).json({ error: 'Library recipes stay with their owner' });
   // Already copied?
   if (u != null) {
     const existing = db.prepare('SELECT id FROM meals WHERE user_id = ? AND source_id = ?').get(u, meal.id);
