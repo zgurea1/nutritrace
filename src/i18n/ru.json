@@ -1,7 +1,7 @@
 {
   "nav": {
     "diary": "Дневник",
-    "foods": "Еда",
+    "foods": "Питание",
     "wellness": "Здоровье",
     "statistics": "Статистика",
     "settings": "Настройки",
@@ -12,7 +12,7 @@
       "title": "Дневник"
     },
     "foods": {
-      "title": "Еда"
+      "title": "Питание"
     },
     "wellness": {
       "title": "Здоровье"
@@ -2363,7 +2363,8 @@
   },
   "recipe_tabs": {
     "meals": "Блюда",
-    "recipes": "Рецепты"
+    "recipes": "Рецепты",
+    "foods": "Продукты"
   },
   "recipe_ui": {
     "title": "Рецепт",

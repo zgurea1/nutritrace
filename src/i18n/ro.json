@@ -1,7 +1,7 @@
 {
   "nav": {
     "diary": "Jurnal",
-    "foods": "Alimente",
+    "foods": "Alimentație",
     "wellness": "Stare de bine",
     "statistics": "Statistici",
     "goals": "Obiective",
@@ -12,7 +12,7 @@
       "title": "Jurnal"
     },
     "foods": {
-      "title": "Alimente"
+      "title": "Alimentație"
     },
     "wellness": {
       "title": "Stare de bine"
@@ -2132,7 +2132,8 @@
   },
   "recipe_tabs": {
     "meals": "Mese",
-    "recipes": "Rețete"
+    "recipes": "Rețete",
+    "foods": "Alimente"
   },
   "nutrient_labels": {
     "energy": "Energie",

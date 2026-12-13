@@ -5,14 +5,14 @@
     "statistics": "Statistikk",
     "goals": "Mål",
     "settings": "Instillinger",
-    "foods": "Mat"
+    "foods": "Ernæring"
   },
   "routes": {
     "diary": {
       "title": "Dagbok"
     },
     "foods": {
-      "title": "Mat"
+      "title": "Ernæring"
     },
     "wellness": {
       "title": "Velvære"
@@ -940,5 +940,8 @@
     "all_fields": {
       "intro": "Trykk på et felt for å angi eller redigere målet."
     }
+  },
+  "recipe_tabs": {
+    "foods": "Matvarer"
   }
 }

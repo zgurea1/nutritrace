@@ -1,7 +1,7 @@
 {
   "nav": {
     "diary": "Deník",
-    "foods": "Jídla",
+    "foods": "Výživa",
     "statistics": "Statistiky",
     "goals": "Cíle",
     "settings": "Nastavení"
@@ -10,5 +10,13 @@
     "sign_out": "Odhlásit",
     "experimental": "Experimentální",
     "hide": "Skrýt"
+  },
+  "routes": {
+    "foods": {
+      "title": "Výživa"
+    }
+  },
+  "recipe_tabs": {
+    "foods": "Potraviny"
   }
 }

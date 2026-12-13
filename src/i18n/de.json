@@ -1,7 +1,7 @@
 {
   "nav": {
     "diary": "Tagebuch",
-    "foods": "Lebensmittel",
+    "foods": "Ernährung",
     "wellness": "Gesundheit",
     "statistics": "Statistiken",
     "goals": "Ziele",
@@ -12,7 +12,7 @@
       "title": "Tagebuch"
     },
     "foods": {
-      "title": "Lebensmittel"
+      "title": "Ernährung"
     },
     "wellness": {
       "title": "Gesundheit"
@@ -2334,5 +2334,8 @@
     "button": "Foto hinzufügen",
     "camera": "Kamera",
     "gallery": "Galerie"
+  },
+  "recipe_tabs": {
+    "foods": "Lebensmittel"
   }
 }

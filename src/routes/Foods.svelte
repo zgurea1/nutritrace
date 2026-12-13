@@ -53,7 +53,7 @@
   $: pickDate  = params.date;
 
   $: TABS = [
-    { label: $_('nav.foods'),   value: 'foodList' },
+    { label: $_('recipe_tabs.foods'),   value: 'foodList' },
     { label: $_('recipe_tabs.meals'),   value: 'meals' },
     { label: $_('recipe_tabs.recipes'), value: 'recipes' },
   ];

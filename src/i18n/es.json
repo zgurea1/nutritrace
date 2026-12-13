@@ -1,7 +1,7 @@
 {
   "nav": {
     "diary": "Diario",
-    "foods": "Alimentos",
+    "foods": "Alimentación",
     "wellness": "Bienestar",
     "statistics": "Estadísticas",
     "goals": "Objetivos",
@@ -12,7 +12,7 @@
       "title": "Diario"
     },
     "foods": {
-      "title": "Alimentos"
+      "title": "Alimentación"
     },
     "wellness": {
       "title": "Bienestar"
@@ -2311,5 +2311,8 @@
     "report_bug_desc": "Un reporte claro lo arregla para todos los que se topan con lo mismo.",
     "translate": "Ayudar a traducir",
     "translate_desc": "Haz que NutriTrace se pueda usar en tu idioma, en Weblate."
+  },
+  "recipe_tabs": {
+    "foods": "Alimentos"
   }
 }

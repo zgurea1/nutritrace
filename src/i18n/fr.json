@@ -1,7 +1,7 @@
 {
   "nav": {
     "diary": "Journal",
-    "foods": "Aliments",
+    "foods": "Alimentation",
     "wellness": "Bien-être",
     "statistics": "Statistiques",
     "goals": "Objectifs",
@@ -12,7 +12,7 @@
       "title": "Journal"
     },
     "foods": {
-      "title": "Aliments"
+      "title": "Alimentation"
     },
     "wellness": {
       "title": "Bien-être"
@@ -608,5 +608,8 @@
       "username_required": "Le nom d'utilisateur est requis",
       "failed": "Échec de la création du compte"
     }
+  },
+  "recipe_tabs": {
+    "foods": "Aliments"
   }
 }

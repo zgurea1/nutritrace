@@ -1,6 +1,7 @@
 {
   "nav": {
-    "goals": "Cele"
+    "goals": "Cele",
+    "foods": "Odżywianie"
   },
   "settings": {
     "users": {
@@ -18,7 +19,7 @@
       "title": "Ustawienia"
     },
     "foods": {
-      "title": "Posiłki"
+      "title": "Odżywianie"
     },
     "statistics": {
       "title": "Statystyki"
@@ -47,5 +48,8 @@
     "draft_restored": "Przywrócono niezapisane wcześniej zmiany.",
     "draft_discard": "Odrzuć",
     "card_categories": "Kategorie"
+  },
+  "recipe_tabs": {
+    "foods": "Produkty spożywcze"
   }
 }

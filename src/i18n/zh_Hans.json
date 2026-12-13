@@ -21,7 +21,7 @@
   "nav": {
     "settings": "设置",
     "diary": "日记",
-    "foods": "食物",
+    "foods": "饮食",
     "wellness": "健康",
     "statistics": "统计",
     "goals": "目标"
@@ -63,7 +63,7 @@
       "title": "日记"
     },
     "foods": {
-      "title": "食物"
+      "title": "饮食"
     },
     "wellness": {
       "title": "健康"
@@ -115,5 +115,8 @@
       "accent_color": "强调色",
       "navigation_style": "导航样式"
     }
+  },
+  "recipe_tabs": {
+    "foods": "食物"
   }
 }

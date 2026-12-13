@@ -1,7 +1,7 @@
 {
   "nav": {
     "diary": "Diário",
-    "foods": "Alimentos",
+    "foods": "Alimentação",
     "statistics": "Estatísticas",
     "goals": "Metas",
     "settings": "Configurações"
@@ -28,7 +28,7 @@
       "title": "Diário"
     },
     "foods": {
-      "title": "Alimentos"
+      "title": "Alimentação"
     },
     "goals": {
       "title": "Metas"
@@ -366,5 +366,8 @@
       "mark_day_complete": "Marque o Dia como Completo",
       "unmark_day_complete": "Desmarque o Dia como Completo"
     }
+  },
+  "recipe_tabs": {
+    "foods": "Alimentos"
   }
 }

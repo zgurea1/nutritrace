@@ -1,7 +1,7 @@
 {
   "nav": {
     "diary": "Diary",
-    "foods": "Foods",
+    "foods": "Nutrition",
     "wellness": "Wellness",
     "statistics": "Statistics",
     "goals": "Goals",
@@ -12,7 +12,7 @@
       "title": "Diary"
     },
     "foods": {
-      "title": "Foods"
+      "title": "Nutrition"
     },
     "wellness": {
       "title": "Wellness"
@@ -2388,7 +2388,8 @@
   },
   "recipe_tabs": {
     "meals": "Meals",
-    "recipes": "Recipes"
+    "recipes": "Recipes",
+    "foods": "Foods"
   },
   "nutrient_labels": {
     "energy": "Energy",
