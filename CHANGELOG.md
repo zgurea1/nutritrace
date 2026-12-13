@@ -9,6 +9,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Load the private MealTime notebook automatically for a pinned account; allow its owner to grant and revoke recipe/photo access for existing users without manual app imports.
 
 
+### Security
+
+- Use Node 22 for Docker builds and keep npm and the compiler out of the running image. Update the locked backend dependencies and the Capacitor CLI archive library.
+
 ### Fixed
 
 - Build this MealTime fork from source in Compose instead of pulling upstream NutriTrace. Existing database/upload mounts and runtime settings are preserved.

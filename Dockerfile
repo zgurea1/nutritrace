@@ -1,16 +1,16 @@
 # ── Stage 1: Build Svelte frontend ──────────────────────────────────────────
-FROM --platform=$BUILDPLATFORM node:20-alpine AS build
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 WORKDIR /app
 COPY package*.json ./
 # scripts/postinstall.cjs is referenced by the "postinstall" npm hook, so it
 # must exist before npm install runs. Copy it explicitly here so we don't
 # bust the rest of the source-code Docker layer cache on every change.
 COPY scripts/ ./scripts/
-RUN npm install
+RUN npm ci
 COPY . .
 RUN npm run build
 
-# ── Stage 2: Express server + static frontend ────────────────────────────────
+# ── Stage 2: Build server dependencies ────────────────────────────────
 # Debian-slim base (not Alpine) — the @duckdb/node-bindings-linux-* native
 # libraries used by the OFF mirror feature are glibc-linked and won't load
 # on musl-based images. On Alpine, DuckDB fails with "Error loading shared
@@ -21,13 +21,23 @@ RUN npm run build
 # Multi-arch note: this image builds for both linux/amd64 and linux/arm64
 # (Raspberry Pi 4 / 5). npm picks the right @duckdb/node-bindings-linux-<arch>
 # automatically during install based on the build platform.
-FROM node:20-slim
+FROM node:22-bookworm-slim AS server-deps
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 build-essential \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY server/package*.json ./
-RUN npm install --omit=dev
+RUN npm ci --omit=dev
+
+# ── Stage 3: Run Express without the npm CLI or build tools ─────────────────
+# Match the Debian release and architecture used for native dependencies.
+FROM debian:bookworm-slim
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates libatomic1 libstdc++6 \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY --from=server-deps /usr/local/bin/node /usr/local/bin/node
+COPY --from=server-deps /app/node_modules ./node_modules
 COPY server/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 COPY server/ .
