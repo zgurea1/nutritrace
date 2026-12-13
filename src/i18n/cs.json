@@ -17,6 +17,7 @@
     }
   },
   "recipe_tabs": {
-    "foods": "Potraviny"
+    "foods": "Potraviny",
+    "meals": "Moje jídla"
   }
 }

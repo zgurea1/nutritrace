@@ -942,6 +942,7 @@
     }
   },
   "recipe_tabs": {
-    "foods": "Matvarer"
+    "foods": "Matvarer",
+    "meals": "Mine måltider"
   }
 }

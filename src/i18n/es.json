@@ -2313,6 +2313,7 @@
     "translate_desc": "Haz que NutriTrace se pueda usar en tu idioma, en Weblate."
   },
   "recipe_tabs": {
-    "foods": "Alimentos"
+    "foods": "Alimentos",
+    "meals": "Mis comidas"
   }
 }

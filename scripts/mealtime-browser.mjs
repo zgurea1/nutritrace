@@ -212,6 +212,9 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     await units.selectOption('g');
     assert.equal(await units.inputValue(), 'g');
     await page.evaluate(() => { location.hash = '/foods'; });
+    assert.deepEqual(await page.locator('.foods-tabs [role="tab"]').allTextContents().then(labels => labels.map(label => label.trim())), ['Alimente', 'Rețete', 'Mesele mele']);
+    await page.getByRole('tab', { name: 'Mesele mele', exact: true }).click();
+    assert.equal(await page.getByRole('tab', { name: 'Mesele mele', exact: true }).getAttribute('aria-selected'), 'true');
     await page.getByText('Rețete', { exact: true }).first().click();
     await page.getByText(peppers.name, { exact: true }).first().click();
     await page.getByRole('button', { name: 'Editează', exact: true }).waitFor();

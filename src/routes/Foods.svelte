@@ -57,6 +57,10 @@
     { label: $_('recipe_tabs.meals'),   value: 'meals' },
     { label: $_('recipe_tabs.recipes'), value: 'recipes' },
   ];
+  // Visual order is independent of the existing store/editor tab identifiers.
+  const tabOrder = [0, 2, 1];
+  $: displayTabs = tabOrder.map(index => TABS[index]);
+  $: displayActiveTab = tabOrder.indexOf(activeTab);
   let activeTab = 0;
   // Reset source + category filter when switching tabs (not when searchSource itself changes)
   let _prevTab = activeTab;
@@ -1989,7 +1993,10 @@
   <!-- Tabs + Search (sticky below header) -->
   <div class="foods-sticky-bar">
   <div class="foods-tabs">
-    <Tabs tabs={TABS} bind:active={activeTab} on:change={onTabChange} />
+    <Tabs tabs={displayTabs} active={displayActiveTab} on:change={event => {
+      activeTab = TABS.findIndex(tab => tab.value === event.detail.value);
+      onTabChange();
+    }} />
     {#if activeTab === 2}
       <div class="cat-chips" style="display:flex;gap:8px;padding:12px 0">
         {#each ['Mic dejun', 'Prânz', 'Cină'] as category}
@@ -2260,7 +2267,7 @@
             if (activeTab === 0) openEditor(null);
             else openMealEditor(null, activeTab === 2);
           }}>
-            {$_("diary.water.add")} {TABS[activeTab].label.slice(0,-1)}
+            {$_('foods.add_new')}
           </button>
         </div>
       {:else if filteredList.length === 0 && search}

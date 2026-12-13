@@ -368,6 +368,7 @@
     }
   },
   "recipe_tabs": {
-    "foods": "Alimentos"
+    "foods": "Alimentos",
+    "meals": "Minhas refeições"
   }
 }

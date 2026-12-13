@@ -117,6 +117,7 @@
     }
   },
   "recipe_tabs": {
-    "foods": "食物"
+    "foods": "食物",
+    "meals": "我的餐食"
   }
 }

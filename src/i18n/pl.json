@@ -50,6 +50,7 @@
     "card_categories": "Kategorie"
   },
   "recipe_tabs": {
-    "foods": "Produkty spożywcze"
+    "foods": "Produkty spożywcze",
+    "meals": "Moje posiłki"
   }
 }

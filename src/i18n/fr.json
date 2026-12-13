@@ -610,6 +610,7 @@
     }
   },
   "recipe_tabs": {
-    "foods": "Aliments"
+    "foods": "Aliments",
+    "meals": "Mes repas"
   }
 }

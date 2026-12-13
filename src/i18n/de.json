@@ -2336,6 +2336,7 @@
     "gallery": "Galerie"
   },
   "recipe_tabs": {
-    "foods": "Lebensmittel"
+    "foods": "Lebensmittel",
+    "meals": "Meine Mahlzeiten"
   }
 }
