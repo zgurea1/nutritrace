@@ -1,4 +1,5 @@
 <script>
+  import { translateUiText } from '../lib/ui-text.js';
   import { closeOnBack } from '../lib/back-stack.js';
   import { onMount, tick } from 'svelte';
   import { pop } from 'svelte-spa-router';
@@ -411,7 +412,7 @@
     try {
       cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } });
       if (videoEl) { videoEl.srcObject = cameraStream; videoEl.play(); }
-    } catch { cameraOpen = false; showError('Camera not available'); }
+    } catch { cameraOpen = false; showError($_("ui_text.t4c055cc57b13")); }
   }
 
   async function capturePhoto() {
@@ -614,7 +615,7 @@
       if (_pickerSource === 'shared' && food._shared_by != null) {
         const mine = await NtApi.copyFood(food.id);
         if (!mine) throw new Error('Copy returned no food');
-        showSuccess('Saved to your catalog');
+        showSuccess($_("ui_text.t999fef4a1f0d"));
         // Refresh the local list so subsequent picks see the new row
         pickerFoods = await NtApi.getFoods();
         return mine;
@@ -640,7 +641,7 @@
         const { id: _drop, ...rest } = food;
         const saved = await NtApi.createFood({ ...rest, created_at: food.dateTime || new Date().toISOString() });
         if (!saved) throw new Error('Create returned no food');
-        showSuccess('Saved to your catalog');
+        showSuccess($_("ui_text.t999fef4a1f0d"));
         pickerFoods = await NtApi.getFoods();
         return saved;
       }
@@ -679,13 +680,13 @@
     }
     // OFF lookup
     if (!$offEnabled) {
-      showError('Scan: no local match, and OFF is disabled in Settings.');
+      showError($_("ui_text.t2e4612bb623c"));
       return;
     }
     _pickerLoadingExt = true;
     try {
       const offFood = await API.lookupBarcode(code);
-      if (!offFood) { showError('Scan: barcode not found.'); return; }
+      if (!offFood) { showError($_("ui_text.tc5bff5a939f0")); return; }
       _pickerSource = 'off';
       _pickerApiResults = [offFood];
       pickerSearch = '';   // results display directly, no name search
@@ -846,7 +847,7 @@
     saving = true;
     try {
       await NtApi.copyMeal(meal.id);
-      showSuccess('Saved a copy to your catalog');
+      showSuccess($_("food_editor.toast.saved_copy"));
       pop();
     } catch (e) { showError('Could not save copy: ' + e.message); }
     saving = false;
@@ -960,19 +961,19 @@
     <button class="btn-icon" on:click={pop} aria-label={$_('common.back')} title={$_('common.back')}>
       <span class="material-symbols-rounded">arrow_back</span>
     </button>
-    <h2 class="editor-title">{notebook && !editingNotebook ? $_('recipe_ui.title') : _readOnly ? `Shared by ${meal._shared_by}` : $_(isRecipe ? (meal.id ? 'recipe_ui.edit_recipe' : 'recipe_ui.new_recipe') : (meal.id ? 'recipe_ui.edit_meal' : 'recipe_ui.new_meal'))}</h2>
+    <h2 class="editor-title">{notebook && !editingNotebook ? $_('recipe_ui.title') : _readOnly ? $_("ui_text.t6667faf94bbf", { values: { value0: meal._shared_by } }) : $_(isRecipe ? (meal.id ? $_("ui_text.t2251e6cbf1ae") : $_("ui_text.tc6fa4141df3b")) : (meal.id ? $_("ui_text.t8df18c585180") : $_("ui_text.tca3a321d0b12")))}</h2>
     {#if meal.id && !_readOnly}
       <button class="btn-icon fav-btn" class:on={!!meal.favorite}
         on:click={() => { meal.favorite = meal.favorite ? 0 : 1; meal = meal; }}
-        aria-label={meal.favorite ? 'Unfavorite' : 'Favorite'}
-        title={meal.favorite ? 'Unfavorite' : 'Add to favorites'}>
+        aria-label={meal.favorite ? $_("ui_text.t5e87a7bd5a63") : $_("ui_text.tea713ecd8537")}
+        title={meal.favorite ? $_("ui_text.t5e87a7bd5a63") : $_("ui_text.t7f3c0782afd7")}>
         <span class="material-symbols-rounded">{meal.favorite ? 'favorite' : 'favorite_border'}</span>
       </button>
     {/if}
     {#if _readOnly && !notebook}
       <button class="btn btn-primary" style="height:36px;padding:0 14px;font-size:13px;white-space:nowrap"
         on:click={saveAsCopy} disabled={saving}>
-        {saving ? 'Copying…' : 'Save to My Catalog'}
+        {saving ? $_("ui_text.td250fad8b1a2") : $_("ui_text.t18fbe5ef503f")}
       </button>
     {:else if !_readOnly && (!notebook || editingNotebook)}
       <button class="btn btn-primary" style="height:36px;padding:0 16px;font-size:13px"
@@ -986,7 +987,7 @@
     <div class="readonly-banner">
       <span class="material-symbols-rounded">lock</span>
       <div>
-        <div class="readonly-title">Shared by {meal._shared_by} — read only</div>
+        <div class="readonly-title">{$_("ui_text.t09e58975eb9b")} {meal._shared_by} {$_("ui_text.t51d64190d60c")}</div>
         <div class="readonly-sub">{isRecipe ? $_('meal_editor_deep.readonly_recipe') : $_('meal_editor_deep.readonly_meal')}</div>
       </div>
     </div>
@@ -1082,14 +1083,14 @@
       <div class="editor-card-title">{$_('meal_editor.card_photo')}</div>
       <div class="photo-preview-wrap">
         {#if photoPreviewUrl}
-          <img src={photoPreviewUrl} alt="food" class="photo-preview-img" />
+          <img src={photoPreviewUrl} alt="{$_("ui_text.tc1f026582fe6")}" class="photo-preview-img" />
           <!-- × in the top-right corner replaces the separate trash
                button in the actions row — matches the FoodEditor
                pattern so the two editors clear photos the same way. -->
           <button class="photo-remove-btn btn-icon"
             on:click={() => photoPreviewUrl = ''}
-            aria-label="Remove photo"
-            title="Remove photo">
+            aria-label="{$_("ui_text.tf46512ab2099")}"
+            title="{$_("ui_text.tf46512ab2099")}">
             <span class="material-symbols-rounded" style="font-size:18px">close</span>
           </button>
         {:else}
@@ -1101,11 +1102,11 @@
       <div class="photo-actions">
         <button class="btn btn-ghost photo-btn" on:click={openCamera}>
           <span class="material-symbols-rounded" style="font-size:18px">camera_alt</span>
-          Camera
+          {$_("recipe_ui.photo_camera")}
         </button>
         <label class="btn btn-ghost photo-btn" style="cursor:pointer">
           <span class="material-symbols-rounded" style="font-size:18px">photo_library</span>
-          Upload
+          {$_("recipe_ui.upload")}
           <input type="file" accept="image/*" style="display:none" on:change={handleFileChange} />
         </label>
         {#if !notebook}
@@ -1117,9 +1118,9 @@
       </div>
       {#if showUrlInput}
         <div class="photo-url-row">
-          <input class="input photo-url-input" placeholder="https://..." bind:value={photoUrl}
+          <input class="input photo-url-input" placeholder="{$_("ui_text.te98a62ef23bb")}" bind:value={photoUrl}
             on:keydown={e => e.key === 'Enter' && applyPhotoUrl()} />
-          <button class="btn btn-primary" on:click={applyPhotoUrl}>Get</button>
+          <button class="btn btn-primary" on:click={applyPhotoUrl}>{$_("ui_text.t5fb9c3aba7ad")}</button>
         </div>
       {/if}
     </div>
@@ -1127,7 +1128,7 @@
     {#if notebook}<span class="chip accent">{$_(`recipe_categories.${notebook.sourceId.split('_')[0]}`, { default: notebook.category })}</span>{/if}
     <!-- Name -->
     <div class="card editor-card">
-      <div class="editor-card-title">Name *</div>
+      <div class="editor-card-title">{$_("settings_api_tokens.form.name")}</div>
       <input class="input" placeholder={isRecipe ? $_('meal_editor.recipe_name_placeholder') : $_('meal_editor.meal_name_placeholder')} bind:value={meal.name} />
     </div>
 
@@ -1140,11 +1141,11 @@
           <span class="material-symbols-rounded ct-source-icon">restaurant_menu</span>
           <div class="ct-source-text">
             <span class="ct-source-label">
-              {notebook ? notebook.category : meal.source_app === 'cooktrace' ? 'From CookTrace' : `From ${meal.source_app}`}
+              {notebook ? notebook.category : meal.source_app === 'cooktrace' ? $_("ui_text.tdceb7332eca2") : $_("ui_text.t489338e2464b", { values: { value0: meal.source_app } })}
             </span>
             {#if meal.source_url && !notebook}
               <a class="ct-source-link" href={meal.source_url} target="_blank" rel="noopener noreferrer">
-                Open original
+                {$_("ui_text.t44a915faf3a9")}
                 <span class="material-symbols-rounded">open_in_new</span>
               </a>
             {/if}
@@ -1298,24 +1299,24 @@
     <div class="card editor-card">
       <div style="display:flex;align-items:center;justify-content:space-between">
         <div class="editor-card-title">
-          {isRecipe ? 'Foods' : 'Foods & Recipes'}
+          {isRecipe ? $_("settings.foods.section") : $_("ui_text.t7c6426b2681b")}
           {#if meal.items.length > 0}
             {@const _hdrEnergy = Nutrition.displayEnergy(totals.calories || 0, $energyUnit)}
             <span style="font-weight:400;color:var(--accent)">
-              — {_hdrEnergy.value.toLocaleString()} {_hdrEnergy.unit} total
+              — {_hdrEnergy.value.toLocaleString()} {_hdrEnergy.unit} {$_("ui_text.t11239872d178")}
             </span>
           {/if}
         </div>
         <button class="btn btn-ghost" style="font-size:13px;height:32px;padding:0 12px"
           on:click={openPicker}>
-          + Add
+          {$_("ui_text.tc007258c23b0")}
         </button>
       </div>
 
       {#if meal.items.length === 0}
         <div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 0;opacity:0.5">
           <span class="material-symbols-rounded" style="font-size:32px">restaurant</span>
-          <span class="text-3 text-sm">No ingredients yet. Tap + to add.</span>
+          <span class="text-3 text-sm">{$_("ui_text.tce0ad660141c")}</span>
         </div>
       {:else}
         <div class="ingredient-list"
@@ -1346,11 +1347,11 @@
               </div>
               <span class="text-3 text-sm">{_ingEnergy.value.toLocaleString()} {_ingEnergy.unit}</span>
               <button class="btn-icon btn-sm" on:click={() => openEditIngredient(i)}
-                style="color:var(--text-3)" title="Edit ingredient">
+                style="color:var(--text-3)" title="{$_("ui_text.t5cfbb96c5bac")}">
                 <span class="material-symbols-rounded" style="font-size:18px">edit</span>
               </button>
               <button class="btn-icon btn-sm" on:click={() => removeIngredient(i)}
-                style="color:var(--text-3)" title="Remove ingredient">
+                style="color:var(--text-3)" title="{$_("diary.edit_item.remove_ingredient")}">
                 <span class="material-symbols-rounded" style="font-size:18px">remove_circle</span>
               </button>
             </div>
@@ -1359,7 +1360,7 @@
         <!-- Running total + inline "add another" so users don't scroll back up -->
         {@const _ftrEnergy = Nutrition.displayEnergy(totals.calories || 0, $energyUnit)}
         <div class="ingredient-list-footer">
-          <span class="ingredient-list-total">{_ftrEnergy.value.toLocaleString()} {_ftrEnergy.unit} · {meal.items.length} {meal.items.length === 1 ? 'item' : 'items'}</span>
+          <span class="ingredient-list-total">{_ftrEnergy.value.toLocaleString()} {_ftrEnergy.unit} · {meal.items.length} {meal.items.length === 1 ? $_("diary.confirm.remove_fallback") : $_("settings_nutrition_import.stats_items")}</span>
           <button class="ingredient-add-row" on:click={openPicker}>
             <span class="material-symbols-rounded">add</span>
             <span>{$_('meal_editor.add_ingredient')}</span>
@@ -1416,8 +1417,8 @@
         <span class="material-symbols-rounded">arrow_back</span>
       </button>
       {#if selectedIngredients.size > 0}
-        <span class="picker-count-title">{selectedIngredients.size} selected</span>
-        <button class="btn-icon accent" on:click={confirmMultiIngredientAdd} aria-label="Add selected" title="Add selected"
+        <span class="picker-count-title">{selectedIngredients.size} {$_("ui_text.td7cbbb688b2e")}</span>
+        <button class="btn-icon accent" on:click={confirmMultiIngredientAdd} aria-label="{$_("ui_text.t967e2ae2ca11")}" title="{$_("ui_text.t967e2ae2ca11")}"
           disabled={_pickerSavingPick}>
           <span class="material-symbols-rounded">check</span>
         </button>
@@ -1434,7 +1435,7 @@
       {#each PICKER_TABS as label, idx}
         <button class="picker-tab-btn" class:active={pickerTab === idx}
           on:click={() => { pickerTab = idx; pickerSearch = ''; }}>
-          {label}
+          {translateUiText(label, $_)}
         </button>
       {/each}
     </div>
@@ -1443,7 +1444,7 @@
         {#each _pickerSourceOptions as opt}
           <button class="picker-source-chip" class:active={_pickerSource === opt.value}
             on:click={() => { _pickerSource = opt.value; pickerSearch = ''; }}>
-            {opt.label}
+            {translateUiText(opt.label, $_)}
           </button>
         {/each}
       </div>
@@ -1454,15 +1455,15 @@
       {:else if pickerFiltered.length === 0}
         <div class="picker-empty">
           {#if _isExternalSearch && !pickerSearch}
-            Type to search {_pickerSource === 'off' ? 'Open Food Facts' : _pickerSource === 'usda' ? 'USDA' : 'Mealie'}.
+            {$_("ui_text.t8f5af6627018")} {_pickerSource === 'off' ? 'Open Food Facts' : _pickerSource === 'usda' ? 'USDA' : 'Mealie'}.
           {:else if _isExternalSearch}
-            No {_pickerSource === 'off' ? 'OFF' : _pickerSource === 'usda' ? 'USDA' : 'Mealie'} results for "{pickerSearch}".
+            {$_("ui_text.t1ea442a134b2")} {_pickerSource === 'off' ? 'OFF' : _pickerSource === 'usda' ? 'USDA' : 'Mealie'} {$_("ui_text.t0c2e1a517184")}{pickerSearch}".
           {:else if _pickerSource === 'shared'}
-            No foods shared with you yet.
+            {$_("ui_text.t34001d45e381")}
           {:else if pickerSearch}
-            No results found
+            {$_("ui_text.t7d7e36058609")}
           {:else}
-            No items yet. Add some in the Foods tab first.
+            {$_("ui_text.t2ac320c533fe")}
           {/if}
         </div>
       {:else}
@@ -1470,7 +1471,7 @@
           {@const _sel = selectedIngredients.has(food)}
           {@const _pickEnergy = Nutrition.displayEnergy(food.nutrition?.calories || 0, $energyUnit)}
           <div class="picker-item-row" class:picker-item-selected={_sel}>
-            <button class="picker-select-btn" on:click={() => toggleIngredient(food)} aria-label="Select"
+            <button class="picker-select-btn" on:click={() => toggleIngredient(food)} aria-label="{$_("ui_text.t2a78025de6aa")}"
               disabled={_pickerSavingPick}>
               <span class="material-symbols-rounded picker-check" class:picker-check-on={_sel}>
                 {_sel ? 'check_circle' : 'radio_button_unchecked'}
@@ -1485,7 +1486,7 @@
               {:else}
                 <div class="picker-thumb picker-thumb-ph">
                   <span class="material-symbols-rounded" style="font-size:20px">
-                    {pickerTab === 0 ? 'restaurant' : pickerTab === 1 ? 'dinner_dining' : 'menu_book'}
+                    {pickerTab === 0 ? $_("ui_text.tee275d64dafc") : pickerTab === 1 ? 'dinner_dining' : 'menu_book'}
                   </span>
                 </div>
               {/if}
@@ -1511,7 +1512,7 @@
 <BarcodeScanner bind:open={_pickerScannerOpen} on:scan={(e) => _onPickerBarcode(e.detail?.code)} />
 
 <!-- ── Portion picker sheet ── -->
-<Sheet bind:open={portionSheet} title={portionFood ? portionFood.name : 'Set Portion'}
+<Sheet bind:open={portionSheet} title={portionFood ? portionFood.name : $_("ui_text.t9bb23fe9dde3")}
   on:close={() => { editingIndex = null; }}>
   <div style="display:flex;flex-direction:column;gap:16px;padding-top:8px">
     <div style="display:flex;gap:12px">
@@ -1539,7 +1540,7 @@
 </Sheet>
 
 <!-- ── Multi-ingredient portion sheet ── -->
-<Sheet bind:open={showMultiPortionSheet} title="Set Portions ({multiPortionItems.length} items)">
+<Sheet bind:open={showMultiPortionSheet} title="{$_("ui_text.tbf3c897835e6")}{multiPortionItems.length} {$_("ui_text.t8ac94884e7ba")}">
   <div style="display:flex;flex-direction:column;gap:16px;padding-top:8px">
     {#each multiPortionItems as item, i}
       {#if i > 0}<div style="height:1px;background:var(--border);margin:4px 0"></div>{/if}
@@ -1555,14 +1556,14 @@
             <UnitPicker bind:value={item.unit} />
           </div>
           <div style="width:60px">
-            <label class="form-label" style="font-size:11px;color:var(--text-3);display:block;margin-bottom:5px">Qty</label>
+            <label class="form-label" style="font-size:11px;color:var(--text-3);display:block;margin-bottom:5px">{$_("ui_text.ta9be9c3e9ab6")}</label>
             <input class="input" type="text" inputmode="decimal" use:decimalInput bind:value={item.qty} style="width:100%;font-size:16px" />
           </div>
         </div>
       </div>
     {/each}
     <button class="btn btn-primary w-full" on:click={confirmMultiPortion}>
-      Add {multiPortionItems.length} Ingredient{multiPortionItems.length > 1 ? 's' : ''}
+      {$_("diary.water.add")} {multiPortionItems.length} {$_("ui_text.tc4c5ed008b86")}{multiPortionItems.length > 1 ? $_("ui_text.t043a718774c5") : ''}
     </button>
   </div>
 </Sheet>
@@ -1573,7 +1574,7 @@
     <div class="cam-popup">
       <div class="cam-header">
         <span class="cam-title">{$_('meal_editor_deep.take_photo')}</span>
-        <button class="btn-icon" on:click={closeCamera} title="Close camera">
+        <button class="btn-icon" on:click={closeCamera} title="{$_("ui_text.tbebcb88d9dcf")}">
           <span class="material-symbols-rounded">close</span>
         </button>
       </div>
@@ -1582,7 +1583,7 @@
       <div class="cam-footer">
         <button class="btn btn-primary cam-capture-btn" on:click={capturePhoto}>
           <span class="material-symbols-rounded">camera_alt</span>
-          Capture
+          {$_("ui_text.t1900b478a586")}
         </button>
       </div>
     </div>

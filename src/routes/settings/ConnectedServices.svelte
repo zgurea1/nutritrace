@@ -1,4 +1,5 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
   import { onDestroy } from 'svelte';
   import { _ } from 'svelte-i18n';
   import Toggle from '../../components/settings/Toggle.svelte';
@@ -77,7 +78,7 @@
     : (usdaApiKey ? 'ok' : '');
 
   async function testUsdaConnection() {
-    if (!usdaApiKey) { usdaTestStatus = 'fail'; showError('USDA test failed: API key required'); return; }
+    if (!usdaApiKey) { usdaTestStatus = 'fail'; showError($uiLocaleText("ui_text.tfeea62cab69d")); return; }
     usdaTestStatus = 'testing';
     try {
       // Direct call — USDA's FoodData Central API has open CORS, so the
@@ -87,16 +88,16 @@
       const res = await fetch(url);
       if (res.ok) {
         usdaTestStatus = 'ok';
-        showSuccess('USDA API key verified');
+        showSuccess($uiLocaleText("ui_text.t12adeac85200"));
       } else {
         usdaTestStatus = 'fail';
         let detail = `HTTP ${res.status}`;
         try { const j = await res.json(); if (j?.error?.message) detail = j.error.message; } catch {}
-        showError(`USDA test failed: ${detail}`);
+        showError($uiLocaleText("ui_text.tf48aaf28b4f5", { values: { value0: detail } }));
       }
     } catch (e) {
       usdaTestStatus = 'fail';
-      showError(`USDA test failed: ${e?.message || 'network error'}`);
+      showError($uiLocaleText("ui_text.tf48aaf28b4f5", { values: { value0: e?.message || 'network error' } }));
     }
   }
   function saveUsda() {
@@ -123,7 +124,7 @@
   async function testMealieConnection() {
     if (!mealieBaseUrl || !mealieApiToken) {
       mealieTestStatus = 'fail';
-      showError('Mealie test failed: URL and token both required');
+      showError($uiLocaleText("ui_text.t37781c6397c4"));
       return;
     }
     mealieTestStatus = 'testing';
@@ -151,16 +152,16 @@
       });
       if (res.ok) {
         mealieTestStatus = 'ok';
-        showSuccess('Mealie connection verified');
+        showSuccess($uiLocaleText("ui_text.tcf55cc0eb4c5"));
       } else {
         mealieTestStatus = 'fail';
         let detail = `HTTP ${res.status}`;
         try { const j = await res.json(); if (j?.error) detail = j.error; } catch {}
-        showError(`Mealie test failed: ${detail}`);
+        showError($uiLocaleText("ui_text.ta5e0f3f24c78", { values: { value0: detail } }));
       }
     } catch (e) {
       mealieTestStatus = 'fail';
-      showError(`Mealie test failed: ${e?.message || 'network error'}`);
+      showError($uiLocaleText("ui_text.ta5e0f3f24c78", { values: { value0: e?.message || 'network error' } }));
     }
   }
   function saveMealie() {
@@ -191,7 +192,7 @@
   async function testCooktraceConnection() {
     if (!cooktraceBaseUrl || !cooktraceApiToken) {
       cooktraceTestStatus = 'fail';
-      showError('CookTrace test failed: URL and token both required');
+      showError($uiLocaleText("ui_text.tcb4561723073"));
       return;
     }
     cooktraceTestStatus = 'testing';
@@ -219,7 +220,7 @@
         const scopes = Array.isArray(body?.scopes) ? body.scopes : [];
         if (!scopes.includes('read:recipes')) {
           cooktraceTestStatus = 'fail';
-          showError('CookTrace token is valid but lacks the read:recipes scope. Mint a new token on CookTrace with that scope ticked.');
+          showError($uiLocaleText("ui_text.t3646716860dd"));
           return;
         }
         cooktraceTestStatus = 'ok';
@@ -228,11 +229,11 @@
         cooktraceTestStatus = 'fail';
         let detail = `HTTP ${res.status}`;
         try { const j = await res.json(); if (j?.error) detail = j.error; } catch {}
-        showError(`CookTrace test failed: ${detail}`);
+        showError($uiLocaleText("ui_text.t4722e9380949", { values: { value0: detail } }));
       }
     } catch (e) {
       cooktraceTestStatus = 'fail';
-      showError(`CookTrace test failed: ${e?.message || 'network error'}`);
+      showError($uiLocaleText("ui_text.t4722e9380949", { values: { value0: e?.message || 'network error' } }));
     }
   }
   function saveCooktrace() {
@@ -260,7 +261,7 @@
     if (ctBulkBusy) return;
     const { CookTrace } = await import('../../lib/cooktraceApi.js');
     if (!CookTrace.isConfigured()) {
-      showError('Configure and save the CookTrace connection first');
+      showError($uiLocaleText("ui_text.tbb1d37be46f8"));
       return;
     }
     // Confirm before an ambient long-running job: users with 100+ recipes
@@ -306,7 +307,7 @@
       ctBulkProgress = { done: 0, total: ids.length };
       if (ids.length === 0) {
         ctBulkLastResult = { imported: 0, updated: 0, skipped: 0 };
-        showSuccess('No CookTrace recipes found to import');
+        showSuccess($uiLocaleText("ui_text.t2eeba7967b0d"));
         return;
       }
 
@@ -366,7 +367,7 @@
         showSuccess(summary);
       }
     } catch (e) {
-      showError(`CookTrace bulk import failed: ${e?.message || 'unknown error'}`);
+      showError($uiLocaleText("ui_text.t7fe51ea013d9", { values: { value0: e?.message || 'unknown error' } }));
     } finally {
       ctBulkBusy = false;
     }
@@ -382,7 +383,7 @@
     if (ctPantryBulkBusy) return;
     const { CookTrace } = await import('../../lib/cooktraceApi.js');
     if (!CookTrace.isConfigured()) {
-      showError('Configure and save the CookTrace connection first');
+      showError($uiLocaleText("ui_text.tbb1d37be46f8"));
       return;
     }
     const proceed = window.confirm(
@@ -397,15 +398,15 @@
       const list = await CookTrace.listPantry();
       if (!list.ok) {
         if (list.reason === 'not_configured') {
-          showError('Configure and save the CookTrace connection first');
+          showError($uiLocaleText("ui_text.tbb1d37be46f8"));
         } else if (list.reason === 'scope') {
-          showError('CookTrace token is missing the read:pantry scope. Mint a new token on CookTrace, tick read:pantry, and paste it here.');
+          showError($uiLocaleText("ui_text.tfa8f07f9d627"));
         } else if (list.reason === 'not_found') {
-          showError('This CookTrace server is on an older version that does not expose /api/v1/pantry. Update CookTrace, then retry.');
+          showError($uiLocaleText("ui_text.t75ac69ab9774"));
         } else if (list.reason === 'auth') {
-          showError('CookTrace token was rejected. Re-mint it and paste the new value.');
+          showError($uiLocaleText("ui_text.tb3435d9351bb"));
         } else {
-          showError(`CookTrace pantry request failed (HTTP ${list.status || 'unknown'}). Check the CookTrace server log.`);
+          showError($uiLocaleText("ui_text.t0b9f5fa7cc84", { values: { value0: list.status || 'unknown' } }));
         }
         return;
       }
@@ -425,7 +426,7 @@
       ctPantryBulkProgress = { done: 0, total: items.length };
       if (items.length === 0) {
         ctPantryBulkLastResult = { imported: 0, updated: 0, skipped: 0, collided: 0 };
-        showSuccess('No importable CookTrace pantry items found');
+        showSuccess($uiLocaleText("ui_text.t2290756b38e2"));
         return;
       }
       let firstError = null;
@@ -471,7 +472,7 @@
         showSuccess(summary);
       }
     } catch (e) {
-      showError(`CookTrace pantry import failed: ${e?.message || 'unknown error'}`);
+      showError($uiLocaleText("ui_text.te5b8ec3e3566", { values: { value0: e?.message || 'unknown error' } }));
     } finally {
       ctPantryBulkBusy = false;
     }
@@ -612,13 +613,10 @@
         <div style="padding:12px 16px;display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,#3b82f6 6%,transparent);border-left:3px solid #3b82f6">
           <span class="material-symbols-rounded" style="font-size:18px;color:#3b82f6;flex-shrink:0;margin-top:2px">info</span>
           <div class="setting-desc" style="margin:0;line-height:1.5">
-            Local Open Food Facts mirror is active. OFF data is
-            licensed under the
-            <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener" class="about-link">Open Database License (ODbL)</a>.
-            If you serve other users from this instance, share-alike
-            obligations apply to your operation. See
-            <a href="https://github.com/TraceApps/nutritrace/blob/main/LICENSES.md" target="_blank" rel="noopener" class="about-link">LICENSES.md</a>
-            for details.
+            {$uiLocaleText("ui_text.ta23f681f59f0")}
+            <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener" class="about-link">{$uiLocaleText("ui_text.t1da84f8065ce")}</a>{$uiLocaleText("ui_text.t0b6f751f42a1")}
+            <a href="https://github.com/TraceApps/nutritrace/blob/main/LICENSES.md" target="_blank" rel="noopener" class="about-link">{$uiLocaleText("ui_text.tfde8ffeb10dc")}</a>
+            {$uiLocaleText("ui_text.tc14ed31f0bdf")}
           </div>
         </div>
         <div class="setting-divider"></div>
@@ -714,23 +712,23 @@
           {:else}
             <input id="off-pass" class="input" type="password" style="flex:1" placeholder={$_('settings.connected_services.off.password_placeholder')} bind:value={offPassword} />
           {/if}
-          <button class="btn-icon" on:click={() => offShowPass = !offShowPass} title={offShowPass ? 'Hide' : 'Show'}>
+          <button class="btn-icon" on:click={() => offShowPass = !offShowPass} title={offShowPass ? $uiLocaleText("settings_notifications.push.hide") : $uiLocaleText("settings_notifications.push.show")}>
             <span class="material-symbols-rounded">{offShowPass ? 'visibility_off' : 'visibility'}</span>
           </button>
         </div>
         <button class="btn btn-primary" style="height:36px;font-size:13px;align-self:flex-start" on:click={saveOff}>
-          {#if offSaved}<span class="material-symbols-rounded" style="font-size:16px">check</span> Saved{:else}Save{/if}
+          {#if offSaved}<span class="material-symbols-rounded" style="font-size:16px">check</span> {$uiLocaleText("settings_email.form.saved")}{:else}{$uiLocaleText("settings_email.form.save")}{/if}
         </button>
       </div>
     {/if}
   </div>
 
-  <p class="sub-label">USDA FoodData Central</p>
+  <p class="sub-label">{$uiLocaleText("wizard.integrations_cards.usda")}</p>
   <div class="card settings-card">
     {#if usdaEnabled}
       <ConnectionStatus
         status={usdaBannerStatus}
-        error={usdaTestStatus === 'fail' ? 'Check API key' : ''}
+        error={usdaTestStatus === 'fail' ? $uiLocaleText("ui_text.tef993ae6ab8b") : ''}
         onRetest={() => testUsdaConnection()}
         retestDisabled={usdaTestStatus === 'testing' || !usdaApiKey}
       />
@@ -739,8 +737,8 @@
       <div>
         <span class="setting-label">{$_('settings_integrations.enable_usda')}</span>
         <div class="setting-desc">
-          Search the USDA nutrition database when adding foods.
-          <a href="https://fdc.nal.usda.gov/api-key-signup" target="_blank" rel="noopener" class="about-link">Get a free API key →</a>
+          {$uiLocaleText("ui_text.t04a485c8a622")}
+          <a href="https://fdc.nal.usda.gov/api-key-signup" target="_blank" rel="noopener" class="about-link">{$uiLocaleText("ui_text.t28d59e04d911")}</a>
         </div>
       </div>
       <Toggle checked={usdaEnabled} on:change={e => { usdaEnabled = e.detail; set('usdaEnabled', e.detail); }} />
@@ -748,7 +746,7 @@
     {#if usdaEnabled}
       <div class="setting-divider"></div>
       <div class="form-group" style="padding:10px 16px 14px">
-        <label class="form-label" for="usda-key">API Key</label>
+        <label class="form-label" for="usda-key">{$uiLocaleText("settings_trace.labels.api_key")}</label>
         <input id="usda-key" class="input" type="text"
           placeholder={$_('wizard_deep.usda_key_ph')}
           bind:value={usdaApiKey}
@@ -763,7 +761,7 @@
     {#if mealieEnabled}
       <ConnectionStatus
         status={mealieBannerStatus}
-        error={mealieTestStatus === 'fail' ? 'Check URL and token' : ''}
+        error={mealieTestStatus === 'fail' ? $uiLocaleText("ui_text.t45e0bfb4651c") : ''}
         onRetest={() => testMealieConnection()}
         retestDisabled={mealieTestStatus === 'testing' || !mealieBaseUrl || !mealieApiToken}
       />
@@ -771,7 +769,7 @@
     <div class="setting-row">
       <div>
         <span class="setting-label">{$_('settings_integrations.enable_mealie')}</span>
-        <div class="setting-desc">Import recipes from your self-hosted Mealie instance</div>
+        <div class="setting-desc">{$uiLocaleText("ui_text.tbb3cb6dcf62e")}</div>
       </div>
       <Toggle checked={mealieEnabled} on:change={e => { mealieEnabled = e.detail; set('mealieEnabled', e.detail); }} />
     </div>
@@ -780,14 +778,14 @@
       <div class="form-group" style="padding:10px 16px">
         <label class="form-label" for="mealie-base-url">{$_('settings_integrations.base_url')}</label>
         <input id="mealie-base-url" class="input" type="url"
-          placeholder="https://mealie.example.com"
+          placeholder="{$uiLocaleText("ui_text.t2abc4fdd5856")}"
           bind:value={mealieBaseUrl}
           on:blur={saveMealie}
           style="width:100%" />
       </div>
       <div class="setting-divider"></div>
       <div class="form-group" style="padding:10px 16px">
-        <label class="form-label" for="mealie-api-token">API Token</label>
+        <label class="form-label" for="mealie-api-token">{$uiLocaleText("wizard_deep.mealie_token_ph")}</label>
         <div style="display:flex;gap:8px;align-items:center">
           {#if mealieShowToken}
             <input id="mealie-api-token" class="input" type="text"
@@ -803,7 +801,7 @@
               autocomplete="off" style="flex:1" />
           {/if}
           <button class="btn-icon" on:click={() => mealieShowToken = !mealieShowToken}
-            title={mealieShowToken ? 'Hide' : 'Show'}>
+            title={mealieShowToken ? $uiLocaleText("settings_notifications.push.hide") : $uiLocaleText("settings_notifications.push.show")}>
             <span class="material-symbols-rounded">{mealieShowToken ? 'visibility_off' : 'visibility'}</span>
           </button>
         </div>
@@ -816,7 +814,7 @@
     {#if cooktraceEnabled}
       <ConnectionStatus
         status={cooktraceBannerStatus}
-        error={cooktraceTestStatus === 'fail' ? 'Check URL, token, and read:recipes scope' : ''}
+        error={cooktraceTestStatus === 'fail' ? $uiLocaleText("ui_text.t60ac6ea7e623") : ''}
         onRetest={() => testCooktraceConnection()}
         retestDisabled={cooktraceTestStatus === 'testing' || !cooktraceBaseUrl || !cooktraceApiToken}
       />
@@ -833,35 +831,35 @@
       <div class="form-group" style="padding:10px 16px">
         <label class="form-label" for="cooktrace-base-url">{$_('settings_integrations.base_url')}</label>
         <input id="cooktrace-base-url" class="input" type="url"
-          placeholder="https://cooktrace.example.com"
+          placeholder="{$uiLocaleText("ui_text.t8372080688c5")}"
           bind:value={cooktraceBaseUrl}
           on:blur={saveCooktrace}
           style="width:100%" />
       </div>
       <div class="setting-divider"></div>
       <div class="form-group" style="padding:10px 16px">
-        <label class="form-label" for="cooktrace-api-token">API Token</label>
+        <label class="form-label" for="cooktrace-api-token">{$uiLocaleText("wizard_deep.mealie_token_ph")}</label>
         <div style="display:flex;gap:8px;align-items:center">
           {#if cooktraceShowToken}
             <input id="cooktrace-api-token" class="input" type="text"
-              placeholder="ct_pat_..."
+              placeholder="{$uiLocaleText("ui_text.t891e902e7272")}"
               bind:value={cooktraceApiToken}
               on:blur={saveCooktrace}
               autocomplete="off" style="flex:1" />
           {:else}
             <input id="cooktrace-api-token" class="input" type="password"
-              placeholder="ct_pat_..."
+              placeholder="{$uiLocaleText("ui_text.t891e902e7272")}"
               bind:value={cooktraceApiToken}
               on:blur={saveCooktrace}
               autocomplete="off" style="flex:1" />
           {/if}
           <button class="btn-icon" on:click={() => cooktraceShowToken = !cooktraceShowToken}
-            title={cooktraceShowToken ? 'Hide' : 'Show'}>
+            title={cooktraceShowToken ? $uiLocaleText("settings_notifications.push.hide") : $uiLocaleText("settings_notifications.push.show")}>
             <span class="material-symbols-rounded">{cooktraceShowToken ? 'visibility_off' : 'visibility'}</span>
           </button>
         </div>
         <p class="setting-desc" style="margin-top:6px">
-          Mint on CookTrace: Settings, API Tokens, New Token, tick <code>read:recipes</code>. Copy the token immediately: it is shown once.
+          {$uiLocaleText("ui_text.tcdb317f966b7")} <code>read:recipes</code>{$uiLocaleText("ui_text.t7b682157d70e")}
         </p>
       </div>
       <!-- Bulk import: onboarding shortcut for someone with a lot of CT
@@ -875,8 +873,8 @@
         <div class="form-group" style="padding:10px 16px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
             <div style="min-width:0;flex:1">
-              <span class="setting-label">Import All Recipes</span>
-              <div class="setting-desc">One-tap onboarding shortcut. Pulls every CookTrace recipe into your NutriTrace catalog and stamps each one with its CookTrace source so future edits sync via the recipe's own refresh banner. Safe to re-run: existing imports update in place instead of duplicating.</div>
+              <span class="setting-label">{$uiLocaleText("ui_text.t49a9559bb3c3")}</span>
+              <div class="setting-desc">{$uiLocaleText("ui_text.t5b1b937bdffd")}</div>
             </div>
             <button class="btn btn-primary btn-sm" on:click={_ctBulkImport} disabled={ctBulkBusy} style="flex-shrink:0">
               {#if ctBulkBusy}
@@ -884,21 +882,21 @@
                 {ctBulkProgress.done}/{ctBulkProgress.total}
               {:else}
                 <span class="material-symbols-rounded" style="font-size:16px;vertical-align:middle;margin-right:4px">download</span>
-                Import All
+                {$uiLocaleText("ui_text.t87ba0f15465c")}
               {/if}
             </button>
           </div>
           {#if !ctBulkBusy && ctBulkLastResult}
             <p class="setting-desc" style="margin-top:8px;color:var(--text-2)">
-              Last run: {ctBulkLastResult.imported} imported, {ctBulkLastResult.updated} updated, {ctBulkLastResult.skipped} skipped.
+              {$uiLocaleText("ui_text.tf636f90bbb79")} {ctBulkLastResult.imported} {$uiLocaleText("ui_text.t21f75337a28c")} {ctBulkLastResult.updated} {$uiLocaleText("ui_text.t07c7ca8b5e6f")} {ctBulkLastResult.skipped} {$uiLocaleText("ui_text.t92f08a55fb69")}
             </p>
           {/if}
         </div>
         <div class="form-group" style="padding:10px 16px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
             <div style="min-width:0;flex:1">
-              <span class="setting-label">Import Pantry Items</span>
-              <div class="setting-desc">Bring your CookTrace pantry into NutriTrace's Foods library. Individual items and variants come across; generic parents (like "Flour" with a Bread-flour variant) are skipped because their variants already carry the real nutrition. Needs the <code>read:pantry</code> scope on your CookTrace token.</div>
+              <span class="setting-label">{$uiLocaleText("ui_text.te38c5bed3fa2")}</span>
+              <div class="setting-desc">{$uiLocaleText("ui_text.t957350f27bf7")} <code>read:pantry</code> {$uiLocaleText("ui_text.tbdb17b37197e")}</div>
             </div>
             <button class="btn btn-primary btn-sm" on:click={_ctBulkImportPantry} disabled={ctPantryBulkBusy} style="flex-shrink:0">
               {#if ctPantryBulkBusy}
@@ -906,15 +904,15 @@
                 {ctPantryBulkProgress.done}/{ctPantryBulkProgress.total}
               {:else}
                 <span class="material-symbols-rounded" style="font-size:16px;vertical-align:middle;margin-right:4px">kitchen</span>
-                Import Pantry
+                {$uiLocaleText("ui_text.t2abf872aecfd")}
               {/if}
             </button>
           </div>
           {#if !ctPantryBulkBusy && ctPantryBulkLastResult}
             <p class="setting-desc" style="margin-top:8px;color:var(--text-2)">
-              Last run: {ctPantryBulkLastResult.imported} imported, {ctPantryBulkLastResult.updated} updated, {ctPantryBulkLastResult.skipped} skipped.
+              {$uiLocaleText("ui_text.tf636f90bbb79")} {ctPantryBulkLastResult.imported} {$uiLocaleText("ui_text.t21f75337a28c")} {ctPantryBulkLastResult.updated} {$uiLocaleText("ui_text.t07c7ca8b5e6f")} {ctPantryBulkLastResult.skipped} {$uiLocaleText("ui_text.t92f08a55fb69")}
               {#if ctPantryBulkLastResult.collided}
-                <br />{ctPantryBulkLastResult.collided} already in your library (matched by barcode), left as-is.
+                <br />{ctPantryBulkLastResult.collided} {$uiLocaleText("ui_text.ta53167b111c4")}
               {/if}
             </p>
           {/if}

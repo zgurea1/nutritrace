@@ -14,6 +14,9 @@
   Mounted only when settings.fastingEnabled is true (parent gates).
 -->
 <script>
+  import { locale as uiActiveLocale } from 'svelte-i18n';
+  import { _ as uiLocaleText } from 'svelte-i18n';
+  import { translateUiText } from '../../lib/ui-text.js';
   import { onMount } from 'svelte';
   import { slide } from 'svelte/transition';
   import { _ } from 'svelte-i18n';
@@ -130,7 +133,7 @@
     if (fmt === 'US')   datePart = `${m}/${day}/${y}`;
     else if (fmt === 'EU')  datePart = `${day}/${m}/${y}`;
     else if (fmt === 'ISO') datePart = `${y}-${m}-${day}`;
-    else datePart = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    else datePart = d.toLocaleDateString($uiActiveLocale || 'en', { month: 'short', day: 'numeric' });
     return `${datePart}, ${time}`;
   }
 
@@ -146,7 +149,7 @@
   async function _onStart() {
     const hrs = _showCustom ? parseDecimal(_customHours) : _selectedHours;
     if (!Number.isFinite(hrs) || hrs <= 0) {
-      showError('Enter a goal between 1 and 168 hours.');
+      showError($uiLocaleText("ui_text.t7e6d104745a4"));
       return;
     }
     fastingDefaultHours.set(hrs);
@@ -168,14 +171,14 @@
   function _saveCustomPreset() {
     const hrs = parseDecimal(_customHours);
     if (!Number.isFinite(hrs) || hrs <= 0 || hrs > 168) {
-      showError('Enter a valid goal between 1 and 168 hours.');
+      showError($uiLocaleText("ui_text.ta910a3a7fe41"));
       return;
     }
     const name = (_customName || `${hrs}h`).trim().slice(0, 20);
     const next = [...($fastingCustomPresets || []), { name, hours: hrs }].slice(-3);
     fastingCustomPresets.set(next);
     _customName = '';
-    showSuccess(`Saved "${name}" as a preset`);
+    showSuccess($uiLocaleText("ui_text.t15e72d23cae9", { values: { value0: name } }));
   }
 
   async function _removeCustomPreset(idx) {
@@ -198,16 +201,16 @@
     const [yy, mm, dd] = _editStartDate.split('-').map(n => parseInt(n));
     const [hh, mi]     = _editStartTime.split(':').map(n => parseInt(n));
     const newStart = new Date(yy, mm - 1, dd, hh, mi, 0, 0);
-    if (isNaN(newStart.getTime())) { showError('Invalid date/time'); return; }
-    if (newStart.getTime() > Date.now()) { showError('Start time can\'t be in the future'); return; }
+    if (isNaN(newStart.getTime())) { showError($uiLocaleText("ui_text.td16643d91b47")); return; }
+    if (newStart.getTime() > Date.now()) { showError($uiLocaleText("ui_text.tb642a01ba4f2")); return; }
     if (newStart.getTime() < Date.now() - 7 * 24 * 3600 * 1000) {
-      showError('Start time too far in the past (max 7 days ago)'); return;
+      showError($uiLocaleText("ui_text.t0cdf7bc38bce")); return;
     }
     try {
       await NtApi.patch(`/api/fasts/${_active.id}`, { start_at: newStart.toISOString() });
       await loadFasting();
       _editingStart = false;
-      showSuccess('Start time updated');
+      showSuccess($uiLocaleText("ui_text.tf8299b97d3e0"));
     } catch (e) { showError(e?.message || 'Could not update'); }
   }
 </script>
@@ -221,14 +224,14 @@
         <div class="fast-idle-title">{$_('fasting.start_fasting')}</div>
         {#if _lastFast}
           <div class="fast-last-hint">
-            Last fast: <strong>{_lastFastDuration.toFixed(1)}h</strong> · ended {_lastFastAgo}
+            {$uiLocaleText("ui_text.tee0e474e16a5")} <strong>{_lastFastDuration.toFixed(1)}{$uiLocaleText("ui_text.taaa9402664f1")}</strong> {$uiLocaleText("ui_text.te4e8f8e45c2c")} {_lastFastAgo}
           </div>
         {/if}
         <div class="fast-idle-presets">
           {#each BUILTIN_PRESETS as p}
             <button class="fast-preset" class:active={!_showCustom && _selectedHours === p.hours}
               on:click={() => { _showCustom = false; _selectedHours = p.hours; }}>
-              {p.label}
+              {translateUiText(p.label, $uiLocaleText)}
             </button>
           {/each}
           {#each ($fastingCustomPresets || []) as p, i}
@@ -240,25 +243,25 @@
                   _removeCustomPreset(i);
                 }
               }}
-              title="Long-press to remove">
+              title="{$uiLocaleText("ui_text.t9db74628e224")}">
               {p.name}
             </button>
           {/each}
           <button class="fast-preset" class:active={_showCustom}
             on:click={() => { _showCustom = true; if (!_customHours) _customHours = String(_selectedHours); }}>
-            Custom
+            {$uiLocaleText("diary.water.custom")}
           </button>
         </div>
         {#if _showCustom}
           <div class="fast-custom" transition:slide={{ duration: 140 }}>
             <input class="input" type="text" inputmode="decimal" use:decimalInput bind:value={_customHours}
               placeholder={$_('fasting.hours_ph')} />
-            <span class="fast-custom-suffix">hours</span>
+            <span class="fast-custom-suffix">{$uiLocaleText("ui_text.t404314b1f4bd")}</span>
             {#if ($fastingCustomPresets || []).length < 3}
               <input class="input fast-custom-name" type="text" maxlength="20"
                 placeholder={$_('fasting.name_ph')} bind:value={_customName} />
               <button class="btn-icon fast-custom-save" on:click={_saveCustomPreset}
-                title="Save as preset" aria-label="Save as preset">
+                title="{$uiLocaleText("ui_text.t853c8501bf83")}" aria-label="{$uiLocaleText("ui_text.t853c8501bf83")}">
                 <span class="material-symbols-rounded">bookmark_add</span>
               </button>
             {/if}
@@ -271,18 +274,18 @@
     <!-- Active / Reached state -->
     <div class="fast-active">
       <div class="fast-active-row">
-        <span class="material-symbols-rounded fast-icon">{_reached ? 'check_circle' : 'timer'}</span>
+        <span class="material-symbols-rounded fast-icon">{_reached ? 'check_circle' : $uiLocaleText("ui_text.tcd94ec90364d")}</span>
         <div class="fast-active-main">
           <div class="fast-active-title">
-            {_reached ? 'Goal Reached' : 'Fasting'} · <strong>{_fmtElapsed($elapsedMs)}</strong>
+            {_reached ? $uiLocaleText("ui_text.t4e68d0b558dc") : $uiLocaleText("fasting_insights.title")} · <strong>{_fmtElapsed($elapsedMs)}</strong>
           </div>
           <div class="fast-active-meta">
             <button class="fast-edit-start" on:click={_openEditStart}
-              title="Edit start time" aria-label="Edit start time">
-              Started: {_fmtDateTime(_startedAt)}
+              title="{$uiLocaleText("ui_text.t5d92edd163c2")}" aria-label="{$uiLocaleText("ui_text.t5d92edd163c2")}">
+              {$uiLocaleText("ui_text.t8301e51f74b1")} {_fmtDateTime(_startedAt)}
               <span class="material-symbols-rounded">edit</span>
             </button>
-            · Goal: {_active.goal_hours}h · Target: {_fmtDateTime(_targetEnd)}
+            {$uiLocaleText("ui_text.t9ca1e2c610ee")} {_active.goal_hours}{$uiLocaleText("ui_text.teded082bf018")} {_fmtDateTime(_targetEnd)}
           </div>
         </div>
         <button class="btn btn-secondary fast-end-btn" on:click={_onEnd}>{$_('fasting.end_fast')}</button>
@@ -298,7 +301,7 @@
           </div>
           <div class="fast-edit-actions">
             <button class="btn btn-secondary" on:click={() => _editingStart = false}>{$_('fasting.cancel')}</button>
-            <button class="btn btn-primary" on:click={_saveEditStart}>Save</button>
+            <button class="btn btn-primary" on:click={_saveEditStart}>{$uiLocaleText("settings_email.form.save")}</button>
           </div>
         </div>
       {/if}

@@ -1,4 +1,5 @@
 <script>
+  import { translateUiText } from "../../lib/ui-text.js";
   import { closeOnBack } from '../../lib/back-stack.js';
   import { fly, fade } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
@@ -36,7 +37,7 @@
     >
       <div class="as-handle"></div>
       {#if title}
-        <p class="as-title">{title}</p>
+        <p class="as-title">{translateUiText(title, $_)}</p>
       {/if}
       {#each actions as action}
         <button

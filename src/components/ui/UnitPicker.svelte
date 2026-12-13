@@ -1,4 +1,6 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
+  import { translateUiText } from '../../lib/ui-text.js';
   /**
    * Catalog-strict unit combobox.
    *
@@ -25,7 +27,8 @@
 
   /** Stored abbreviation. Must be a member of the merged catalog. */
   export let value = '';
-  export let placeholder = 'unit';
+  export let placeholder = '';
+  $: displayPlaceholder = placeholder || translateUiText('unit', $uiLocaleText);
   export let disabled = false;
 
   const dispatch = createEventDispatcher();
@@ -40,7 +43,13 @@
   // never escapes into the saved value.
   let _query = '';
 
-  $: orderedGroups = unitGroupsWithCustoms($customUnits);
+  $: orderedGroups = unitGroupsWithCustoms($customUnits).map(group => ({
+    ...group,
+    label: translateUiText(group.label, $uiLocaleText),
+    units: group.units.map(unit => ({ ...unit,
+      full: group.label === 'Custom' ? unit.full : translateUiText(unit.full, $uiLocaleText),
+    })),
+  }));
 
   $: filteredGroups = _query
     ? orderedGroups
@@ -157,7 +166,7 @@
     bind:this={inputEl}
     class="input unit-input"
     type="text"
-    {placeholder}
+    {displayPlaceholder}
     {disabled}
     value={open ? _query : (value || '')}
     on:input={onInput}
@@ -176,10 +185,10 @@
   <div use:portal class="popover" bind:this={popoverEl} role="listbox"
     style={popStyle} transition:fade={{ duration: 80 }}>
     {#if filteredGroups.length === 0}
-      <p class="empty-line">No matches. Add custom units in Settings → Foods → Custom Units.</p>
+      <p class="empty-line">{$uiLocaleText("ui_text.t76c8a823fcec")}</p>
     {:else}
       {#each filteredGroups as group}
-        <p class="group-label">{group.label}</p>
+        <p class="group-label">{translateUiText(group.label, $uiLocaleText)}</p>
         {#each group.units as u}
           {@const idx = flatList.findIndex(f => f.abbr === u.abbr && f.groupLabel === group.label)}
           <button

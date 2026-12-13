@@ -1,4 +1,5 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
   /**
    * FoodDetailSheet — read-only slide-up bottom sheet for a saved food.
    *
@@ -196,8 +197,8 @@
         {#if onDismiss}
           <button type="button" class="detail-embedded-close"
             on:click={onDismiss}
-            aria-label="Clear detail preview"
-            title="Clear preview">
+            aria-label="{$uiLocaleText("ui_text.t5f223a583438")}"
+            title="{$uiLocaleText("ui_text.te700bbdb93ff")}">
             <span class="material-symbols-rounded">close</span>
           </button>
         {/if}
@@ -245,7 +246,7 @@
         {:else}
           <div class="off-missing" role="status">
             <span class="material-symbols-rounded" aria-hidden="true">info</span>
-            <p>{$_(offStatus === 'none' ? 'foods.detail.off_none' : offStatus === 'implausible' ? 'foods.detail.off_implausible' : 'foods.detail.off_prepared_only')}</p>
+            <p>{$_(offStatus === 'none' ? $uiLocaleText("ui_text.t577a8ad697d3") : offStatus === 'implausible' ? $uiLocaleText("ui_text.tfb46e0c398d2") : $uiLocaleText("ui_text.t92e9dc0182dc"))}</p>
           </div>
         {/if}
         <button class="btn btn-primary add-btn"
@@ -280,7 +281,7 @@
            we just prompt the user to select something. -->
       <div class="detail-embedded-empty">
         <span class="material-symbols-rounded">restaurant_menu</span>
-        <p>Pick a food from the list to preview.</p>
+        <p>{$uiLocaleText("ui_text.t0822b6cc0e55")}</p>
       </div>
     {/if}
   </div>
@@ -324,7 +325,7 @@
         {:else}
           <div class="off-missing" role="status">
             <span class="material-symbols-rounded" aria-hidden="true">info</span>
-            <p>{$_(offStatus === 'none' ? 'foods.detail.off_none' : offStatus === 'implausible' ? 'foods.detail.off_implausible' : 'foods.detail.off_prepared_only')}</p>
+            <p>{$_(offStatus === 'none' ? $uiLocaleText("ui_text.t577a8ad697d3") : offStatus === 'implausible' ? $uiLocaleText("ui_text.tfb46e0c398d2") : $uiLocaleText("ui_text.t92e9dc0182dc"))}</p>
           </div>
         {/if}
         <button class="btn btn-primary add-btn"

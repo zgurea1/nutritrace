@@ -1,4 +1,6 @@
 <script>
+  import { _ } from "svelte-i18n";
+  import { translateUiText } from "../../lib/ui-text.js";
   /**
    * Spinner.svelte — shared loading indicator.
    *
@@ -19,14 +21,14 @@
 {#if block}
   <div class="spinner-block" role="status" aria-live="polite">
     <span class="material-symbols-rounded spinner-icon size-{size}">progress_activity</span>
-    {#if label}<span class="spinner-label">{label}</span>{/if}
+    {#if label}<span class="spinner-label">{translateUiText(label, $_)}</span>{/if}
   </div>
 {:else if inline}
   <span class="material-symbols-rounded spinner-icon size-{size} inline" role="status" aria-live="polite">progress_activity</span>
 {:else}
   <span class="spinner-row" role="status" aria-live="polite">
     <span class="material-symbols-rounded spinner-icon size-{size}">progress_activity</span>
-    {#if label}<span class="spinner-label">{label}</span>{/if}
+    {#if label}<span class="spinner-label">{translateUiText(label, $_)}</span>{/if}
   </span>
 {/if}
 

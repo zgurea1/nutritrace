@@ -1,4 +1,6 @@
 <script>
+  import { locale as uiActiveLocale } from 'svelte-i18n';
+  import { _ as uiLocaleText } from 'svelte-i18n';
   /**
    * Diary → week strip (Phase 6 desktop redesign).
    *
@@ -42,7 +44,7 @@
       return `${dy}/${m}/${dt.getFullYear()}`;
     }
     if (fmt === 'natural') {
-      return dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+      return dt.toLocaleDateString($uiActiveLocale || 'en', { day: 'numeric', month: 'short', year: 'numeric' });
     }
     return iso;   // ISO / fallback
   }
@@ -88,7 +90,7 @@
 
   // Full weekday names — desktop has plenty of room. If a narrower
   // rail size is ever added, swap this to a short/abbreviated set.
-  const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  $: DOW = Array.from({ length: 7 }, (_, i) => new Date(2026, 0, 4 + i).toLocaleDateString($uiActiveLocale || 'en', { weekday: 'long' }));
 
   let byDate = new Map();      // iso → { kcal, protein, carbs, fat, water_ml, items }
   let goalByDate = new Map();  // iso → per-day resolved calorie goal (base + dynamic + activity per day)
@@ -318,7 +320,7 @@
   $: currentDate, refreshKey, adjustFromActivity, activityPolicy, calorieGoalMode, calorieGoalFactor, calorieGoal, _loadWeekAdjustments();
 </script>
 
-<nav class="week-strip" aria-label="Week strip">
+<nav class="week-strip" aria-label="{$uiLocaleText("ui_text.t727304f94ce6")}">
   {#each strip as day (day.iso)}
     <button
       class="ws-day"
@@ -333,7 +335,7 @@
       on:dragover={(e) => _onDayDragOver(e, day.iso)}
       on:dragleave={() => _onDayDragLeave(day.iso)}
       on:drop={(e) => _onDayDrop(e, day.iso)}
-      title="Switch diary to {day.iso}"
+      title="{$uiLocaleText("ui_text.t4904282a7636")} {day.iso}"
     >
       <span class="ws-dow">{day.dow}</span>
       <span class="ws-dnum">
@@ -360,7 +362,7 @@
   {@const day = _popDay}
   <button type="button" tabindex="-1" use:portal class="ws-popover"
     style="top: {_popPos.top}px; left: {_popPos.left}px;"
-    title="Switch diary to {day.iso}"
+    title="{$uiLocaleText("ui_text.t4904282a7636")} {day.iso}"
     on:mouseenter={() => clearTimeout(_popHideTimer)}
     on:mouseleave={_hidePopNow}
     on:click={() => { const iso = day.iso; _hidePopNow(); onSelectDate(iso); }}
@@ -371,14 +373,14 @@
       <span class="ws-pop-unit">kcal</span>
     </span>
     <span class="ws-pop-macros">
-      <span class="ws-pop-macro p">{day.stats.protein}g P</span>
-      <span class="ws-pop-macro c">{day.stats.carbs}g C</span>
-      <span class="ws-pop-macro f">{day.stats.fat}g F</span>
+      <span class="ws-pop-macro p">{day.stats.protein}{$uiLocaleText("ui_text.td5871cabc3e3")}</span>
+      <span class="ws-pop-macro c">{day.stats.carbs}{$uiLocaleText("ui_text.t6d5013123a24")}</span>
+      <span class="ws-pop-macro f">{day.stats.fat}{$uiLocaleText("ui_text.t6ba54727148b")}</span>
     </span>
     {#if day.stats.water_ml > 0}
-      <span class="ws-pop-water">💧 {(day.stats.water_ml / 1000).toFixed(2)} L</span>
+      <span class="ws-pop-water">💧 {(day.stats.water_ml / 1000).toFixed(2)} {$uiLocaleText("ui_text.t72dfcfb0c470")}</span>
     {/if}
-    <span class="ws-pop-items">{day.stats.item_count} food{day.stats.item_count === 1 ? '' : 's'} logged</span>
+    <span class="ws-pop-items">{day.stats.item_count} {$uiLocaleText("ui_text.tc1f026582fe6")}{day.stats.item_count === 1 ? '' : $uiLocaleText("ui_text.t043a718774c5")} {$uiLocaleText("ui_text.t7baa99652be2")}</span>
   </button>
 {/if}
 

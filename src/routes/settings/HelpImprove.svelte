@@ -1,4 +1,6 @@
 <script>
+  import { locale as uiActiveLocale } from 'svelte-i18n';
+  import { _ as uiLocaleText } from 'svelte-i18n';
   import { copyText } from '../../lib/clipboard.js';
   import { _ } from 'svelte-i18n';
   import Toggle from '../../components/settings/Toggle.svelte';
@@ -32,7 +34,7 @@
       _logsCopied = true;
       setTimeout(() => _logsCopied = false, 2000);
     } catch (e) {
-      showError('Copy failed. Select the text manually.');
+      showError($uiLocaleText("ui_text.t548c9627233b"));
     }
   }
   async function _shareLogs() {
@@ -76,7 +78,7 @@
   async function _shareLogFile() {
     try {
       const f = await getLogFileUri();
-      if (!f) { showError('No log file yet — turn on Verbose logs and reproduce the issue first'); return; }
+      if (!f) { showError($uiLocaleText("ui_text.t2c0c50c8267d")); return; }
       await _shareFileViaCache({
         srcPath: f.path,
         cacheBasename: 'nutritrace-log',
@@ -147,7 +149,7 @@
         dates.push(fmt(d));
       }
 
-      const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+      const dayNames = Array.from({ length: 7 }, (_, i) => new Date(2026, 0, 4 + i).toLocaleDateString($uiActiveLocale || 'en', { weekday: 'short' }));
       const days = dates.map((d, i) => {
         const f = fitbitRows[d] || {};
         const g = garminRows[d] || {};
@@ -207,7 +209,7 @@
       _calibCopied = true;
       setTimeout(() => _calibCopied = false, 2000);
     } catch (e) {
-      showError('Copy failed. Select the text manually.');
+      showError($uiLocaleText("ui_text.t548c9627233b"));
     }
   }
 </script>
@@ -217,7 +219,7 @@
     <div class="setting-row">
       <div>
         <span class="setting-label">{$_('settings_diagnostics.diag_mode')}</span>
-        <div class="setting-desc">Enables detailed app-internal logs (sync, settings, notifications, Health Connect) and{isNative ? ' writes them to a daily log file on disk so they survive crashes and reloads.' : ' enables verbose console output.'} Also records screen sizes and positions (never what you type) to help with display problems on specific devices. Off by default. Turn on while reproducing a bug, then export below.</div>
+        <div class="setting-desc">{$uiLocaleText("ui_text.te3feb4eac91f")}{isNative ? $uiLocaleText("ui_text.tfd9fb7d34c8d") : $uiLocaleText("ui_text.t0839305f553b")} {$uiLocaleText("ui_text.t2b3c73372505")}</div>
       </div>
       <Toggle checked={_verboseLogging} on:change={e => _toggleVerbose(e.detail)} />
     </div>
@@ -229,30 +231,30 @@
       </p>
       <button class="btn btn-secondary" style="height:40px;font-size:13px" on:click={_openLogsSheet}>
         <span class="material-symbols-rounded" style="font-size:16px">terminal</span>
-        View logs{hasCrashReport() ? ' · crash report available' : ''}
+        {$uiLocaleText("ui_text.t9ec41ffd7797")}{hasCrashReport() ? $uiLocaleText("ui_text.t32aec48af03a") : ''}
       </button>
     </div>
     <div class="setting-divider"></div>
     <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:8px">
       <span class="setting-label">{$_('settings_diagnostics.calibration_export')}</span>
       <p class="setting-desc" style="line-height:1.5">
-        Anonymized 30-day JSON of your wellness data (HRV, RHR, sleep, calculated Trace scores). Useful for tracking how Trace scores compare to your device's own scores over time, or for attaching to a wellness-related bug report. Held in-memory until you copy it — nothing is sent anywhere automatically. Review the JSON before sharing.
+        {$uiLocaleText("ui_text.t26b7f5bd58b8")}
       </p>
       <div class="form-group" style="width:100%;padding:0">
-        <label class="form-label" for="calib-device">Your device (optional, free text)</label>
-        <input id="calib-device" class="input" placeholder="e.g. Pixel Watch 4, Fitbit Charge 6, Sense 2"
+        <label class="form-label" for="calib-device">{$uiLocaleText("ui_text.t7b5b3f717f95")}</label>
+        <input id="calib-device" class="input" placeholder="{$uiLocaleText("ui_text.t316977457d54")}"
           bind:value={_calibDeviceLabel} />
       </div>
       <button class="btn btn-primary" style="height:40px;font-size:13px" on:click={() => { _generateCalibExport(); _calibExportSheet = true; }}>
         <span class="material-symbols-rounded" style="font-size:16px">data_object</span>
-        Generate calibration export
+        {$uiLocaleText("ui_text.t649712971a03")}
       </button>
     </div>
   </div>
 </div>
 
 <!-- Diagnostic logs viewer -->
-<Sheet bind:open={_logsSheet} title="Diagnostic Logs">
+<Sheet bind:open={_logsSheet} title="{$uiLocaleText("ui_text.tebe88e2057c5")}">
   <div style="padding:0 4px 8px">
     <p class="setting-desc" style="line-height:1.5;margin-bottom:10px">
       {$_('settings_diagnostics.log_help')}
@@ -261,26 +263,26 @@
     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
       <button class="btn btn-primary" style="flex:1;min-width:120px;height:40px;font-size:13px" on:click={_copyLogs}>
         {#if _logsCopied}
-          <span class="material-symbols-rounded" style="font-size:16px">check</span> Copied
+          <span class="material-symbols-rounded" style="font-size:16px">check</span> {$uiLocaleText("settings_wellness.common.copied")}
         {:else}
-          <span class="material-symbols-rounded" style="font-size:16px">content_copy</span> Copy
+          <span class="material-symbols-rounded" style="font-size:16px">content_copy</span> {$uiLocaleText("settings_webhooks.just_created.copy")}
         {/if}
       </button>
       <button class="btn btn-secondary" style="flex:1;min-width:120px;height:40px;font-size:13px" on:click={_shareLogs}>
-        <span class="material-symbols-rounded" style="font-size:16px">share</span> Share text
+        <span class="material-symbols-rounded" style="font-size:16px">share</span> {$uiLocaleText("ui_text.tbc0f15b0487b")}
       </button>
       <button class="btn btn-secondary" style="flex:1;min-width:120px;height:40px;font-size:13px" on:click={_clearLogs}>
-        <span class="material-symbols-rounded" style="font-size:16px">delete</span> Clear
+        <span class="material-symbols-rounded" style="font-size:16px">delete</span> {$uiLocaleText("settings_nutrition_import.clear")}
       </button>
     </div>
     {#if isNative && _verboseLogging}
       <div style="display:flex;gap:8px;margin-top:8px">
         <button class="btn btn-secondary" style="flex:1;height:40px;font-size:13px" on:click={_shareLogFile}>
-          <span class="material-symbols-rounded" style="font-size:16px">description</span> Share log file
+          <span class="material-symbols-rounded" style="font-size:16px">description</span> {$uiLocaleText("ui_text.tcda6c2851dbc")}
         </button>
       </div>
       <p class="setting-desc" style="margin-top:6px;font-size:11px">
-        Today's persisted log on disk (rotates daily, last 7 days kept). Better for long sessions or after a crash — the in-memory buffer above resets every reload.
+        {$uiLocaleText("ui_text.td5a61a845c19")}
       </p>
     {/if}
     {#if isNative && _hasCrashReport}
@@ -290,14 +292,14 @@
           <strong style="color:var(--danger);font-size:14px">{$_('settings_diagnostics.crash_available')}</strong>
         </div>
         <p class="setting-desc" style="margin:0 0 8px;font-size:12px">
-          The app captured an uncaught error. Share the report to help track it down, then dismiss it.
+          {$uiLocaleText("ui_text.t9ac1f112f0e5")}
         </p>
         <div style="display:flex;gap:8px">
           <button class="btn btn-secondary" style="flex:1;height:36px;font-size:12px" on:click={_shareCrashReport}>
-            <span class="material-symbols-rounded" style="font-size:14px">share</span> Share crash report
+            <span class="material-symbols-rounded" style="font-size:14px">share</span> {$uiLocaleText("ui_text.t0815e1990912")}
           </button>
           <button class="btn btn-ghost" style="flex:1;height:36px;font-size:12px" on:click={_clearCrashReport}>
-            Dismiss
+            {$uiLocaleText("meal_editor.ct_refresh.dismiss")}
           </button>
         </div>
       </div>
@@ -306,18 +308,18 @@
 </Sheet>
 
 <!-- Calibration Export preview -->
-<Sheet bind:open={_calibExportSheet} title="Calibration Export — Review">
+<Sheet bind:open={_calibExportSheet} title="{$uiLocaleText("ui_text.t4208836df721")}">
   <div style="padding:0 4px 8px">
     <p class="setting-desc" style="line-height:1.5;margin-bottom:10px">
-      {_calibExportCount} day{_calibExportCount === 1 ? '' : 's'} of data, anonymized. Review the JSON below before sharing — nothing is uploaded automatically.
+      {_calibExportCount} {$uiLocaleText("ui_text.t944c27e5b97a")}{_calibExportCount === 1 ? '' : $uiLocaleText("ui_text.t043a718774c5")} {$uiLocaleText("ui_text.tc57cc1debe50")}
     </p>
     <textarea readonly style="width:100%;height:240px;font-family:monospace;font-size:11px;padding:8px;border:1px solid var(--border);border-radius:var(--radius-sm,6px);background:var(--surface-2);color:var(--text-1);resize:vertical">{_calibExportJson}</textarea>
     <div style="display:flex;gap:8px;margin-top:10px">
       <button class="btn btn-primary" style="flex:1;height:40px;font-size:13px" on:click={_copyCalibExport}>
         {#if _calibCopied}
-          <span class="material-symbols-rounded" style="font-size:16px">check</span> Copied
+          <span class="material-symbols-rounded" style="font-size:16px">check</span> {$uiLocaleText("settings_wellness.common.copied")}
         {:else}
-          <span class="material-symbols-rounded" style="font-size:16px">content_copy</span> Copy JSON
+          <span class="material-symbols-rounded" style="font-size:16px">content_copy</span> {$uiLocaleText("ui_text.t7708c6e2ae9c")}
         {/if}
       </button>
     </div>

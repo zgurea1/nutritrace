@@ -1,4 +1,5 @@
 <script>
+  import { translateUiText } from "../../lib/ui-text.js";
   import { closeOnBack } from '../../lib/back-stack.js';
   import { fly, fade } from 'svelte/transition';
   import { cubicOut }  from 'svelte/easing';
@@ -48,14 +49,14 @@
       out:fly={{ y: 80, duration: 200 }}
       role="dialog"
       aria-modal="true"
-      aria-label={title}
+      aria-label={translateUiText(title, $_)}
     >
       <!-- Handle bar -->
       <div class="sheet-handle"></div>
 
       {#if title}
         <div class="sheet-header">
-          <h3 class="sheet-title">{title}</h3>
+          <h3 class="sheet-title">{translateUiText(title, $_)}</h3>
           <button class="btn-icon" on:click={close} aria-label={$_('common.close')} title={$_('common.close')}>
             <span class="material-symbols-rounded">close</span>
           </button>

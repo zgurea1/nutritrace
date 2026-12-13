@@ -1,4 +1,7 @@
 <script>
+  import { locale as uiActiveLocale } from 'svelte-i18n';
+  import { _ as uiLocaleText } from 'svelte-i18n';
+  import { translateUiText } from '../lib/ui-text.js';
   import { closeOnBack } from '../lib/back-stack.js';
   import { onMount, onDestroy } from 'svelte';
   import { slide } from 'svelte/transition';
@@ -482,7 +485,7 @@
       : data.filter(d => Number.isFinite(d.val));
     const labels = displayData.map(d => {
       const dt = new Date(d.date + 'T12:00:00');
-      return dt.toLocaleDateString(undefined, { month:'short', day:'numeric' });
+      return dt.toLocaleDateString($uiActiveLocale || 'en', { month:'short', day:'numeric' });
     });
     const values = displayData.map(d => d.val);
     const datasets = [{
@@ -788,7 +791,7 @@
     }
     const arr = [...map.entries()].map(([key, entries]) => {
       const dt = new Date(key + '-01T12:00:00');
-      const label = dt.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+      const label = dt.toLocaleDateString($uiActiveLocale || 'en', { month: 'long', year: 'numeric' });
       return { key, label, count: entries.length, entries: entries.slice().reverse() };
     });
     arr.sort((a, b) => b.key.localeCompare(a.key));
@@ -894,7 +897,7 @@
 
   $: calFirstDay    = new Date(calYear, calMonth, 1).getDay();
   $: calDaysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-  $: calMonthName   = new Date(calYear, calMonth, 1).toLocaleDateString(undefined, { month: 'long' });
+  $: calMonthName   = new Date(calYear, calMonth, 1).toLocaleDateString($uiActiveLocale || 'en', { month: 'long' });
   const _yearRange  = Array.from({ length: 22 }, (_, i) => new Date().getFullYear() - 10 + i);
   const _monthNames = [
     {idx:0,s:'Jan'},{idx:1,s:'Feb'},{idx:2,s:'Mar'},{idx:3,s:'Apr'},
@@ -928,7 +931,7 @@
 
   function fmtDate(iso) {
     if (!iso) return 'Pick date';
-    return new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    return new Date(iso + 'T12:00:00').toLocaleDateString($uiActiveLocale || 'en', { month: 'short', day: 'numeric', year: 'numeric' });
   }
   function openCal(which) {
     showCalFor = which; showYearPicker = false; showMonthPicker = false;
@@ -967,16 +970,16 @@
   <!-- Desktop left rail: grouped metric picker. Hidden on mobile; the
        horizontal metric-scroll below still owns metric selection there. -->
   <aside class="stats-left-rail">
-    <div class="stats-rail-heading">Metrics</div>
-    <input class="stats-rail-search" type="search" placeholder="Filter metrics…" bind:value={_railQuery} />
+    <div class="stats-rail-heading">{$uiLocaleText("ui_text.ta58da793c725")}</div>
+    <input class="stats-rail-search" type="search" placeholder="{$uiLocaleText("ui_text.te85d6e4ee345")}" bind:value={_railQuery} />
     {#each groupedMetrics as g}
       {@const _filtered = g.metrics.filter(m => !_railQuery || foldText(m.label).includes(foldText(_railQuery)))}
       {#if _filtered.length}
-        <p class="stats-rail-group">{g.label}</p>
+        <p class="stats-rail-group">{translateUiText(g.label, $uiLocaleText)}</p>
         {#each _filtered as m}
           <button class="stats-rail-metric" class:active={metric === m._key}
             on:click={() => metric = m._key}>
-            {m.label}
+            {translateUiText(m.label, $uiLocaleText)}
           </button>
         {/each}
       {/if}
@@ -988,7 +991,7 @@
       {#each METRICS as m}
         <button class="pill-btn" class:active={metric === (m.id || m.value)}
           on:click={() => metric = m.id || m.value}>
-          {m.label}
+          {translateUiText(m.label, $uiLocaleText)}
         </button>
       {/each}
     </div>
@@ -998,14 +1001,14 @@
       <div class="range-pills" use:dragScroll>
         {#each RANGES as r}
           <button class="range-btn" class:active={range === r.value} on:click={() => range = r.value}>
-            {r.label}
+            {translateUiText(r.label, $uiLocaleText)}
           </button>
         {/each}
         <button class="range-btn" class:active={range === 'custom'} on:click={() => range = 'custom'}>
-          Custom
+          {$uiLocaleText("diary.water.custom")}
         </button>
       </div>
-      <button class="chart-type-btn" title="Toggle chart type"
+      <button class="chart-type-btn" title="{$uiLocaleText("ui_text.t5d19a293b4a7")}"
         on:click={() => statsChartType.set($statsChartType === 'bar' ? 'line' : 'bar')}>
         <span class="material-symbols-rounded" style="font-size:18px">
           {$statsChartType === 'bar' ? 'show_chart' : 'bar_chart'}
@@ -1081,7 +1084,7 @@
         <!-- CSV export lives on the chart itself so mobile and large-screen
              both get it. Was previously desktop-rail-only. -->
         <button class="chart-csv" type="button" on:click={_exportCsv}
-          title="Export CSV" aria-label="Export CSV">
+          title="{$uiLocaleText("ui_text.t91f71c14c8d6")}" aria-label="{$uiLocaleText("ui_text.t91f71c14c8d6")}">
           <span class="material-symbols-rounded">download</span>
         </button>
       {/if}
@@ -1109,11 +1112,11 @@
                    the current metric — the loader re-runs via the metric
                    reactive at line ~647. -->
               <div class="stats-empty-alts text-3 text-sm">
-                Try
+                {$uiLocaleText("ui_text.t85d6c0718cfe")}
                 {#each _emptyAlternatives as alt, i}
-                  <button class="stats-empty-alt-link" type="button" on:click={() => metric = alt}>{_altLabel(alt)}</button>{#if i < _emptyAlternatives.length - 2}, {:else if i === _emptyAlternatives.length - 2} or {/if}
+                  <button class="stats-empty-alt-link" type="button" on:click={() => metric = alt}>{_altLabel(alt)}</button>{#if i < _emptyAlternatives.length - 2}, {:else if i === _emptyAlternatives.length - 2} {$uiLocaleText("native_setup.or")} {/if}
                 {/each}
-                . You may have data there.
+                {$uiLocaleText("ui_text.t63005916a73b")}
               </div>
             {/if}
           </div>
@@ -1137,7 +1140,7 @@
               <button class="stats-tl-month" type="button"
                 on:click={() => _toggleMonth(m.key)}
                 aria-expanded={_timelineExpandedMonths.has(m.key)}>
-                <span class="stats-tl-month-label">{m.label}</span>
+                <span class="stats-tl-month-label">{translateUiText(m.label, $uiLocaleText)}</span>
                 <span class="stats-tl-month-count">{m.count}</span>
                 <span class="material-symbols-rounded stats-tl-chevron" class:open={_timelineExpandedMonths.has(m.key)}>expand_more</span>
               </button>
@@ -1146,14 +1149,14 @@
                   <div class="timeline-row">
                     <button class="timeline-date-link" type="button"
                       on:click={() => _drillIntoDate(row.date)}
-                      title={metric.startsWith('wl_') ? 'Open this day in Wellness' : 'Open this day in Diary'}
-                      aria-label={metric.startsWith('wl_') ? `Open Wellness for ${row.date}` : `Open Diary for ${row.date}`}>
+                      title={metric.startsWith('wl_') ? $uiLocaleText("ui_text.tabfefbe158fa") : $uiLocaleText("ui_text.t33233278b2e9")}
+                      aria-label={metric.startsWith('wl_') ? $uiLocaleText("ui_text.t963dde7aae2c", { values: { value0: row.date } }) : $uiLocaleText("ui_text.t2dd9fab0b6b5", { values: { value0: row.date } })}>
                       {(() => {
                         const dt = new Date(row.date + 'T12:00:00');
                         const fmt = $dateFormat || 'ISO';
                         if (fmt === 'US') { const mm=String(dt.getMonth()+1).padStart(2,'0'),dd=String(dt.getDate()).padStart(2,'0'); return mm+'/'+dd+'/'+dt.getFullYear(); }
                         if (fmt === 'EU') { const mm=String(dt.getMonth()+1).padStart(2,'0'),dd=String(dt.getDate()).padStart(2,'0'); return dd+'/'+mm+'/'+dt.getFullYear(); }
-                        if (fmt === 'natural') return dt.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+                        if (fmt === 'natural') return dt.toLocaleDateString($uiActiveLocale || 'en',{day:'numeric',month:'short',year:'numeric'});
                         return row.date;
                       })()}
                     </button>
@@ -1168,14 +1171,14 @@
                 <div class="timeline-row">
                   <button class="timeline-date-link" type="button"
                     on:click={() => _drillIntoDate(row.date)}
-                    title={metric.startsWith('wl_') ? 'Open this day in Wellness' : 'Open this day in Diary'}
-                    aria-label={metric.startsWith('wl_') ? `Open Wellness for ${row.date}` : `Open Diary for ${row.date}`}>
+                    title={metric.startsWith('wl_') ? $uiLocaleText("ui_text.tabfefbe158fa") : $uiLocaleText("ui_text.t33233278b2e9")}
+                    aria-label={metric.startsWith('wl_') ? $uiLocaleText("ui_text.t963dde7aae2c", { values: { value0: row.date } }) : $uiLocaleText("ui_text.t2dd9fab0b6b5", { values: { value0: row.date } })}>
                     {(() => {
                       const dt = new Date(row.date + 'T12:00:00');
                       const fmt = $dateFormat || 'ISO';
                       if (fmt === 'US') { const m=String(dt.getMonth()+1).padStart(2,'0'),d=String(dt.getDate()).padStart(2,'0'); return m+'/'+d+'/'+dt.getFullYear(); }
                       if (fmt === 'EU') { const m=String(dt.getMonth()+1).padStart(2,'0'),d=String(dt.getDate()).padStart(2,'0'); return d+'/'+m+'/'+dt.getFullYear(); }
-                      if (fmt === 'natural') return dt.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+                      if (fmt === 'natural') return dt.toLocaleDateString($uiActiveLocale || 'en',{day:'numeric',month:'short',year:'numeric'});
                       return row.date;
                     })()}
                   </button>
@@ -1196,7 +1199,7 @@
   </div>
   <!-- Desktop right rail: KPI stack + overlay toggles. Hidden on mobile. -->
   <aside class="stats-right-rail">
-    <div class="stats-rail-heading">Summary</div>
+    <div class="stats-rail-heading">{$uiLocaleText("ui_text.t8e76a94ac832")}</div>
     {#if summary}
       <div class="stats-rail-kpi">
         <span class="stats-rail-kpi-lbl">{$_('statistics_page.summary.average')}</span>
@@ -1226,7 +1229,7 @@
       {#if $diaryShowCompletion && completionStats && completionStats.total > 0}
         <!-- #207: adherence pulse; independent of the selected metric. -->
         <div class="stats-rail-kpi">
-          <span class="stats-rail-kpi-lbl" title="Days marked complete over the viewed range. Purely how consistently you closed the day, not whether goals were hit.">Marked complete</span>
+          <span class="stats-rail-kpi-lbl" title="{$uiLocaleText("ui_text.t666f49c284e7")}">{$uiLocaleText("ui_text.t45f8d4e1bddb")}</span>
           <span class="stats-rail-kpi-val">
             {completionStats.marked} / {completionStats.total}
             <span class="stats-rail-delta" class:good={completionStats.pct >= 70} class:neutral={completionStats.pct < 70}>
@@ -1241,7 +1244,7 @@
              goals (goal.min only) → up is good; else lower is good. -->
         {@const _tGood = _goalValReactive == null ? null : (_goalIsMin ? _trendDelta >= 0 : _trendDelta <= 0)}
         <div class="stats-rail-kpi">
-          <span class="stats-rail-kpi-lbl" title="Last 7-day average vs the previous 7 days. Deep trend analysis lives on the chart itself — this is the quick pulse.">Weekly trend</span>
+          <span class="stats-rail-kpi-lbl" title="{$uiLocaleText("ui_text.t7c0a1be6b091")}">{$uiLocaleText("ui_text.t8c0ee7b4859d")}</span>
           <span class="stats-rail-kpi-val">
             <span class="stats-rail-delta"
               class:good={_tGood === true}
@@ -1256,21 +1259,21 @@
       <p class="stats-rail-empty text-3 text-sm">{$_('statistics_page.empty.no_data')}</p>
     {/if}
 
-    <div class="stats-rail-heading" style="margin-top:16px">Overlays</div>
+    <div class="stats-rail-heading" style="margin-top:16px">{$uiLocaleText("ui_text.t975c5697ac19")}</div>
     <label class="stats-rail-check">
       <input type="checkbox" checked={$statsAvgLine}
         on:change={(e) => statsAvgLine.set(e.currentTarget.checked)} />
-      <span>Average</span>
+      <span>{$uiLocaleText("statistics_page.summary.average")}</span>
     </label>
     <label class="stats-rail-check">
       <input type="checkbox" checked={$statsGoalLine}
         on:change={(e) => statsGoalLine.set(e.currentTarget.checked)} />
-      <span>Goal</span>
+      <span>{$uiLocaleText("ui_text.tcdbf6975e8a3")}</span>
     </label>
     <label class="stats-rail-check">
       <input type="checkbox" checked={$statsTrendLine}
         on:change={(e) => statsTrendLine.set(e.currentTarget.checked)} />
-      <span>Trend</span>
+      <span>{$uiLocaleText("ui_text.t9e217716c4e0")}</span>
     </label>
     <!-- TODO: compare mode (#5) — needs loader refactor to accept a
          metric argument (loadSeries(metricId) → { labels, values }).
@@ -1288,10 +1291,10 @@
     on:click={() => showCalFor = null} on:keydown={() => {}}>
     <div class="stat-cal-sheet" on:click|stopPropagation on:keydown={() => {}}>
       <div class="sheet-handle"></div>
-      <div class="cal-title">{showCalFor === 'start' ? 'From' : 'To'} date</div>
+      <div class="cal-title">{showCalFor === 'start' ? $uiLocaleText("statistics_page.range.from") : $uiLocaleText("statistics_page.range.to")} {$uiLocaleText("ui_text.t0e87632cd46b")}</div>
       <!-- Month / year nav -->
       <div class="dp-nav">
-        <button class="btn-icon dp-nav-btn" on:click={calPrevMonth} aria-label="Previous month" title="Previous month">
+        <button class="btn-icon dp-nav-btn" on:click={calPrevMonth} aria-label="{$uiLocaleText("ui_text.t6a2769502a5d")}" title="{$uiLocaleText("ui_text.t6a2769502a5d")}">
           <span class="material-symbols-rounded">chevron_left</span>
         </button>
         <div class="dp-month-year">
@@ -1302,7 +1305,7 @@
             {calYear}<span class="material-symbols-rounded" style="font-size:14px;vertical-align:middle;margin-left:2px">{showYearPicker ? 'expand_less' : 'expand_more'}</span>
           </button>
         </div>
-        <button class="btn-icon dp-nav-btn" on:click={calNextMonth} aria-label="Next month" title="Next month">
+        <button class="btn-icon dp-nav-btn" on:click={calNextMonth} aria-label="{$uiLocaleText("ui_text.t74e53211fef4")}" title="{$uiLocaleText("ui_text.t74e53211fef4")}">
           <span class="material-symbols-rounded">chevron_right</span>
         </button>
       </div>
@@ -1322,7 +1325,7 @@
         </div>
       {:else}
         <div class="dp-grid">
-          {#each ['Su','Mo','Tu','We','Th','Fr','Sa'] as dh}
+          {#each Array.from({ length: 7 }, (_, i) => new Date(2026, 0, 4 + i).toLocaleDateString($uiActiveLocale || 'en', { weekday: 'short' })) as dh}
             <div class="dp-dh">{dh}</div>
           {/each}
           {#each {length: calFirstDay} as _}<div></div>{/each}

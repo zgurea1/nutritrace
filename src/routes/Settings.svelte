@@ -1,4 +1,6 @@
 <script context="module">
+  import { _ as uiLocaleText } from 'svelte-i18n';
+  import { translateUiText } from '../lib/ui-text.js';
   // Survives the remount between /settings and /settings/<slug> (#227).
   // railTop: the desktop rail is rebuilt by that remount too, so opening a
   // section from the index would otherwise snap the rail back to Profile.
@@ -519,124 +521,124 @@
        and gets a matching hero card in the welcome pane, but users
        inside a deep section should also be able to jump straight
        here from the rail. -->
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'profile')} class:active={currentSection === 'profile'} aria-current={currentSection === 'profile' ? 'page' : undefined} on:click={() => toggleSection('profile')}>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'profile')} class:active={currentSection === 'profile'} aria-current={currentSection === 'profile' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('profile')}>
     <span class="material-symbols-rounded si">person</span>
     <span>{$_('profile.title')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
   </button>
 
   <p class="settings-group-label">{$_('settings_main.group_display')}</p>
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'appearance')} class:active={currentSection === 'appearance'} aria-current={currentSection === 'appearance' ? 'page' : undefined} on:click={() => toggleSection('appearance')}>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'appearance')} class:active={currentSection === 'appearance'} aria-current={currentSection === 'appearance' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('appearance')}>
     <span class="material-symbols-rounded si">contrast</span>
     <span>{$_('settings.appearance.section')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
   </button>
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'regional')} class:active={currentSection === 'regional'} aria-current={currentSection === 'regional' ? 'page' : undefined} on:click={() => toggleSection('regional')}>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'regional')} class:active={currentSection === 'regional'} aria-current={currentSection === 'regional' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('regional')}>
     <span class="material-symbols-rounded si">language</span>
     <span>{$_('settings.regional.section')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
   </button>
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'diary')} class:active={currentSection === 'diary'} aria-current={currentSection === 'diary' ? 'page' : undefined} on:click={() => toggleSection('diary')}>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'diary')} class:active={currentSection === 'diary'} aria-current={currentSection === 'diary' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('diary')}>
     <span class="material-symbols-rounded si">book</span>
     <span>{$_('settings.diary.section')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
   </button>
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'water')} class:active={currentSection === 'water'} aria-current={currentSection === 'water' ? 'page' : undefined} on:click={() => toggleSection('water')}>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'water')} class:active={currentSection === 'water'} aria-current={currentSection === 'water' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('water')}>
     <span class="material-symbols-rounded si">water_drop</span>
     <span>{$_('settings.water.section')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
   </button>
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'foods')} class:active={currentSection === 'foods'} aria-current={currentSection === 'foods' ? 'page' : undefined} on:click={() => toggleSection('foods')}>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'foods')} class:active={currentSection === 'foods'} aria-current={currentSection === 'foods' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('foods')}>
     <span class="material-symbols-rounded si">restaurant</span>
     <span>{$_('settings.foods.section')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
   </button>
 
-  <p class="settings-group-label">Data &amp; Tracking</p>
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'goals')} class:active={currentSection === 'goals'} aria-current={currentSection === 'goals' ? 'page' : undefined} on:click={() => toggleSection('goals')}>
+  <p class="settings-group-label">{$uiLocaleText("ui_text.t5a2b980d5710")}</p>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'goals')} class:active={currentSection === 'goals'} aria-current={currentSection === 'goals' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('goals')}>
     <span class="material-symbols-rounded si">flag</span>
     <span>{$_('settings.goals.section')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
   </button>
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'bodyStats')} class:active={currentSection === 'bodyStats'} aria-current={currentSection === 'bodyStats' ? 'page' : undefined} on:click={() => toggleSection('bodyStats')}>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'bodyStats')} class:active={currentSection === 'bodyStats'} aria-current={currentSection === 'bodyStats' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('bodyStats')}>
     <span class="material-symbols-rounded si">straighten</span>
     <span>{$_('settings.body_stats.section')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
   </button>
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'statistics')} class:active={currentSection === 'statistics'} aria-current={currentSection === 'statistics' ? 'page' : undefined} on:click={() => toggleSection('statistics')}>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'statistics')} class:active={currentSection === 'statistics'} aria-current={currentSection === 'statistics' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('statistics')}>
     <span class="material-symbols-rounded si">bar_chart</span>
     <span>{$_('settings.statistics.section')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
   </button>
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'nutrients')} class:active={currentSection === 'nutrients'} aria-current={currentSection === 'nutrients' ? 'page' : undefined} on:click={() => toggleSection('nutrients')}>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'nutrients')} class:active={currentSection === 'nutrients'} aria-current={currentSection === 'nutrients' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('nutrients')}>
     <span class="material-symbols-rounded si">science</span>
     <span>{$_('settings.nutrients.section')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
   </button>
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'categories')} class:active={currentSection === 'categories'} aria-current={currentSection === 'categories' ? 'page' : undefined} on:click={() => toggleSection('categories')}>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'categories')} class:active={currentSection === 'categories'} aria-current={currentSection === 'categories' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('categories')}>
     <span class="material-symbols-rounded si">category</span>
     <span>{$_('settings.categories.section')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
   </button>
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'customUnits')} class:active={currentSection === 'customUnits'} aria-current={currentSection === 'customUnits' ? 'page' : undefined} on:click={() => toggleSection('customUnits')}>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'customUnits')} class:active={currentSection === 'customUnits'} aria-current={currentSection === 'customUnits' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('customUnits')}>
     <span class="material-symbols-rounded si">straighten</span>
     <span>{$_('settings_stats.custom_units')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
   </button>
 
   <p class="settings-group-label">{$_('settings_integrations.group')}</p>
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'connectedServices')} class:active={currentSection === 'connectedServices'} aria-current={currentSection === 'connectedServices' ? 'page' : undefined} on:click={() => toggleSection('connectedServices')}>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'connectedServices')} class:active={currentSection === 'connectedServices'} aria-current={currentSection === 'connectedServices' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('connectedServices')}>
     <span class="material-symbols-rounded si">link</span>
     <span>{$_('settings.connected_services.section')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
   </button>
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'ai')} class:active={currentSection === 'ai'} aria-current={currentSection === 'ai' ? 'page' : undefined} on:click={() => toggleSection('ai')}>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'ai')} class:active={currentSection === 'ai'} aria-current={currentSection === 'ai' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('ai')}>
     <span class="material-symbols-rounded si">smart_toy</span>
     <span>{$_('settings.ai.section')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
   </button>
-  <button class="section-toggle wellness-toggle" class:hidden={!sectionVisible(settingsQuery, 'wellness')} class:active={currentSection === 'wellness'} aria-current={currentSection === 'wellness' ? 'page' : undefined} on:click={() => toggleSection('wellness')}>
+  <button class="section-toggle wellness-toggle" class:hidden={!sectionVisible(settingsQuery, 'wellness')} class:active={currentSection === 'wellness'} aria-current={currentSection === 'wellness' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('wellness')}>
     <span class="material-symbols-rounded si">favorite</span>
     <span>{$_('settings.wellness.section')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
   </button>
 
-  <p class="settings-group-label">App</p>
+  <p class="settings-group-label">{$uiLocaleText("ui_text.t0d04bfeb7d64")}</p>
   {#if isNative}
-    <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'serverConnection')} class:active={currentSection === 'serverConnection'} aria-current={currentSection === 'serverConnection' ? 'page' : undefined} on:click={() => toggleSection('serverConnection')}>
+    <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'serverConnection')} class:active={currentSection === 'serverConnection'} aria-current={currentSection === 'serverConnection' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('serverConnection')}>
       <span class="material-symbols-rounded si">cloud_sync</span>
       <span>{$_('settings.server.section')}</span>
       <span class="material-symbols-rounded chevron">expand_more</span>
     </button>
   {/if}
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'notifications')} class:active={currentSection === 'notifications'} aria-current={currentSection === 'notifications' ? 'page' : undefined} on:click={() => toggleSection('notifications')}>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'notifications')} class:active={currentSection === 'notifications'} aria-current={currentSection === 'notifications' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('notifications')}>
     <span class="material-symbols-rounded si">notifications</span>
     <span>{$_('settings.notifications.section')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
   </button>
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'backup')} class:active={currentSection === 'backup'} aria-current={currentSection === 'backup' ? 'page' : undefined} on:click={() => toggleSection('backup')}>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'backup')} class:active={currentSection === 'backup'} aria-current={currentSection === 'backup' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('backup')}>
     <span class="material-symbols-rounded si">backup</span>
     <span>{$_('settings.backup.section')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
   </button>
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'importExport')} class:active={currentSection === 'importExport'} aria-current={currentSection === 'importExport' ? 'page' : undefined} on:click={() => toggleSection('importExport')}>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'importExport')} class:active={currentSection === 'importExport'} aria-current={currentSection === 'importExport' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('importExport')}>
     <span class="material-symbols-rounded si">import_export</span>
     <span>{$_('settings.importExport.section')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
   </button>
   {#if $userMgmtActive && !isNativeLocal}
-    <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'sharing')} class:active={currentSection === 'sharing'} aria-current={currentSection === 'sharing' ? 'page' : undefined} on:click={() => toggleSection('sharing')}>
+    <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'sharing')} class:active={currentSection === 'sharing'} aria-current={currentSection === 'sharing' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('sharing')}>
       <span class="material-symbols-rounded si">group</span>
       <span>{$_('settings.sharing.section')}</span>
       <span class="material-symbols-rounded chevron">expand_more</span>
     </button>
   {/if}
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'updates')} class:active={currentSection === 'updates'} aria-current={currentSection === 'updates' ? 'page' : undefined} on:click={() => toggleSection('updates')}>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'updates')} class:active={currentSection === 'updates'} aria-current={currentSection === 'updates' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('updates')}>
     <span class="material-symbols-rounded si">system_update</span>
     <span>{$_('settings.updates.section')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
   </button>
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'helpImprove')} class:active={currentSection === 'helpImprove'} aria-current={currentSection === 'helpImprove' ? 'page' : undefined} on:click={() => toggleSection('helpImprove')}>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'helpImprove')} class:active={currentSection === 'helpImprove'} aria-current={currentSection === 'helpImprove' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('helpImprove')}>
     <span class="material-symbols-rounded si">troubleshoot</span>
     <span>{$_('settings.diagnostics.section')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
@@ -644,32 +646,32 @@
 
   {#if !isNativeLocal && (!$userMgmtActive || $currentUser?.role === 'admin')}
     <p class="settings-group-label">{$_('settings_admin_group')}</p>
-    <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'users')} class:active={currentSection === 'users'} aria-current={currentSection === 'users' ? 'page' : undefined} on:click={() => toggleSection('users')}>
+    <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'users')} class:active={currentSection === 'users'} aria-current={currentSection === 'users' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('users')}>
       <span class="material-symbols-rounded si">group</span>
       <span>{$_('settings.users.section')}</span>
       <span class="material-symbols-rounded chevron">expand_more</span>
     </button>
     {#if $userMgmtActive && $currentUser?.role === 'admin'}
-      <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'authentication')} class:active={currentSection === 'authentication'} aria-current={currentSection === 'authentication' ? 'page' : undefined} on:click={() => toggleSection('authentication')}>
+      <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'authentication')} class:active={currentSection === 'authentication'} aria-current={currentSection === 'authentication' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('authentication')}>
         <span class="material-symbols-rounded si">vpn_key</span>
         <span>{$_('settings.authentication.section')}</span>
         <span class="material-symbols-rounded chevron">expand_more</span>
       </button>
     {/if}
     {#if $currentUser?.role === 'admin'}
-      <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'email')} class:active={currentSection === 'email'} aria-current={currentSection === 'email' ? 'page' : undefined} on:click={() => toggleSection('email')}>
+      <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'email')} class:active={currentSection === 'email'} aria-current={currentSection === 'email' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('email')}>
         <span class="material-symbols-rounded si">mail</span>
         <span>{$_('settings.email.section')}</span>
         <span class="material-symbols-rounded chevron">expand_more</span>
       </button>
     {/if}
     {#if $currentUser?.role === 'admin'}
-      <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'apiTokens')} class:active={currentSection === 'apiTokens'} aria-current={currentSection === 'apiTokens' ? 'page' : undefined} on:click={() => toggleSection('apiTokens')}>
+      <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'apiTokens')} class:active={currentSection === 'apiTokens'} aria-current={currentSection === 'apiTokens' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('apiTokens')}>
         <span class="material-symbols-rounded si">key</span>
         <span>{$_('settings.api_tokens.section')}</span>
         <span class="material-symbols-rounded chevron">expand_more</span>
       </button>
-      <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'webhooks')} class:active={currentSection === 'webhooks'} aria-current={currentSection === 'webhooks' ? 'page' : undefined} on:click={() => toggleSection('webhooks')}>
+      <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'webhooks')} class:active={currentSection === 'webhooks'} aria-current={currentSection === 'webhooks' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('webhooks')}>
         <span class="material-symbols-rounded si">webhook</span>
         <span>{$_('settings.webhooks.section')}</span>
         <span class="material-symbols-rounded chevron">expand_more</span>
@@ -678,12 +680,12 @@
   {/if}
 
   <p class="settings-group-label">NutriTrace</p>
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'support')} class:active={currentSection === 'support'} aria-current={currentSection === 'support' ? 'page' : undefined} on:click={() => toggleSection('support')}>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'support')} class:active={currentSection === 'support'} aria-current={currentSection === 'support' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('support')}>
     <span class="material-symbols-rounded si">volunteer_activism</span>
     <span>{$_('settings.support.section')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
   </button>
-  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'about')} class:active={currentSection === 'about'} aria-current={currentSection === 'about' ? 'page' : undefined} on:click={() => toggleSection('about')}>
+  <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'about')} class:active={currentSection === 'about'} aria-current={currentSection === 'about' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('about')}>
     <span class="material-symbols-rounded si">info</span>
     <span>{$_('settings.about.section')}</span>
     <span class="material-symbols-rounded chevron">expand_more</span>
@@ -744,7 +746,7 @@
         bind:value={settingsSearch}
         on:input={_onSearchInput} />
       {#if settingsSearch}
-        <button class="settings-search-clear btn-icon" on:click={() => settingsSearch = ''} title="Clear search">
+        <button class="settings-search-clear btn-icon" on:click={() => settingsSearch = ''} title="{$uiLocaleText("ui_text.t3b7ea51793e9")}">
           <span class="material-symbols-rounded" style="font-size:18px">close</span>
         </button>
       {/if}
@@ -777,10 +779,10 @@
                blank column. -->
           <div class="settings-nav-empty">
             <span class="material-symbols-rounded">search_off</span>
-            <p>No sections match "{settingsSearch}"</p>
+            <p>{$uiLocaleText("ui_text.t64e5d53c477b")}{settingsSearch}"</p>
             <button type="button" class="settings-nav-clear"
               on:click={() => settingsSearch = ''}>
-              Clear search
+              {$uiLocaleText("ui_text.t3b7ea51793e9")}
             </button>
           </div>
         {/if}
@@ -910,7 +912,7 @@
                  clean welcome, new users get one-click nudges. -->
             {#if !currentSection && _onboardingCards.length > 0}
               <div class="settings-onboarding">
-                <p class="settings-onboarding-heading">Get Set Up</p>
+                <p class="settings-onboarding-heading">{$uiLocaleText("ui_text.td84320da5723")}</p>
                 <div class="settings-onboarding-grid">
                   {#each _onboardingCards as card (card.key)}
                     <div class="settings-onboarding-card-wrap">
@@ -918,14 +920,14 @@
                         on:click={() => toggleSection(card.key)}>
                         <span class="material-symbols-rounded">{card.icon}</span>
                         <div class="settings-onboarding-copy">
-                          <span class="settings-onboarding-label">{card.label}</span>
+                          <span class="settings-onboarding-label">{translateUiText(card.label, $uiLocaleText)}</span>
                           <span class="settings-onboarding-desc">{card.desc}</span>
                         </div>
                       </button>
                       <button type="button" class="settings-onboarding-dismiss"
                         on:click|stopPropagation={() => _dismissOnboarding(card.key)}
-                        aria-label="Dismiss {card.label}"
-                        title="Dismiss">
+                        aria-label="{$uiLocaleText("meal_editor.ct_refresh.dismiss")} {translateUiText(card.label, $uiLocaleText)}"
+                        title="{$uiLocaleText("meal_editor.ct_refresh.dismiss")}">
                         <span class="material-symbols-rounded">close</span>
                       </button>
                     </div>

@@ -1,4 +1,7 @@
 <script>
+  import { locale as uiActiveLocale } from 'svelte-i18n';
+  import { _ as uiLocaleText } from 'svelte-i18n';
+  import { translateUiText } from '../lib/ui-text.js';
   import { closeOnBack } from '../lib/back-stack.js';
   import { onMount, tick } from 'svelte';
   import { slide } from 'svelte/transition';
@@ -163,7 +166,7 @@
   }
 
   function formatDate(iso) {
-    return new Date(iso).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' });
+    return new Date(iso).toLocaleDateString($uiActiveLocale || 'en', { year:'numeric', month:'short', day:'numeric' });
   }
   let today = localDateStr();
   let todayTotals = {};
@@ -457,7 +460,7 @@
 
   function deleteGoal() {
     if (!editStat) return;
-    if (!confirm(`Remove goal for ${editStat.label || editStat.id}?`)) return;
+    if (!confirm($uiLocaleText("ui_text.t0d157f43032c", { values: { value0: editStat.label || editStat.id } }))) return;
     const storageId = _goalStorageId(editStat.id);
     goals.update(g => {
       const n = { ...g };
@@ -468,7 +471,7 @@
     editOpen = false;
   }
 
-  const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  $: DAYS = Array.from({ length: 7 }, (_, i) => new Date(2026, 0, 4 + i).toLocaleDateString($uiActiveLocale || 'en', { weekday: 'short' }));
 
   const MACRO_DENSITY = { fat: 9, 'saturated-fat': 9, carbohydrates: 4, sugars: 4, proteins: 4 };
   function isPercentEligible(stat) {
@@ -534,7 +537,7 @@
     if (!rec) return '';
     // Format: "as of May 18" — concise, locale-aware.
     const dt = new Date(rec.date + 'T12:00:00');
-    const label = dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    const label = dt.toLocaleDateString($uiActiveLocale || 'en', { month: 'short', day: 'numeric' });
     return `as of ${label}`;
   }
 
@@ -660,7 +663,7 @@
       carbohydrates: { sharedGoal: true, isMin: false, showInDiary: true, showInStats: true, ...(g.carbohydrates || {}), isPercent: false, max: cG, min: undefined, days: Array(7).fill(cG) },
       fat:           { sharedGoal: true, isMin: false, showInDiary: true, showInStats: true, ...(g.fat           || {}), isPercent: false, max: fG, min: undefined, days: Array(7).fill(fG) },
     }));
-    showSuccess('Macros set');
+    showSuccess($uiLocaleText("ui_text.tc706f54f526b"));
   }
 
   // ── All-fields filter (desktop search input) ───────────────────────────
@@ -673,9 +676,9 @@
 
   // ── Reset-all-goals (rail button on desktop) ───────────────────────────
   function _resetAllGoals() {
-    if (!confirm('Remove ALL goals? This clears every configured goal and cannot be undone.')) return;
+    if (!confirm($uiLocaleText("ui_text.t29c7f7e03c8d"))) return;
     goals.set({});
-    showSuccess('Goals cleared');
+    showSuccess($uiLocaleText("ui_text.t3d4ad4beb9f6"));
   }
 
   function getPct(stat, totals, bodyStats, wellness, recent) {
@@ -694,13 +697,13 @@
   <!-- Tabs -->
   <div class="tab-bar">
     <button class="tab-btn" class:active={activeTab==='yours'} on:click={() => activeTab='yours'}>
-      Your Goals
+      {$uiLocaleText("ui_text.t95517b858d02")}
     </button>
     <button class="tab-btn" class:active={activeTab==='all'} on:click={() => activeTab='all'}>
-      All Fields
+      {$uiLocaleText("ui_text.t93723eab1c38")}
     </button>
     <button class="tab-btn" class:active={activeTab==='templates'} on:click={() => activeTab='templates'}>
-      Templates
+      {$uiLocaleText("diary.activity.suggest.templates")}
     </button>
   </div>
 
@@ -712,18 +715,18 @@
 
     <!-- ─── LEFT RAIL (desktop only) ────────────────────────────────────── -->
     <aside class="goals-left-rail">
-      <div class="goals-rail-heading">Navigate</div>
+      <div class="goals-rail-heading">{$uiLocaleText("ui_text.t5ea5fbe811db")}</div>
       <button class="goals-rail-nav" class:active={activeTab === 'yours'} on:click={() => activeTab = 'yours'}>
         <span class="material-symbols-rounded">flag</span>
-        Your Goals
+        {$uiLocaleText("ui_text.t95517b858d02")}
       </button>
       <button class="goals-rail-nav" class:active={activeTab === 'all'} on:click={() => activeTab = 'all'}>
         <span class="material-symbols-rounded">list</span>
-        All Fields
+        {$uiLocaleText("ui_text.t93723eab1c38")}
       </button>
       <button class="goals-rail-nav" class:active={activeTab === 'templates'} on:click={() => activeTab = 'templates'}>
         <span class="material-symbols-rounded">bookmark</span>
-        Templates
+        {$uiLocaleText("diary.activity.suggest.templates")}
       </button>
 
       <div class="goals-rail-heading" style="margin-top:16px">{$_('settings_goals.calorie_goal_mode')}</div>
@@ -732,7 +735,7 @@
           on:click={() => calorieGoalMode.set('fixed')}>{$_('settings_goals.mode_fixed')}</button>
         <button class="seg-opt" class:seg-active={$calorieGoalMode === 'dynamic'}
           disabled={!_hasWearable}
-          title={!_hasWearable ? 'Connect a wearable in Wellness first' : ''}
+          title={!_hasWearable ? $uiLocaleText("ui_text.t00a575324ddf") : ''}
           on:click={() => _hasWearable && calorieGoalMode.set('dynamic')}>{$_('settings_goals.mode_dynamic')}</button>
         <button class="seg-opt" class:seg-active={$calorieGoalMode === 'adaptive'}
           on:click={() => calorieGoalMode.set('adaptive')}>{$_('settings_goals.mode_adaptive')}</button>
@@ -747,20 +750,20 @@
       {/if}
 
       {#if $calorieGoalMode === 'adaptive' && _adaptiveLoaded}
-        <div class="goals-rail-heading" style="margin-top:12px">Adaptive TDEE</div>
+        <div class="goals-rail-heading" style="margin-top:12px">{$uiLocaleText("goals_page.adaptive.title")}</div>
         <div class="goals-rail-adaptive">
           {#if _adaptive?.ready}
             {@const _tdeeE = Nutrition.displayEnergy(_adaptive.tdee, $energyUnit)}
             <div class="goals-rail-adaptive-line">
-              <span class="text-3 text-sm">Learned TDEE</span>
+              <span class="text-3 text-sm">{$uiLocaleText("ui_text.t799f5de6ebd2")}</span>
               <strong>{_tdeeE.value.toLocaleString()} {_tdeeE.unit}</strong>
             </div>
             <div class="goals-rail-adaptive-line">
-              <span class="text-3 text-sm">Confidence</span>
+              <span class="text-3 text-sm">{$uiLocaleText("goals_page.adaptive.confidence")}</span>
               <strong>{Math.round((_adaptive.confidence || 0) * 100)}%</strong>
             </div>
             <div class="goals-rail-adaptive-line">
-              <span class="text-3 text-sm">Weight source</span>
+              <span class="text-3 text-sm">{$uiLocaleText("goals_page.adaptive.weight_source")}</span>
               <strong style="text-transform:capitalize">{_adaptive.weightSource}</strong>
             </div>
           {:else}
@@ -769,7 +772,7 @@
                 style="width:{Math.min(100, ((_adaptive?.daysAvailable ?? 0) / (_adaptive?.daysRequired ?? 21)) * 100)}%"></div>
             </div>
             <p class="text-3 text-sm" style="margin:6px 0 0">
-              {_adaptive?.daysAvailable ?? 0} / {_adaptive?.daysRequired ?? 21} days
+              {_adaptive?.daysAvailable ?? 0} / {_adaptive?.daysRequired ?? 21} {$uiLocaleText("statistics_page.summary.days_unit")}
             </p>
           {/if}
         </div>
@@ -782,7 +785,7 @@
         </button>
         <button class="btn btn-ghost" on:click={_resetAllGoals}>
           <span class="material-symbols-rounded" style="font-size:16px;vertical-align:-3px">restart_alt</span>
-          Reset all
+          {$uiLocaleText("ui_text.t645982c52b7c")}
         </button>
       </div>
     </aside>
@@ -859,33 +862,33 @@
       <div class="card goals-macro-card">
         <div class="goals-macro-head">
           <div>
-            <div class="font-medium">Macros</div>
+            <div class="font-medium">{$uiLocaleText("ui_text.t866dcd98eca7")}</div>
           </div>
         </div>
         <div class="goals-macro-grid">
           <button class="goals-macro-cell" on:click={() => openEdit({ id: 'proteins',      label: 'Protein', unit: 'g' })}>
-            <span class="gm-lbl">Protein</span>
+            <span class="gm-lbl">{$uiLocaleText("nutrient_labels.proteins")}</span>
             <span class="gm-val">{_proteinGoalG ?? '—'}<span class="gm-u">g</span></span>
             <span class="gm-pct">{_macroPct.p}%</span>
           </button>
           <button class="goals-macro-cell" on:click={() => openEdit({ id: 'carbohydrates', label: 'Carbohydrates', unit: 'g' })}>
-            <span class="gm-lbl">Carbs</span>
+            <span class="gm-lbl">{$uiLocaleText("nutrient_labels.carbohydrates")}</span>
             <span class="gm-val">{_carbsGoalG ?? '—'}<span class="gm-u">g</span></span>
             <span class="gm-pct">{_macroPct.c}%</span>
           </button>
           <button class="goals-macro-cell" on:click={() => openEdit({ id: 'fat',           label: 'Fat', unit: 'g' })}>
-            <span class="gm-lbl">Fat</span>
+            <span class="gm-lbl">{$uiLocaleText("nutrient_labels.fat")}</span>
             <span class="gm-val">{_fatGoalG ?? '—'}<span class="gm-u">g</span></span>
             <span class="gm-pct">{_macroPct.f}%</span>
           </button>
         </div>
         <div class="goals-macro-presets">
-          <button class="chip" class:chip-active={_currentPreset === 'Balanced'} on:click={() => applyMacroPreset('balanced')}>Balanced 30/40/30</button>
-          <button class="chip" class:chip-active={_currentPreset === 'Keto'} on:click={() => applyMacroPreset('keto')}>Keto 25/5/70</button>
-          <button class="chip" class:chip-active={_currentPreset === 'High-Protein'} on:click={() => applyMacroPreset('high-protein')}>High-Protein 40/30/30</button>
+          <button class="chip" class:chip-active={_currentPreset === 'Balanced'} on:click={() => applyMacroPreset('balanced')}>{$uiLocaleText("ui_text.t8a0cf84ada19")}</button>
+          <button class="chip" class:chip-active={_currentPreset === 'Keto'} on:click={() => applyMacroPreset('keto')}>{$uiLocaleText("ui_text.t19c55f9608b7")}</button>
+          <button class="chip" class:chip-active={_currentPreset === 'High-Protein'} on:click={() => applyMacroPreset('high-protein')}>{$uiLocaleText("ui_text.t533a8301efa8")}</button>
           {#if _currentPreset}
-            <span class="goals-macro-current" title="Ratio matches this preset (±2% tolerance)">
-              Currently: <strong>{_currentPreset}</strong>
+            <span class="goals-macro-current" title="{$uiLocaleText("ui_text.ta81c25515b94")}">
+              {$uiLocaleText("ui_text.t4989e7ffed8d")} <strong>{_currentPreset}</strong>
             </span>
           {/if}
         </div>
@@ -905,7 +908,7 @@
               {#if i > 0}<div class="divider"></div>{/if}
               <button class="goal-row" on:click={() => openEdit(stat)}>
                 <div class="goal-info">
-                  <span class="font-medium">{stat.label}</span>
+                  <span class="font-medium">{translateUiText(stat.label, $uiLocaleText)}</span>
                   {#if getTarget(stat) != null}
                     {@const pct = getPct(stat, todayTotals, todayBodyStats, todayWellness, recentBodyStats)}
                     {@const tgt = getTarget(stat)}
@@ -944,7 +947,7 @@
               {#if i > 0}<div class="divider"></div>{/if}
               <button class="goal-row" on:click={() => openEdit(stat)}>
                 <div class="goal-info">
-                  <span class="font-medium">{stat.label}{#if (stat.id === 'calories' || stat.id === 'kilojoules') && $calorieGoalMode === 'dynamic' && _dynamicCaloriesOut != null} ⚡{:else if (stat.id === 'calories' || stat.id === 'kilojoules') && $calorieGoalMode === 'adaptive' && _adaptive?.ready} 📈{/if}</span>
+                  <span class="font-medium">{translateUiText(stat.label, $uiLocaleText)}{#if (stat.id === 'calories' || stat.id === 'kilojoules') && $calorieGoalMode === 'dynamic' && _dynamicCaloriesOut != null} ⚡{:else if (stat.id === 'calories' || stat.id === 'kilojoules') && $calorieGoalMode === 'adaptive' && _adaptive?.ready} 📈{/if}</span>
                   {#if getTarget(stat) != null}
                     {@const _isEnergy = stat.id === 'calories' || stat.id === 'kilojoules'}
                     {@const _dynAdapt = _isEnergy && ($calorieGoalMode === 'dynamic' || ($calorieGoalMode === 'adaptive' && _adaptive?.ready))}
@@ -1006,7 +1009,7 @@
             {#if i > 0}<div class="divider"></div>{/if}
             <button class="goal-row" on:click={() => openEdit(stat)}>
               <div class="goal-info">
-                <span class="font-medium">{stat.label}</span>
+                <span class="font-medium">{translateUiText(stat.label, $uiLocaleText)}</span>
                 {#if getTarget(stat) != null}
                   {@const pct = getPct(stat, todayTotals, todayBodyStats, todayWellness, recentBodyStats)}
                   {@const tgt = getTarget(stat)}
@@ -1037,7 +1040,7 @@
 
       <div class="goals-all-filter">
         <span class="material-symbols-rounded">search</span>
-        <input type="search" placeholder="Filter nutrients…" bind:value={_allFieldsQuery} />
+        <input type="search" placeholder="{$uiLocaleText("ui_text.t0487452a056f")}" bind:value={_allFieldsQuery} />
       </div>
 
       <!-- Body Stats -->
@@ -1047,7 +1050,7 @@
           {#if i > 0}<div class="divider"></div>{/if}
           <button class="goal-row" class:goal-row-set={getTarget(stat) != null} on:click={() => openEdit(stat)}>
             <div class="goal-info">
-              <span class="font-medium">{stat.label}</span>
+              <span class="font-medium">{translateUiText(stat.label, $uiLocaleText)}</span>
               {#if $goals[_goalStorageId(stat.id)]}
                 {@const pct = getPct(stat, todayTotals, todayBodyStats, todayWellness, recentBodyStats)}
                 {@const tgt = getTarget(stat)}
@@ -1082,7 +1085,7 @@
           {#if i > 0}<div class="divider"></div>{/if}
           <button class="goal-row" class:goal-row-set={getTarget(stat) != null} on:click={() => openEdit(stat)}>
             <div class="goal-info">
-              <span class="font-medium">{stat.label}</span>
+              <span class="font-medium">{translateUiText(stat.label, $uiLocaleText)}</span>
               {#if $goals[_goalStorageId(stat.id)]}
                 {@const pct = getPct(stat, todayTotals, todayBodyStats, todayWellness, recentBodyStats)}
                 {@const tgt = getTarget(stat)}
@@ -1135,7 +1138,7 @@
             {#if i > 0}<div class="divider"></div>{/if}
             <button class="goal-row" class:goal-row-set={getTarget(stat) != null} on:click={() => openEdit(stat)}>
               <div class="goal-info">
-                <span class="font-medium">{stat.label}</span>
+                <span class="font-medium">{translateUiText(stat.label, $uiLocaleText)}</span>
                 {#if $goals[_goalStorageId(stat.id)]}
                   {@const pct = getPct(stat, todayTotals, todayBodyStats, todayWellness, recentBodyStats)}
                   {@const _tgtRaw = getTarget(stat)}
@@ -1198,9 +1201,9 @@
                 {#if _tKcal || _tP || _tC || _tF}
                   <div class="tpl-preview-chips">
                     {#if _tKcal}<span class="tpl-chip">{_tKcal.toLocaleString()} kcal</span>{/if}
-                    {#if _tP}<span class="tpl-chip tpl-chip-p">P {_tP}g</span>{/if}
-                    {#if _tC}<span class="tpl-chip tpl-chip-c">C {_tC}g</span>{/if}
-                    {#if _tF}<span class="tpl-chip tpl-chip-f">F {_tF}g</span>{/if}
+                    {#if _tP}<span class="tpl-chip tpl-chip-p">{$uiLocaleText("ui_text.t5c62e091b8c0")} {_tP}g</span>{/if}
+                    {#if _tC}<span class="tpl-chip tpl-chip-c">{$uiLocaleText("ui_text.t6b23c0d5f35d")} {_tC}g</span>{/if}
+                    {#if _tF}<span class="tpl-chip tpl-chip-f">{$uiLocaleText("ui_text.tf67ab10ad4e4")} {_tF}g</span>{/if}
                   </div>
                 {/if}
               </div>
@@ -1223,7 +1226,7 @@
 
     <!-- ─── RIGHT RAIL — live preview (desktop only) ─────────────────────── -->
     <aside class="goals-right-rail">
-      <div class="goals-rail-heading">Preview</div>
+      <div class="goals-rail-heading">{$uiLocaleText("settings_nutrition_import.preview")}</div>
 
       <div class="goals-preview-ring">
         {#key `${_effectiveCalGoal}-${_proteinGoalG}-${_carbsGoalG}-${_fatGoalG}`}
@@ -1240,26 +1243,26 @@
         {/key}
       </div>
 
-      <div class="goals-preview-macrobar" title="Macro split by kcal">
+      <div class="goals-preview-macrobar" title="{$uiLocaleText("ui_text.t293863f7e855")}">
         {#if _macroKcalSum > 0}
-          <div class="gp-seg gp-p" style="width:{_macroPct.p}%" title="Protein {_macroPct.p}%"></div>
-          <div class="gp-seg gp-c" style="width:{_macroPct.c}%" title="Carbs {_macroPct.c}%"></div>
-          <div class="gp-seg gp-f" style="width:{_macroPct.f}%" title="Fat {_macroPct.f}%"></div>
+          <div class="gp-seg gp-p" style="width:{_macroPct.p}%" title="{$uiLocaleText("nutrient_labels.proteins")} {_macroPct.p}%"></div>
+          <div class="gp-seg gp-c" style="width:{_macroPct.c}%" title="{$uiLocaleText("nutrient_labels.carbohydrates")} {_macroPct.c}%"></div>
+          <div class="gp-seg gp-f" style="width:{_macroPct.f}%" title="{$uiLocaleText("nutrient_labels.fat")} {_macroPct.f}%"></div>
         {:else}
           <div class="gp-seg gp-empty" style="width:100%"></div>
         {/if}
       </div>
       <div class="goals-preview-sum">
-        P {_proteinGoalG ?? '—'}g · C {_carbsGoalG ?? '—'}g · F {_fatGoalG ?? '—'}g
+        {$uiLocaleText("ui_text.t5c62e091b8c0")} {_proteinGoalG ?? '—'}{$uiLocaleText("ui_text.t6fc5188d83e3")} {_carbsGoalG ?? '—'}{$uiLocaleText("ui_text.t94f50b7f913f")} {_fatGoalG ?? '—'}g
         {#if _macroKcalSum > 0}= {Math.round(_macroKcalSum).toLocaleString()} kcal{/if}
       </div>
 
       {#if _goalWarnings.length}
-        <div class="goals-rail-heading" style="margin-top:14px">Notes</div>
+        <div class="goals-rail-heading" style="margin-top:14px">{$uiLocaleText("meal_editor.card_notes")}</div>
         <div class="goals-preview-warnings">
           {#each _goalWarnings as w}
             <div class="gp-warn gp-warn-{w.level}">
-              <span class="material-symbols-rounded">{w.level === 'warn' ? 'warning' : 'info'}</span>
+              <span class="material-symbols-rounded">{w.level === 'warn' ? $uiLocaleText("ui_text.t4bd9354bb652") : $uiLocaleText("ui_text.t06271baf4953")}</span>
               <span>{w.msg}</span>
             </div>
           {/each}
@@ -1288,7 +1291,7 @@
     <div class="sheet-panel" on:click|stopPropagation on:keydown={() => {}}>
       <div class="sheet-handle"></div>
       <div class="sheet-header">
-        <h3 class="sheet-title">{editStat.label} {_editUnit ? '('+_editUnit+')' : ''}</h3>
+        <h3 class="sheet-title">{translateUiText(editStat.label, $uiLocaleText)} {_editUnit ? '('+_editUnit+')' : ''}</h3>
       </div>
       <div class="sheet-body" bind:this={_editGoalSheetEl} on:keydown={_onEditGoalKey}>
 

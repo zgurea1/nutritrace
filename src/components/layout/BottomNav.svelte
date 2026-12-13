@@ -1,4 +1,6 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
+  import { translateUiText } from '../../lib/ui-text.js';
   import { location, push } from 'svelte-spa-router';
   import { _ } from 'svelte-i18n';
   import { wellnessEnabled, fitbitEnabled, withingsEnabled, garminEnabled, googleHealthEnabled, healthConnectEnabled } from '../../stores/settings.js';
@@ -35,7 +37,7 @@
   function go(path) { push(path); }
 </script>
 
-<nav class="bottom-nav" role="navigation" aria-label="Main navigation">
+<nav class="bottom-nav" role="navigation" aria-label="{$uiLocaleText("ui_text.teb355944b92d")}">
   <!-- Sliding pill indicator -->
   <div
     class="nav-pill"
@@ -47,8 +49,8 @@
       class="nav-tab"
       class:active={i === activeIdx}
       on:click={() => go(tab.path)}
-      aria-label={tab.label}
-      aria-current={i === activeIdx ? 'page' : undefined}
+      aria-label={translateUiText(tab.label, $uiLocaleText)}
+      aria-current={i === activeIdx ? $uiLocaleText("ui_text.t3660315a9af3") : undefined}
     >
       {#if tab.customIcon}
         <span class="nav-icon custom-icon"><svelte:component this={tab.customIcon} /></span>
@@ -56,11 +58,11 @@
         <span class="material-symbols-rounded nav-icon">
           {tab.icon}
           {#if tab.path === '/settings' && ($updateAvailable.available || $pwaUpdateReady)}
-            <span class="nav-update-dot" aria-label="Update available"></span>
+            <span class="nav-update-dot" aria-label="{$uiLocaleText("ui_text.tff8b555d818f")}"></span>
           {/if}
         </span>
       {/if}
-      <span class="nav-label">{tab.label}</span>
+      <span class="nav-label">{translateUiText(tab.label, $uiLocaleText)}</span>
     </button>
   {/each}
 </nav>

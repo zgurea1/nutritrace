@@ -1,4 +1,6 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
+  import { translateUiText } from '../../lib/ui-text.js';
   import { closeOnBack } from '../../lib/back-stack.js';
   import { onMount, onDestroy, createEventDispatcher } from 'svelte';
   import { fly } from 'svelte/transition';
@@ -545,19 +547,19 @@
         <div class="sc-field">
           <label class="sc-label">{$_('barcode_scanner.library')}</label>
           <select class="sc-select" bind:value={selectedEngine} on:change={onEngineChange}>
-            <option value="zxing">@zxing/library</option>
-            <option value="html5qr">html5-qrcode</option>
-            <option value="quagga2">quagga2</option>
+            <option value="zxing">{$uiLocaleText("ui_text.td2658ff303e4")}</option>
+            <option value="html5qr">{$uiLocaleText("ui_text.t3fd0ea884129")}</option>
+            <option value="quagga2">{$uiLocaleText("ui_text.t7efad6300865")}</option>
           </select>
         </div>
         <div class="sc-field">
           <label class="sc-label">{$_('barcode_scanner.camera')}</label>
           <select class="sc-select" bind:value={selectedCamId} on:change={onCamChange}>
             {#if cameras.length === 0}
-              <option>Loading…</option>
+              <option value="Loading…">{$uiLocaleText("foods.loading_library")}</option>
             {:else}
               {#each cameras as cam}
-                <option value={cam.deviceId}>{cam.label}</option>
+                <option value={cam.deviceId}>{translateUiText(cam.label, $uiLocaleText)}</option>
               {/each}
             {/if}
           </select>
@@ -587,12 +589,12 @@
       <div class="scanner-actions">
         <button class="sc-btn" on:click={refresh}>
           <span class="material-symbols-rounded">refresh</span>
-          Refresh
+          {$uiLocaleText("meal_editor.ct_refresh.refresh")}
         </button>
         {#if torchVisible}
           <button class="sc-btn" class:sc-btn-torch={torchOn} on:click={toggleTorch}>
             <span class="material-symbols-rounded">{torchOn ? 'flash_on' : 'flash_off'}</span>
-            {torchOn ? 'Flash On' : 'Flash Off'}
+            {torchOn ? $uiLocaleText("ui_text.t47a5dfc4ed6e") : $uiLocaleText("ui_text.t4c00d53e69d6")}
           </button>
         {/if}
       </div>

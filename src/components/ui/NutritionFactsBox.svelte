@@ -1,4 +1,6 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
+  import { translateUiText } from '../../lib/ui-text.js';
   import { _ } from 'svelte-i18n';
   /**
    * NutritionFactsBox — FDA-style "Nutrition Facts" label.
@@ -107,7 +109,7 @@
   <div class="title">{$_('nutrition_facts.title')}</div>
 
   {#if servingsPerContainer}
-    <div class="serving-line">{servingsPerContainer} servings per container</div>
+    <div class="serving-line">{servingsPerContainer} {$uiLocaleText("ui_text.t28d3a28beef9")}</div>
   {/if}
   <div class="serving-line">
     <strong>{$_('nutrition_facts.serving_size')}</strong>
@@ -115,11 +117,11 @@
       {#if servingDescription}
         {servingDescription}
       {:else if yieldText}
-        1 of {servings || '?'} ({yieldText})
+        {$uiLocaleText("ui_text.t10963f3eeea2")} {servings || '?'} ({yieldText})
       {:else if servings}
-        1 of {servings}
+        {$uiLocaleText("ui_text.t10963f3eeea2")} {servings}
       {:else}
-        per serving
+        {$uiLocaleText("mealtime.per_serving")}
       {/if}
     </span>
   </div>
@@ -137,7 +139,7 @@
     <div class="rule mid"></div>
   {/if}
 
-  <div class="dv-header">% Daily Value*</div>
+  <div class="dv-header">{$uiLocaleText("ui_text.td08cfcbf7678")}</div>
 
   {#each macroRows as nut (nut.id)}
     {@const v = nutrition[nut.id]}
@@ -150,14 +152,14 @@
         {#if nut.id === 'added-sugars'}
           <!-- FDA format: "Includes <qty> Added Sugars". Qty is
                embedded between "Includes" and the label. -->
-          <span class="row-name">Includes {fmt(v, nut.unit)} {nut.label}</span>
+          <span class="row-name">{$uiLocaleText("ui_text.tdf498282bede")} {fmt(v, nut.unit)} {translateUiText(nut.label, $uiLocaleText)}</span>
         {:else}
-          <span class="row-name">{nut.label}</span>
+          <span class="row-name">{translateUiText(nut.label, $uiLocaleText)}</span>
           <span class="row-value">{fmt(v, nut.unit)}</span>
         {/if}
         {#if derived}
           <span class="derived material-symbols-rounded"
-            title="Derived from {nut.id === 'sodium' ? 'salt' : 'sodium'}">calculate</span>
+            title="Derived from {nut.id === 'sodium' ? $uiLocaleText("ui_text.t63479ad69a09") : $uiLocaleText("ui_text.tee9d62778c8b")}">calculate</span>
         {/if}
       </span>
       <span class="row-dv">{dv != null ? `${dv}%` : ''}</span>
@@ -171,7 +173,7 @@
       {@const dv = dvPercent(nut, v)}
       <div class="row vmin" class:no-bottom={i === vitMinRows.length - 1}>
         <span class="row-label">
-          <span class="row-name">{nut.label}</span>
+          <span class="row-name">{translateUiText(nut.label, $uiLocaleText)}</span>
           <span class="row-value">{fmt(v, nut.unit)}</span>
         </span>
         <span class="row-dv">{dv != null ? `${dv}%` : ''}</span>
@@ -181,9 +183,7 @@
 
   <div class="rule thick"></div>
   <p class="footnote">
-    * The % Daily Value (DV) tells you how much a nutrient in a serving
-    of food contributes to a daily diet. 2,000 calories a day is used
-    for general nutrition advice.
+    {$uiLocaleText("ui_text.t6950ede3936b")}
   </p>
 </div>
 {/if}

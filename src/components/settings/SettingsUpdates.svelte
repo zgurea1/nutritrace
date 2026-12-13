@@ -1,4 +1,5 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
   import { copyText } from '../../lib/clipboard.js';
   /**
    * SettingsUpdates — in-app update UX. Layout modeled on Fathom's
@@ -352,7 +353,7 @@
         </span>
       {:else if primaryState === 'install'}
         <span class="btn-label">
-          <span class="material-symbols-rounded">{apkStaged ? 'install_mobile' : 'download'}</span>
+          <span class="material-symbols-rounded">{apkStaged ? 'install_mobile' : $uiLocaleText("ui_text.t68ff63fb82e0")}</span>
           {apkStaged ? $_('updates.install_downloaded') : $_('updates.download_install')}
         </span>
       {:else}

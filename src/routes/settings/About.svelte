@@ -1,4 +1,5 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
   import { _ } from 'svelte-i18n';
   import { APP_VERSION } from '../../lib/version.js';
   import { isNative, iconUrl } from '../../lib/platform.js';
@@ -12,31 +13,28 @@
         <div class="about-name">NutriTrace</div>
         <div class="about-version text-3 text-sm">
           {APP_VERSION}
-          <span class="platform-tag">{isNative ? 'Android' : 'PWA'}</span>
+          <span class="platform-tag">{isNative ? $uiLocaleText("ui_text.t6d612a86bee4") : $uiLocaleText("ui_text.t4f1cae7caf49")}</span>
         </div>
       </div>
     </div>
     <div class="setting-divider"></div>
     <div class="about-desc">
-      Trace Every Bite — Personal Nutrition Tracker. NutriTrace is a self-hosted nutrition,
-      wellness, and fitness tracker built for privacy. Your data lives on your server, not
-      in the cloud. Features food diary, wellness integrations (Fitbit, Garmin, Withings,
-      Health Connect), AI assistant, workout GPS maps, goal tracking, and more.
+      {$uiLocaleText("ui_text.tbc61014ee7e5")}
     </div>
     <div class="setting-divider"></div>
     <div class="about-row">
       <span class="material-symbols-rounded about-feat-icon">database</span>
-      <span>Self-hosted — your data, your server</span>
+      <span>{$uiLocaleText("ui_text.td257f12fc6a7")}</span>
     </div>
     <div class="setting-divider"></div>
     <div class="about-row">
       <span class="material-symbols-rounded about-feat-icon">phone_android</span>
-      <span>Native Android app with offline support, plus a PWA for any browser</span>
+      <span>{$uiLocaleText("ui_text.t2ba85acea934")}</span>
     </div>
     <div class="setting-divider"></div>
     <div class="about-row">
       <span class="material-symbols-rounded about-feat-icon">lock</span>
-      <span>No tracking, no ads, no third-party analytics</span>
+      <span>{$uiLocaleText("ui_text.te5a0412bf425")}</span>
     </div>
     <div class="setting-divider"></div>
     <div class="about-row">
@@ -51,7 +49,7 @@
     <div class="setting-divider"></div>
     <div class="about-row">
       <span class="material-symbols-rounded about-feat-icon">apps</span>
-      <span>{$_('settings_about.family_line_prefix')}<a href="https://traceapps.github.io/docs/" target="_blank" rel="noopener" class="about-link">TraceApps</a>{$_('settings_about.family_line_suffix')}</span>
+      <span>{$_('settings_about.family_line_prefix')}<a href="https://traceapps.github.io/docs/" target="_blank" rel="noopener" class="about-link">{$uiLocaleText("ui_text.t4e122e39a5c2")}</a>{$_('settings_about.family_line_suffix')}</span>
     </div>
     <div class="setting-divider"></div>
     <!-- Weblate credit line (Libre plan attribution). Passive callout —
@@ -59,23 +57,11 @@
          everyone else just reads it as a credit. -->
     <div class="about-row">
       <span class="material-symbols-rounded about-feat-icon">translate</span>
-      <span>{$_('settings_about.translations_from')} <a href="https://hosted.weblate.org/engage/nutritrace/" target="_blank" rel="noopener" class="about-link">Weblate</a></span>
+      <span>{$_('settings_about.translations_from')} <a href="https://hosted.weblate.org/engage/nutritrace/" target="_blank" rel="noopener" class="about-link">{$uiLocaleText("ui_text.t46a6fb369db4")}</a></span>
     </div>
     <div class="setting-divider"></div>
     <div class="about-desc" style="font-size:11px;color:var(--text-3);line-height:1.5">
-      <strong>Disclaimer.</strong> NutriTrace is not medical, health, or nutrition-professional
-      software. It does not provide medical advice, diagnosis, treatment, or personalized nutrition
-      prescriptions. Food entries, calorie and macro tracking, Trace AI suggestions, Smart Log
-      parsing, Scan Label output, Goal Insights, Adaptive TDEE recommendations, wellness scores
-      (readiness, stress, sleep quality), and any analytical output are for informational and
-      self-tracking purposes only. Nutrition decisions can interact with medical conditions
-      (diabetes, eating disorders, food allergies, pregnancy, breastfeeding, pediatric needs,
-      kidney or liver disease, metabolic disorders) in ways this app cannot assess. Consult a
-      qualified healthcare professional, registered dietitian, or licensed nutritionist before
-      starting a new eating plan, calorie target, or making significant dietary changes. Trace
-      AI answers can be incorrect or incomplete; treat them as a starting point, not a substitute
-      for human judgment or professional advice. Food nutrition data from Open Food Facts is
-      community-curated and may contain inaccuracies. Use at your own risk.
+      <strong>{$uiLocaleText("ui_text.t42d4a5b96466")}</strong> {$uiLocaleText("ui_text.t35ad934b153b")}
     </div>
   </div>
 </div>

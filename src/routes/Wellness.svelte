@@ -1,4 +1,7 @@
 <script>
+  import { locale as uiActiveLocale } from 'svelte-i18n';
+  import { _ as uiLocaleText } from 'svelte-i18n';
+  import { translateUiText } from '../lib/ui-text.js';
   import { closeOnBack } from '../lib/back-stack.js';
   import { onMount, onDestroy, tick } from 'svelte';
   import { _ } from 'svelte-i18n';
@@ -369,11 +372,11 @@
       _checkWellnessGoals(data, withingsData);
       withingsLastSync = new Date();
       _markSynced('Withings');
-      if (!silent) showSuccess(`Synced ${result.dates} day${result.dates === 1 ? '' : 's'} from Withings`);
+      if (!silent) showSuccess($uiLocaleText("ui_text.t3e1db04dcab0", { values: { value0: result.dates, value1: result.dates === 1 ? '' : 's' } }));
     } catch(e) {
       if (!silent) {
         if (e.message?.includes('revoked') || e.message?.includes('Not connected') || e.status === 401) {
-          showError('Withings disconnected — reconnect in Settings → Wellness');
+          showError($uiLocaleText("ui_text.tfc4f570e7ceb"));
           withingsStatus = { ...withingsStatus, connected: false };
         } else {
           showError('Withings sync failed: ' + e.message);
@@ -404,7 +407,7 @@
       await NtApi.del('/api/wellness/withings/disconnect');
       withingsStatus = { ...withingsStatus, connected: false };
       withingsData = {};
-      showSuccess('Disconnected from Withings');
+      showSuccess($uiLocaleText("settings_wellness.withings.disconnected"));
     } catch(e) { showError(e.message); }
   }
 
@@ -450,11 +453,11 @@
         await loadGarminData();
       }
       _markSynced('Garmin');
-      if (!silent) showSuccess(`Synced ${result.synced ?? 0} day${result.synced === 1 ? '' : 's'} from Garmin`);
+      if (!silent) showSuccess($uiLocaleText("ui_text.tc1479beb1f59", { values: { value0: result.synced ?? 0, value1: result.synced === 1 ? '' : 's' } }));
     } catch(e) {
       if (!silent) {
         if (e.message?.includes('revoked') || e.message?.includes('Not connected') || e.status === 401) {
-          showError('Garmin disconnected — reconnect in Settings → Wellness');
+          showError($uiLocaleText("ui_text.t367c4db0528a"));
           garminStatus = { ...garminStatus, connected: false };
         } else {
           showError('Garmin sync failed: ' + e.message);
@@ -487,7 +490,7 @@
       await NtApi.del('/api/wellness/garmin/disconnect');
       garminStatus = { ...garminStatus, connected: false };
       garminData = {};
-      showSuccess('Disconnected from Garmin');
+      showSuccess($uiLocaleText("settings_wellness.garmin.disconnected"));
     } catch(e) { showError(e.message); }
   }
 
@@ -543,7 +546,7 @@
       await syncHealthConnect(dateStr);
       if (isNative) await loadLocalWellnessData();
       console.log('[wellness] HC sync done, data keys:', Object.keys(data), '_hasLocalData:', _hasLocalData, 'displayData keys:', Object.keys(displayData));
-      showSuccess('Health Connect synced');
+      showSuccess($uiLocaleText("ui_text.t5489172f5b6d"));
       _markSynced('Health Connect');
       // Check step + wellness goals after HC sync (works in local mode too)
       if (dateStr === localDateStr()) {
@@ -1067,7 +1070,7 @@
     const yest  = (() => { const d = new Date(Date.now() - 86400000); return localDateStr(d); })();
     if (ds === today) return 'Today';
     if (ds === yest)  return 'Yesterday';
-    return dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    return dt.toLocaleDateString($uiActiveLocale || 'en', { weekday: 'short', month: 'short', day: 'numeric' });
   }
 
   function fmtDateSub(ds) {
@@ -1286,13 +1289,13 @@
         }
         lastSync = new Date();
         localStorage.setItem(`wl_wellness_lastSync_${dateStr}`, String(Date.now()));
-        if (!silent) showSuccess('Synced');
+        if (!silent) showSuccess($uiLocaleText("sync.synced"));
       }
       _markSynced('Fitbit');
     } catch (e) {
       if (!silent) {
         if (e.message?.includes('revoked') || e.message?.includes('Not connected') || e.status === 401) {
-          showError('Fitbit disconnected — reconnect in Settings → Wellness');
+          showError($uiLocaleText("ui_text.t14a41b79f741"));
           status = { ...status, connected: false };
         } else {
           showError('Fitbit sync failed: ' + e.message);
@@ -1333,7 +1336,7 @@
       ]);
       status = { ...status, connected: false };
       data = {};
-      showSuccess('Disconnected from Fitbit');
+      showSuccess($uiLocaleText("settings_wellness.fitbit.disconnected"));
     } catch (e) { showError(e.message); }
   }
 
@@ -1355,19 +1358,19 @@
     } catch {}
     if (params.get('fitbit') === 'connected') {
       history.replaceState({}, '', '/#/wellness');
-      showSuccess('Fitbit connected!');
+      showSuccess($uiLocaleText("ui_text.te840570e87fd"));
     } else if (params.get('fitbit') === 'error') {
       showError('Fitbit: ' + (params.get('msg') || 'Authorization failed'));
       history.replaceState({}, '', '/#/wellness');
     } else if (params.get('withings') === 'connected') {
       history.replaceState({}, '', '/#/wellness');
-      showSuccess('Withings connected!');
+      showSuccess($uiLocaleText("ui_text.te89b1376df77"));
     } else if (params.get('withings') === 'error') {
       showError('Withings: ' + (params.get('msg') || 'Authorization failed'));
       history.replaceState({}, '', '/#/wellness');
     } else if (params.get('garmin') === 'connected') {
       history.replaceState({}, '', '/#/wellness');
-      showSuccess('Garmin connected!');
+      showSuccess($uiLocaleText("ui_text.tf46d7a811f41"));
     } else if (params.get('garmin') === 'error') {
       showError('Garmin: ' + (params.get('msg') || 'Authorization failed'));
       history.replaceState({}, '', '/#/wellness');
@@ -1562,7 +1565,7 @@
         <!-- ── Left rail: providers list + Sync All (desktop only; replaces .wl-topbar-actions) ── -->
         <aside class="wl-left-rail">
           {#if _providerCount > 1}
-            <div class="wl-rail-heading">Providers</div>
+            <div class="wl-rail-heading">{$uiLocaleText("ui_text.t996c32b35f21")}</div>
           {/if}
 
           {#if $healthConnectEnabled && isNative}
@@ -1570,7 +1573,7 @@
               <span class="wl-brand-icon wl-provider-icon"><HealthConnectIcon /></span>
               <span class="wl-provider-name">Health Connect</span>
               <span class="wl-status-pill" class:pill-syncing={hcSyncing} class:pill-connected={!hcSyncing}>
-                {hcSyncing ? 'Syncing…' : 'Connected'}
+                {hcSyncing ? $uiLocaleText("settings_wellness.common.syncing") : $uiLocaleText("settings_integrations.connected")}
               </span>
               <button class="wl-rail-sync-btn" on:click={syncHealthConnectManual} disabled={hcSyncing}
                 title={$_('wellness_page.sync.health_connect')} aria-label={$_('wellness_page.sync.health_connect')}>
@@ -1583,7 +1586,7 @@
               <span class="wl-brand-icon wl-provider-icon"><FitbitIcon /></span>
               <span class="wl-provider-name">Fitbit</span>
               <span class="wl-status-pill" class:pill-syncing={syncing} class:pill-connected={!syncing}>
-                {syncing ? 'Syncing…' : 'Connected'}
+                {syncing ? $uiLocaleText("settings_wellness.common.syncing") : $uiLocaleText("settings_integrations.connected")}
               </span>
               <button class="wl-rail-sync-btn" on:click={() => sync()} disabled={syncing}
                 title={status.fitbitUserId ? $_('wellness_page.sync.fitbit_with_user', { values: { user: status.fitbitUserId } }) : $_('wellness_page.sync.fitbit')}
@@ -1595,9 +1598,9 @@
           {#if garminStatus?.connected}
             <div class="wl-provider-row">
               <span class="wl-brand-icon wl-provider-icon"><GarminIcon /></span>
-              <span class="wl-provider-name">Garmin</span>
+              <span class="wl-provider-name">{$uiLocaleText("settings_wellness.garmin.title")}</span>
               <span class="wl-status-pill" class:pill-syncing={garminSyncing} class:pill-connected={!garminSyncing}>
-                {garminSyncing ? 'Syncing…' : 'Connected'}
+                {garminSyncing ? $uiLocaleText("settings_wellness.common.syncing") : $uiLocaleText("settings_integrations.connected")}
               </span>
               <button class="wl-rail-sync-btn" on:click={() => syncGarmin()} disabled={garminSyncing}
                 title={garminStatus.garminUserId ? $_('wellness_page.sync.garmin_with_user', { values: { user: garminStatus.garminUserId } }) : $_('wellness_page.sync.garmin')}
@@ -1609,9 +1612,9 @@
           {#if withingsStatus?.connected}
             <div class="wl-provider-row">
               <span class="wl-brand-icon wl-provider-icon"><WithingsIcon /></span>
-              <span class="wl-provider-name">Withings</span>
+              <span class="wl-provider-name">{$uiLocaleText("settings_wellness.withings.title")}</span>
               <span class="wl-status-pill" class:pill-syncing={withingsSyncing} class:pill-connected={!withingsSyncing}>
-                {withingsSyncing ? 'Syncing…' : 'Connected'}
+                {withingsSyncing ? $uiLocaleText("settings_wellness.common.syncing") : $uiLocaleText("settings_integrations.connected")}
               </span>
               <button class="wl-rail-sync-btn" on:click={() => syncWithings()} disabled={withingsSyncing}
                 title={withingsStatus.withingsUserId ? $_('wellness_page.sync.withings_with_user', { values: { user: withingsStatus.withingsUserId } }) : $_('wellness_page.sync.withings')}
@@ -1632,7 +1635,7 @@
               }}
               disabled={syncing || garminSyncing || withingsSyncing || hcSyncing}>
               <span class="material-symbols-rounded" class:wl-spin-icon={syncing || garminSyncing || withingsSyncing || hcSyncing}>autorenew</span>
-              Sync All
+              {$uiLocaleText("ui_text.taa7701cce44c")}
             </button>
           {/if}
           <!-- Last-synced footer. _lastSyncedAt is bumped by
@@ -1656,7 +1659,7 @@
                sidebar to reach Settings → Wellness. -->
           <a class="wl-manage-link" href="#/settings/wellness">
             <span class="material-symbols-rounded">tune</span>
-            Manage Providers
+            {$uiLocaleText("ui_text.t2380be98114d")}
           </a>
         </aside>
 
@@ -1739,7 +1742,7 @@
                 {@const _statsKey = _statsMetricFor(m.id)}
                 <div class="metric-card" class:no-data={fmt == null && !loadingData} class:celebrating={_celebratingMetrics.has(m.id)} title={m.desc}>
                   {#if _statsKey && fmt}
-                    <button class="metric-trend" title="View trend" aria-label="View trend in Statistics"
+                    <button class="metric-trend" title="{$uiLocaleText("ui_text.t94a01f4ccff8")}" aria-label="{$uiLocaleText("ui_text.t921faee67326")}"
                       on:click|stopPropagation={() => _openStatsFor(m.id)}>
                       <span class="material-symbols-rounded">trending_up</span>
                     </button>
@@ -1748,7 +1751,7 @@
                     <span class="material-symbols-rounded metric-icon">{m.icon}</span>
                   </div>
                   <div class="metric-body">
-                    <span class="metric-label">{m.label}</span>
+                    <span class="metric-label">{translateUiText(m.label, $uiLocaleText)}</span>
                     {#if loadingData}
                       <span class="metric-value skeleton">—</span>
                     {:else if fmt}
@@ -1777,7 +1780,7 @@
               <div class="wl-center-only wl-center-workouts">
               <div class="section-title" style="margin-top:20px">
                 <span class="material-symbols-rounded" style="font-size:18px;vertical-align:middle;margin-right:4px">fitness_center</span>
-                Today's Workouts
+                {$uiLocaleText("ui_text.t86291b5e2d49")}
               </div>
               <div class="workout-list">
                 {#each _workouts as w}
@@ -1798,7 +1801,7 @@
                       {#if w.avg_hr}
                         <span class="workout-hr">
                           <span class="material-symbols-rounded" style="font-size:14px;color:var(--danger)">favorite</span>
-                          {w.avg_hr} avg{#if w.max_hr} · {w.max_hr} peak{/if} bpm
+                          {w.avg_hr} {$uiLocaleText("ui_text.tca5c8585b076")}{#if w.max_hr} · {w.max_hr} {$uiLocaleText("ui_text.t9ee9e606474e")}{/if} {$uiLocaleText("ui_text.t1072d2ef52b3")}
                         </span>
                       {/if}
                     </div>
@@ -1833,7 +1836,7 @@
                     {#each sleepStages as stage}
                       {@const pct = sleepTotal > 0 ? ((displayData[stage.key] || 0) / sleepTotal * 100) : 0}
                       {#if pct > 0}
-                        <div class="stage-seg" style="width:{pct.toFixed(1)}%;background:{stage.color}" title="{stage.label}: {fmtSleepStr(displayData[stage.key])}"></div>
+                        <div class="stage-seg" style="width:{pct.toFixed(1)}%;background:{stage.color}" title="{translateUiText(stage.label, $uiLocaleText)}: {fmtSleepStr(displayData[stage.key])}"></div>
                       {/if}
                     {/each}
                   </div>
@@ -1843,7 +1846,7 @@
                       {@const pct = sleepTotal > 0 ? ((displayData[stage.key] || 0) / sleepTotal * 100) : 0}
                       {#if pct >= 3}
                         <div class="stage-leg-seg" style="width:{pct.toFixed(1)}%">
-                          <span class="stage-leg-label" style="color:{stage.color}">{stage.label}</span>
+                          <span class="stage-leg-label" style="color:{stage.color}">{translateUiText(stage.label, $uiLocaleText)}</span>
                           <span class="stage-leg-val">{fmtSleepStr(displayData[stage.key])}</span>
                         </div>
                       {/if}
@@ -1857,7 +1860,7 @@
                       {#if val > 0}
                         <div class="stage-list-row">
                           <span class="stage-list-dot" style="background:{stage.color}"></span>
-                          <span class="stage-list-label">{stage.label}</span>
+                          <span class="stage-list-label">{translateUiText(stage.label, $uiLocaleText)}</span>
                           <span class="stage-list-val">{fmtSleepStr(val)}</span>
                           <span class="stage-list-pct">{Math.round(pct)}%</span>
                         </div>
@@ -1876,7 +1879,7 @@
                 {@const _statsKey = _statsMetricFor(m.id)}
                 <div class="metric-card" class:no-data={fmt == null && !loadingData} class:celebrating={_celebratingMetrics.has(m.id)} title={m.desc}>
                   {#if _statsKey && fmt}
-                    <button class="metric-trend" title="View trend" aria-label="View trend in Statistics"
+                    <button class="metric-trend" title="{$uiLocaleText("ui_text.t94a01f4ccff8")}" aria-label="{$uiLocaleText("ui_text.t921faee67326")}"
                       on:click|stopPropagation={() => _openStatsFor(m.id)}>
                       <span class="material-symbols-rounded">trending_up</span>
                     </button>
@@ -1885,7 +1888,7 @@
                     <span class="material-symbols-rounded metric-icon">{m.icon}</span>
                   </div>
                   <div class="metric-body">
-                    <span class="metric-label">{m.label}</span>
+                    <span class="metric-label">{translateUiText(m.label, $uiLocaleText)}</span>
                     {#if loadingData}
                       <span class="metric-value skeleton">—</span>
                     {:else if fmt}
@@ -1910,7 +1913,7 @@
             {#if _sqHasAny}
               <div class="section-title" style="margin-top:20px">
                 <span class="material-symbols-rounded" style="font-size:18px;vertical-align:middle;margin-right:4px">spa</span>
-                Sleep Quality
+                {$uiLocaleText("ui_text.t2f02617d1d4c")}
               </div>
               <div class="metric-grid">
                 {#each _sqMetrics as m}
@@ -1922,13 +1925,13 @@
                       <span class="material-symbols-rounded metric-icon">{m.icon}</span>
                     </div>
                     <div class="metric-body">
-                      <span class="metric-label">{m.label}</span>
+                      <span class="metric-label">{translateUiText(m.label, $uiLocaleText)}</span>
                       {#if loadingData}
                         <span class="metric-value skeleton">—</span>
                       {:else if fmt}
                         <span class="metric-value">{fmt.value}<span class="metric-unit">{fmt.unit}</span></span>
                         {#if _interruptCount != null && _interruptCount > 0}
-                          <span class="metric-sub">{Math.round(_interruptCount)} {Math.round(_interruptCount) === 1 ? 'moment' : 'moments'}</span>
+                          <span class="metric-sub">{Math.round(_interruptCount)} {Math.round(_interruptCount) === 1 ? $uiLocaleText("ui_text.t72110207b649") : $uiLocaleText("ui_text.t690a8d18f75d")}</span>
                         {/if}
                       {:else}
                         <span class="metric-value no-val">—</span>
@@ -1946,28 +1949,28 @@
 
             <!-- Sleep Debt card -->
             {#if sleepDebt != null}
-              <div class="card sleep-insight-card wl-center-only" style="margin-bottom:10px" title="Sleep Debt — the total sleep you've missed relative to your goal over the selected window. Calculated as a rolling total from today backwards — always reflects the most recent nights, not the date you're viewing."  >
+              <div class="card sleep-insight-card wl-center-only" style="margin-bottom:10px" title="{$uiLocaleText("ui_text.tce465c36e628")}"  >
                 <div class="si-header">
                   <span class="material-symbols-rounded si-icon">battery_low</span>
                   <div class="si-title-wrap">
                     <span class="si-title">{$_('wellness_page.metric_group.sleep_debt')}</span>
-                    <span class="si-sub">Last {sleepDebt.nights} nights</span>
+                    <span class="si-sub">{$uiLocaleText("ui_text.teb970eb0951c")} {sleepDebt.nights} {$uiLocaleText("ui_text.tde5c9050dc18")}</span>
                   </div>
                   <span class="si-value {sleepDebt.debtMin === 0 ? 'si-good' : sleepDebt.debtMin < 120 ? 'si-warn' : 'si-bad'}">
-                    {sleepDebt.debtMin === 0 ? 'On track' : fmtSleepStr(sleepDebt.debtMin)}
+                    {sleepDebt.debtMin === 0 ? $uiLocaleText("ui_text.teb54d22db02b") : fmtSleepStr(sleepDebt.debtMin)}
                   </span>
                 </div>
                 {#if sleepDebt.debtMin > 0}
                   <p class="si-desc">
-                    You're {fmtSleepStr(sleepDebt.debtMin)} short of your {fmtSleepStr(sleepDebt.goalMin)} sleep goal across the last {sleepDebt.nights} nights.
-                    {#if sleepDebt.debtMin >= 120}Prioritize early bedtimes this week to recover.{:else}A consistent schedule should close the gap quickly.{/if}
+                    {$uiLocaleText("ui_text.tc0212a81b08c")} {fmtSleepStr(sleepDebt.debtMin)} {$uiLocaleText("ui_text.t503791a6ada8")} {fmtSleepStr(sleepDebt.goalMin)} {$uiLocaleText("ui_text.t4bb5f432fe33")} {sleepDebt.nights} {$uiLocaleText("ui_text.t74c82acc13f7")}
+                    {#if sleepDebt.debtMin >= 120}{$uiLocaleText("ui_text.tb736a4aca898")}{:else}{$uiLocaleText("ui_text.te82ec924b3f0")}{/if}
                   </p>
                 {:else}
-                  <p class="si-desc">You're meeting your sleep goal. Keep it up!</p>
+                  <p class="si-desc">{$uiLocaleText("ui_text.tf4aca1aba858")}</p>
                 {/if}
                 <div class="si-range-chips">
                   {#each [7, 14, 30] as n}
-                    <button class="chip" class:chip-active={sleepInsightsRange === n} on:click={() => sleepInsightsRange = n}>{n}d</button>
+                    <button class="chip" class:chip-active={sleepInsightsRange === n} on:click={() => sleepInsightsRange = n}>{n}{$uiLocaleText("ui_text.t18ac3e7343f0")}</button>
                   {/each}
                 </div>
               </div>
@@ -1975,21 +1978,21 @@
 
             <!-- Chronotype card -->
             {#if chronotype != null}
-              <div class="card sleep-insight-card wl-center-only" title="Chronotype — your natural sleep timing preference, derived from your average sleep midpoint over all available nights. This is a long-term trait that updates as more nights are synced — it always reflects your full history, not the specific date you're viewing."  >
+              <div class="card sleep-insight-card wl-center-only" title="{$uiLocaleText("ui_text.tc33d09d2dbe7")}"  >
                 <div class="si-header">
                   <span class="si-emoji">{chronotype.emoji ?? '⏳'}</span>
                   <div class="si-title-wrap">
                     <span class="si-title">{chronotype.label ?? 'Building Profile…'}</span>
                     <span class="si-sub">
-                      {#if chronotype.label}Avg sleep midpoint: {fmtTimeMin(chronotype.midpointMin)} · {chronotype.nights} nights
-                      {:else}{chronotype.nights}/{chronotype.needed} nights collected{/if}
+                      {#if chronotype.label}{$uiLocaleText("ui_text.t1b3b16dbbdcb")} {fmtTimeMin(chronotype.midpointMin)} · {chronotype.nights} {$uiLocaleText("ui_text.tde5c9050dc18")}
+                      {:else}{chronotype.nights}/{chronotype.needed} {$uiLocaleText("ui_text.td9f490b31973")}{/if}
                     </span>
                   </div>
                 </div>
                 {#if chronotype.label}
                   <p class="si-desc">{chronotype.desc}</p>
                 {:else}
-                  <p class="si-desc">Syncing more nights will unlock your chronotype. Once {chronotype.needed} nights of sleep timing are available your profile will appear here.</p>
+                  <p class="si-desc">{$uiLocaleText("ui_text.t57b11625576d")} {chronotype.needed} {$uiLocaleText("ui_text.t518846b8aa56")}</p>
                 {/if}
               </div>
             {/if}
@@ -2003,7 +2006,7 @@
                 {@const _statsKey = _statsMetricFor(m.id)}
                 <div class="metric-card" class:no-data={fmt == null && !loadingData} class:celebrating={_celebratingMetrics.has(m.id)} title={m.desc}>
                   {#if _statsKey && fmt}
-                    <button class="metric-trend" title="View trend" aria-label="View trend in Statistics"
+                    <button class="metric-trend" title="{$uiLocaleText("ui_text.t94a01f4ccff8")}" aria-label="{$uiLocaleText("ui_text.t921faee67326")}"
                       on:click|stopPropagation={() => _openStatsFor(m.id)}>
                       <span class="material-symbols-rounded">trending_up</span>
                     </button>
@@ -2012,7 +2015,7 @@
                     <span class="material-symbols-rounded metric-icon" style="color:#ef4444">{m.icon}</span>
                   </div>
                   <div class="metric-body">
-                    <span class="metric-label">{m.label}</span>
+                    <span class="metric-label">{translateUiText(m.label, $uiLocaleText)}</span>
                     {#if loadingData}
                       <span class="metric-value skeleton">—</span>
                     {:else if fmt}
@@ -2045,7 +2048,7 @@
                           <span class="material-symbols-rounded metric-icon">{m.icon}</span>
                         </div>
                         <div class="metric-body">
-                          <span class="metric-label">{m.label}</span>
+                          <span class="metric-label">{translateUiText(m.label, $uiLocaleText)}</span>
                           <span class="metric-value">{m.fmt(raw)}<span class="metric-unit">{m.unit}</span></span>
                         </div>
                       </div>
@@ -2057,16 +2060,16 @@
 
             <!-- Daily Readiness card -->
             {#if readiness != null}
-              <div class="card sleep-insight-card readiness-card wl-center-only" style="margin-top:10px" title="Daily Readiness — how recovered and prepared your body is for today, scored 1–100. Calculated from today's HRV and RHR compared to your 30-day personal baseline, plus last night's sleep score. Always reflects today's data — not the date you're viewing."  >
+              <div class="card sleep-insight-card readiness-card wl-center-only" style="margin-top:10px" title="{$uiLocaleText("ui_text.tddc34fcfa43a")}"  >
                 {#if readiness.calibrating}
                   <div class="si-header">
                     <span class="material-symbols-rounded si-icon">battery_charging_full</span>
                     <div class="si-title-wrap">
                       <span class="si-title">{$_('wellness_deep.daily_readiness')}</span>
-                      <span class="si-sub">Calibrating… {readiness.data_days}/{readiness.needed} nights with HRV data</span>
+                      <span class="si-sub">{$uiLocaleText("ui_text.tefae1ac51239")} {readiness.data_days}/{readiness.needed} {$uiLocaleText("ui_text.t0eaeadaca6f1")}</span>
                     </div>
                   </div>
-                  <p class="si-desc">Needs {readiness.needed} nights where your device recorded HRV during sleep. Fitbit only captures HRV on nights with a clean optical reading — wearing the device snugly helps.</p>
+                  <p class="si-desc">{$uiLocaleText("ui_text.t5f9bbdd124f8")} {readiness.needed} {$uiLocaleText("ui_text.t384191261acf")}</p>
                 {:else}
                   <div class="readiness-header">
                     <div class="readiness-header-left">
@@ -2074,18 +2077,18 @@
                       <div class="si-title-wrap">
                         <span class="si-title">{$_('wellness_deep.daily_readiness')}</span>
                         <span class="si-sub">
-                          HRV baseline {readiness.hrv_baseline} ms{readiness.rhr_baseline != null ? ` · RHR baseline ${readiness.rhr_baseline} bpm` : ''} · {readiness.data_days} days
+                          {$uiLocaleText("ui_text.tf5a99cbcc42d")} {readiness.hrv_baseline} {$uiLocaleText("ui_text.tf785c3ce1d58")}{readiness.rhr_baseline != null ? $uiLocaleText("ui_text.t782b5f99c372", { values: { value0: readiness.rhr_baseline } }) : ''} · {readiness.data_days} {$uiLocaleText("statistics_page.summary.days_unit")}
                         </span>
                       </div>
                     </div>
                     <div class="readiness-score-wrap">
                       <span class="readiness-score" style="color:{readiness.color}">{readiness.score}</span>
-                      <span class="readiness-label" style="color:{readiness.color}">{readiness.label}</span>
+                      <span class="readiness-label" style="color:{readiness.color}">{translateUiText(readiness.label, $uiLocaleText)}</span>
                     </div>
                   </div>
                   <div class="readiness-drivers">
                     <div class="readiness-driver">
-                      <span class="rd-label">HRV</span>
+                      <span class="rd-label">{$uiLocaleText("wellness_page.metric_group.hrv")}</span>
                       <span class="rd-val" style="color:{readiness.hrv_score >= 65 ? 'var(--accent)' : readiness.hrv_score >= 50 ? '#f59e0b' : '#ef4444'}">{readiness.hrv_score}</span>
                     </div>
                     <div class="readiness-driver">
@@ -2113,7 +2116,7 @@
                   {#if readiness.data_days < 30}
                     <div class="si-calibration-note">
                       <span class="material-symbols-rounded" style="font-size:14px;vertical-align:middle">info</span>
-                      Based on {readiness.data_days} days — accuracy improves as more data is collected.
+                      {$uiLocaleText("ui_text.te90a77266e29")} {readiness.data_days} {$uiLocaleText("ui_text.tb46f7cf5b401")}
                     </div>
                   {/if}
                 {/if}
@@ -2129,13 +2132,13 @@
                                   : _resCatLabel === 'Low' ? "Your body is asking for a bit more rest today. Taking it easier is a kind way to help yourself recharge."
                                   : null}
             {#if _resCatLabel}
-              <div class="card sleep-insight-card readiness-card wl-center-only" style="margin-top:10px" title="Resilience — how your body is handling daily stress, classified as Optimal, Balanced, or Low. Combines physical calmness (HRV + resting heart rate), activity balance (step + active-minute target adherence), and sleep patterns (last night plus 7-day reservoir).">
+              <div class="card sleep-insight-card readiness-card wl-center-only" style="margin-top:10px" title="{$uiLocaleText("ui_text.t911e1e3f1b43")}">
                 <div class="readiness-header">
                   <div class="readiness-header-left">
                     <span class="material-symbols-rounded si-icon">self_improvement</span>
                     <div class="si-title-wrap">
                       <span class="si-title">{$_('wellness_deep.resilience')}</span>
-                      <span class="si-sub">Score: {Math.round(displayData.resilience_score ?? 0)} / 100</span>
+                      <span class="si-sub">{$uiLocaleText("ui_text.t9689a814f358")} {Math.round(displayData.resilience_score ?? 0)} / 100</span>
                     </div>
                   </div>
                   <div class="readiness-score-wrap">
@@ -2165,11 +2168,11 @@
           {#if !loadingData && Object.keys(displayData).length === 0}
             <div class="empty-state">
               <span class="material-symbols-rounded" style="font-size:48px;opacity:0.18">monitor_heart</span>
-              <p>No data for {isToday ? 'today' : fmtDate(dateStr)}.</p>
+              <p>{$uiLocaleText("ui_text.t6e4c2630bcfd")} {isToday ? $uiLocaleText("ui_text.te0f4f767ac88") : fmtDate(dateStr)}.</p>
               {#if $offlineState.online === false}
                 <p class="text-3 text-sm">{$_('wellness_page.empty.offline')}</p>
               {:else}
-                <p class="text-3 text-sm">Tap <strong>Sync</strong> to pull the latest from your device.</p>
+                <p class="text-3 text-sm">{$uiLocaleText("ui_text.t464d23b54f26")} <strong>{$uiLocaleText("settings_wellness.common.sync")}</strong> {$uiLocaleText("ui_text.t1da99f68d322")}</p>
               {/if}
             </div>
           {/if}
@@ -2187,7 +2190,7 @@
                   <span class="material-symbols-rounded metric-icon">{m.icon}</span>
                 </div>
                 <div class="metric-body">
-                  <span class="metric-label">{m.label}</span>
+                  <span class="metric-label">{translateUiText(m.label, $uiLocaleText)}</span>
                   {#if loadingData}
                     <span class="metric-value skeleton">—</span>
                   {:else if formatted}
@@ -2215,7 +2218,7 @@
                         <span class="material-symbols-rounded metric-icon">{m.icon}</span>
                       </div>
                       <div class="metric-body">
-                        <span class="metric-label">{m.label}</span>
+                        <span class="metric-label">{translateUiText(m.label, $uiLocaleText)}</span>
                         <span class="metric-value">{m.fmt(raw)}<span class="metric-unit">{m.unit}</span></span>
                       </div>
                     </div>
@@ -2239,7 +2242,7 @@
                 <div class="seg-header">
                   <span></span>
                   <span>{$_('wellness_deep.muscle')}</span>
-                  <span>Lean</span>
+                  <span>{$uiLocaleText("ui_text.tfa3a0bd53dd1")}</span>
                 </div>
                 {#each [
                   { label: 'Left Arm',  muscle: 'muscle_mass_left_arm_kg',  lean: 'lean_mass_left_arm_kg'  },
@@ -2252,7 +2255,7 @@
                     {@const mKg = withingsData[seg.muscle] ?? data[seg.muscle]}
                     {@const lKg = withingsData[seg.lean] ?? data[seg.lean]}
                     <div class="seg-row">
-                      <span class="seg-label">{seg.label}</span>
+                      <span class="seg-label">{translateUiText(seg.label, $uiLocaleText)}</span>
                       <span class="seg-val">{mKg != null ? fmtWeight(mKg).value + ' ' + fmtWeight(mKg).unit : '—'}</span>
                       <span class="seg-val">{lKg != null ? fmtWeight(lKg).value + ' ' + fmtWeight(lKg).unit : '—'}</span>
                     </div>
@@ -2265,11 +2268,11 @@
           {#if !loadingData && Object.keys(withingsData).length === 0 && !BODY_METRICS.some(m => data[m.id] != null)}
             <div class="empty-state">
               <span class="material-symbols-rounded" style="font-size:48px;opacity:0.18">scale</span>
-              <p>No body composition data for {isToday ? 'today' : fmtDate(dateStr)}.</p>
+              <p>{$uiLocaleText("ui_text.te9b56169b15a")} {isToday ? $uiLocaleText("ui_text.te0f4f767ac88") : fmtDate(dateStr)}.</p>
               {#if $offlineState.online === false}
                 <p class="text-3 text-sm">{$_('wellness_page.empty.offline')}</p>
               {:else}
-                <p class="text-3 text-sm">Sync your scale or fitness tracker to see body stats here.</p>
+                <p class="text-3 text-sm">{$uiLocaleText("ui_text.t3ea5092b2c39")}</p>
               {/if}
             </div>
           {/if}
@@ -2281,21 +2284,21 @@
             </div>
             <h2 class="connect-title">{$_('wellness_deep.connect_withings')}</h2>
             <p class="connect-desc">
-              Sync body composition from your Withings scale. Weight, body fat %, muscle mass, bone mass, and more — automatically filled into your diary.
+              {$uiLocaleText("ui_text.t570dd4b0f088")}
             </p>
             <div class="connect-chips">
-              <span class="connect-chip"><span class="material-symbols-rounded">monitor_weight</span> Weight</span>
-              <span class="connect-chip"><span class="material-symbols-rounded">percent</span> Body Fat %</span>
-              <span class="connect-chip"><span class="material-symbols-rounded">fitness_center</span> Muscle Mass</span>
-              <span class="connect-chip"><span class="material-symbols-rounded">water_drop</span> Body Water</span>
-              <span class="connect-chip"><span class="material-symbols-rounded">emergency</span> Bone Mass</span>
-              <span class="connect-chip"><span class="material-symbols-rounded">ecg_heart</span> ECG &amp; AFib</span>
+              <span class="connect-chip"><span class="material-symbols-rounded">monitor_weight</span> {$uiLocaleText("settings.regional.weight")}</span>
+              <span class="connect-chip"><span class="material-symbols-rounded">percent</span> {$uiLocaleText("ui_text.t9c0e4652a292")}</span>
+              <span class="connect-chip"><span class="material-symbols-rounded">fitness_center</span> {$uiLocaleText("ui_text.tde6012251ab0")}</span>
+              <span class="connect-chip"><span class="material-symbols-rounded">water_drop</span> {$uiLocaleText("ui_text.t7a976b062eaa")}</span>
+              <span class="connect-chip"><span class="material-symbols-rounded">emergency</span> {$uiLocaleText("ui_text.tce5b605c7e9a")}</span>
+              <span class="connect-chip"><span class="material-symbols-rounded">ecg_heart</span> {$uiLocaleText("ui_text.t7573415b42a3")}</span>
             </div>
             <button class="btn btn-primary connect-btn" on:click={connectWithings} disabled={withingsConnecting}>
               {#if withingsConnecting}
-                <span class="material-symbols-rounded spin">autorenew</span> Connecting…
+                <span class="material-symbols-rounded spin">autorenew</span> {$uiLocaleText("wellness_page.connect.connecting")}
               {:else}
-                <span class="material-symbols-rounded">link</span> Connect Withings
+                <span class="material-symbols-rounded">link</span> {$uiLocaleText("wellness_deep.connect_withings")}
               {/if}
             </button>
           </div>
@@ -2316,19 +2319,19 @@
           {#if readiness != null && !readiness.calibrating && readiness.score != null}
             <button type="button" class="wl-readiness-strip"
               on:click={() => activeTab = 'heart'}
-              title="Daily Readiness — how recovered and prepared your body is for today. Tap for details.">
+              title="{$uiLocaleText("ui_text.tf1421c0cbd20")}">
               <div class="wl-rs-icon" style="background:{readiness.color || 'var(--accent)'}22;color:{readiness.color || 'var(--accent)'}">
                 <span class="material-symbols-rounded">bolt</span>
               </div>
               <div class="wl-rs-copy">
-                <span class="wl-rs-label">Today's Readiness</span>
+                <span class="wl-rs-label">{$uiLocaleText("ui_text.td8d6fff45a9f")}</span>
                 <span class="wl-rs-band">{readiness.band || ''}</span>
               </div>
               <span class="wl-rs-score" style="color:{readiness.color || 'var(--accent)'}">{Math.round(readiness.score)}</span>
             </button>
           {/if}
 
-          <div class="wl-rail-heading">Insights</div>
+          <div class="wl-rail-heading">{$uiLocaleText("ui_text.t2a932f90172e")}</div>
 
           {#if activeTab === 'activity'}
             <!-- Activity rail: derived weekly aggregates from the
@@ -2345,35 +2348,35 @@
             {@const _goalHits   = _stepSeries.filter(v => (Number(v) || 0) >= 10000).length}
             {#if _stepSeries.some(v => v != null) || _amSeries.some(v => v != null)}
               <div class="wl-rail-only">
-                <div class="card sleep-insight-card" style="margin-bottom:10px" title="7-day activity totals from your synced data.">
+                <div class="card sleep-insight-card" style="margin-bottom:10px" title="{$uiLocaleText("ui_text.td9df975745c7")}">
                   <div class="si-header">
                     <span class="material-symbols-rounded si-icon">calendar_view_week</span>
                     <div class="si-title-wrap">
-                      <span class="si-title">This Week</span>
-                      <span class="si-sub">Last 7 days</span>
+                      <span class="si-title">{$uiLocaleText("ui_text.t017cb5682cc3")}</span>
+                      <span class="si-sub">{$uiLocaleText("ui_text.t0603deca4fcb")}</span>
                     </div>
                   </div>
                   <div class="wl-rail-stat-grid">
                     <div class="wl-rail-stat">
                       <span class="wl-rail-stat-val">{_stepsTotal.toLocaleString()}</span>
-                      <span class="wl-rail-stat-lbl">Total steps</span>
+                      <span class="wl-rail-stat-lbl">{$uiLocaleText("ui_text.t3e3d627f94ea")}</span>
                     </div>
                     <div class="wl-rail-stat">
                       <span class="wl-rail-stat-val">{_stepsAvg.toLocaleString()}</span>
-                      <span class="wl-rail-stat-lbl">Daily avg</span>
+                      <span class="wl-rail-stat-lbl">{$uiLocaleText("ui_text.t503c777e5e5d")}</span>
                     </div>
                     <div class="wl-rail-stat">
                       <span class="wl-rail-stat-val">{_goalHits}/7</span>
-                      <span class="wl-rail-stat-lbl">≥ 10k days</span>
+                      <span class="wl-rail-stat-lbl">{$uiLocaleText("ui_text.t3d3631bb2e4a")}</span>
                     </div>
                     <div class="wl-rail-stat">
                       <span class="wl-rail-stat-val">{Math.round(_amTotal).toLocaleString()}</span>
-                      <span class="wl-rail-stat-lbl">Active min</span>
+                      <span class="wl-rail-stat-lbl">{$uiLocaleText("ui_text.td45c1490473b")}</span>
                     </div>
                   </div>
                   {#if _calTotal > 0}
                     <p class="si-desc" style="margin-top:8px">
-                      Burned <strong>{Math.round(_calTotal).toLocaleString()} kcal</strong> total this week.
+                      {$uiLocaleText("ui_text.t6d747b334438")} <strong>{Math.round(_calTotal).toLocaleString()} kcal</strong> {$uiLocaleText("ui_text.tde4a6d475ac6")}
                     </p>
                   {/if}
                 </div>
@@ -2389,8 +2392,8 @@
                   <div class="si-header">
                     <span class="material-symbols-rounded si-icon">fitness_center</span>
                     <div class="si-title-wrap">
-                      <span class="si-title">Today's Workouts</span>
-                      <span class="si-sub">{_workouts.length} {_workouts.length === 1 ? 'session' : 'sessions'}</span>
+                      <span class="si-title">{$uiLocaleText("ui_text.t86291b5e2d49")}</span>
+                      <span class="si-sub">{_workouts.length} {_workouts.length === 1 ? $uiLocaleText("ui_text.t3f3af1ecebbd") : $uiLocaleText("ui_text.t1225ae6c1ae6")}</span>
                     </div>
                   </div>
                   <div class="wl-rail-workouts">
@@ -2421,28 +2424,28 @@
             <!-- Sleep Debt (rail duplicate) -->
             {#if sleepDebt != null}
               <div class="wl-rail-only">
-                <div class="card sleep-insight-card" style="margin-bottom:10px" title="Sleep Debt — the total sleep you've missed relative to your goal over the selected window. Calculated as a rolling total from today backwards — always reflects the most recent nights, not the date you're viewing.">
+                <div class="card sleep-insight-card" style="margin-bottom:10px" title="{$uiLocaleText("ui_text.tce465c36e628")}">
                   <div class="si-header">
                     <span class="material-symbols-rounded si-icon">battery_low</span>
                     <div class="si-title-wrap">
                       <span class="si-title">{$_('wellness_page.metric_group.sleep_debt')}</span>
-                      <span class="si-sub">Last {sleepDebt.nights} nights</span>
+                      <span class="si-sub">{$uiLocaleText("ui_text.teb970eb0951c")} {sleepDebt.nights} {$uiLocaleText("ui_text.tde5c9050dc18")}</span>
                     </div>
                     <span class="si-value {sleepDebt.debtMin === 0 ? 'si-good' : sleepDebt.debtMin < 120 ? 'si-warn' : 'si-bad'}">
-                      {sleepDebt.debtMin === 0 ? 'On track' : fmtSleepStr(sleepDebt.debtMin)}
+                      {sleepDebt.debtMin === 0 ? $uiLocaleText("ui_text.teb54d22db02b") : fmtSleepStr(sleepDebt.debtMin)}
                     </span>
                   </div>
                   {#if sleepDebt.debtMin > 0}
                     <p class="si-desc">
-                      You're {fmtSleepStr(sleepDebt.debtMin)} short of your {fmtSleepStr(sleepDebt.goalMin)} sleep goal across the last {sleepDebt.nights} nights.
-                      {#if sleepDebt.debtMin >= 120}Prioritize early bedtimes this week to recover.{:else}A consistent schedule should close the gap quickly.{/if}
+                      {$uiLocaleText("ui_text.tc0212a81b08c")} {fmtSleepStr(sleepDebt.debtMin)} {$uiLocaleText("ui_text.t503791a6ada8")} {fmtSleepStr(sleepDebt.goalMin)} {$uiLocaleText("ui_text.t4bb5f432fe33")} {sleepDebt.nights} {$uiLocaleText("ui_text.t74c82acc13f7")}
+                      {#if sleepDebt.debtMin >= 120}{$uiLocaleText("ui_text.tb736a4aca898")}{:else}{$uiLocaleText("ui_text.te82ec924b3f0")}{/if}
                     </p>
                   {:else}
-                    <p class="si-desc">You're meeting your sleep goal. Keep it up!</p>
+                    <p class="si-desc">{$uiLocaleText("ui_text.tf4aca1aba858")}</p>
                   {/if}
                   <div class="si-range-chips">
                     {#each [7, 14, 30] as n}
-                      <button class="chip" class:chip-active={sleepInsightsRange === n} on:click={() => sleepInsightsRange = n}>{n}d</button>
+                      <button class="chip" class:chip-active={sleepInsightsRange === n} on:click={() => sleepInsightsRange = n}>{n}{$uiLocaleText("ui_text.t18ac3e7343f0")}</button>
                     {/each}
                   </div>
                 </div>
@@ -2451,21 +2454,21 @@
             <!-- Chronotype (rail duplicate) -->
             {#if chronotype != null}
               <div class="wl-rail-only">
-                <div class="card sleep-insight-card" title="Chronotype — your natural sleep timing preference, derived from your average sleep midpoint over all available nights. This is a long-term trait that updates as more nights are synced — it always reflects your full history, not the specific date you're viewing.">
+                <div class="card sleep-insight-card" title="{$uiLocaleText("ui_text.tc33d09d2dbe7")}">
                   <div class="si-header">
                     <span class="si-emoji">{chronotype.emoji ?? '⏳'}</span>
                     <div class="si-title-wrap">
                       <span class="si-title">{chronotype.label ?? 'Building Profile…'}</span>
                       <span class="si-sub">
-                        {#if chronotype.label}Avg sleep midpoint: {fmtTimeMin(chronotype.midpointMin)} · {chronotype.nights} nights
-                        {:else}{chronotype.nights}/{chronotype.needed} nights collected{/if}
+                        {#if chronotype.label}{$uiLocaleText("ui_text.t1b3b16dbbdcb")} {fmtTimeMin(chronotype.midpointMin)} · {chronotype.nights} {$uiLocaleText("ui_text.tde5c9050dc18")}
+                        {:else}{chronotype.nights}/{chronotype.needed} {$uiLocaleText("ui_text.td9f490b31973")}{/if}
                       </span>
                     </div>
                   </div>
                   {#if chronotype.label}
                     <p class="si-desc">{chronotype.desc}</p>
                   {:else}
-                    <p class="si-desc">Syncing more nights will unlock your chronotype. Once {chronotype.needed} nights of sleep timing are available your profile will appear here.</p>
+                    <p class="si-desc">{$uiLocaleText("ui_text.t57b11625576d")} {chronotype.needed} {$uiLocaleText("ui_text.t518846b8aa56")}</p>
                   {/if}
                 </div>
               </div>
@@ -2474,16 +2477,16 @@
             <!-- Daily Readiness (rail duplicate) -->
             {#if readiness != null}
               <div class="wl-rail-only">
-                <div class="card sleep-insight-card readiness-card" style="margin-top:0" title="Daily Readiness — how recovered and prepared your body is for today, scored 1–100. Calculated from today's HRV and RHR compared to your 30-day personal baseline, plus last night's sleep score. Always reflects today's data — not the date you're viewing.">
+                <div class="card sleep-insight-card readiness-card" style="margin-top:0" title="{$uiLocaleText("ui_text.tddc34fcfa43a")}">
                   {#if readiness.calibrating}
                     <div class="si-header">
                       <span class="material-symbols-rounded si-icon">battery_charging_full</span>
                       <div class="si-title-wrap">
                         <span class="si-title">{$_('wellness_deep.daily_readiness')}</span>
-                        <span class="si-sub">Calibrating… {readiness.data_days}/{readiness.needed} nights with HRV data</span>
+                        <span class="si-sub">{$uiLocaleText("ui_text.tefae1ac51239")} {readiness.data_days}/{readiness.needed} {$uiLocaleText("ui_text.t0eaeadaca6f1")}</span>
                       </div>
                     </div>
-                    <p class="si-desc">Needs {readiness.needed} nights where your device recorded HRV during sleep. Fitbit only captures HRV on nights with a clean optical reading — wearing the device snugly helps.</p>
+                    <p class="si-desc">{$uiLocaleText("ui_text.t5f9bbdd124f8")} {readiness.needed} {$uiLocaleText("ui_text.t384191261acf")}</p>
                   {:else}
                     <div class="readiness-header">
                       <div class="readiness-header-left">
@@ -2491,18 +2494,18 @@
                         <div class="si-title-wrap">
                           <span class="si-title">{$_('wellness_deep.daily_readiness')}</span>
                           <span class="si-sub">
-                            HRV baseline {readiness.hrv_baseline} ms{readiness.rhr_baseline != null ? ` · RHR baseline ${readiness.rhr_baseline} bpm` : ''} · {readiness.data_days} days
+                            {$uiLocaleText("ui_text.tf5a99cbcc42d")} {readiness.hrv_baseline} {$uiLocaleText("ui_text.tf785c3ce1d58")}{readiness.rhr_baseline != null ? $uiLocaleText("ui_text.t782b5f99c372", { values: { value0: readiness.rhr_baseline } }) : ''} · {readiness.data_days} {$uiLocaleText("statistics_page.summary.days_unit")}
                           </span>
                         </div>
                       </div>
                       <div class="readiness-score-wrap">
                         <span class="readiness-score" style="color:{readiness.color}">{readiness.score}</span>
-                        <span class="readiness-label" style="color:{readiness.color}">{readiness.label}</span>
+                        <span class="readiness-label" style="color:{readiness.color}">{translateUiText(readiness.label, $uiLocaleText)}</span>
                       </div>
                     </div>
                     <div class="readiness-drivers">
                       <div class="readiness-driver">
-                        <span class="rd-label">HRV</span>
+                        <span class="rd-label">{$uiLocaleText("wellness_page.metric_group.hrv")}</span>
                         <span class="rd-val" style="color:{readiness.hrv_score >= 65 ? 'var(--accent)' : readiness.hrv_score >= 50 ? '#f59e0b' : '#ef4444'}">{readiness.hrv_score}</span>
                       </div>
                       <div class="readiness-driver">
@@ -2530,7 +2533,7 @@
                     {#if readiness.data_days < 30}
                       <div class="si-calibration-note">
                         <span class="material-symbols-rounded" style="font-size:14px;vertical-align:middle">info</span>
-                        Based on {readiness.data_days} days — accuracy improves as more data is collected.
+                        {$uiLocaleText("ui_text.te90a77266e29")} {readiness.data_days} {$uiLocaleText("ui_text.tb46f7cf5b401")}
                       </div>
                     {/if}
                   {/if}
@@ -2547,13 +2550,13 @@
                                   : null}
             {#if _resCatLabelR}
               <div class="wl-rail-only">
-                <div class="card sleep-insight-card readiness-card" style="margin-top:10px" title="Resilience — how your body is handling daily stress, classified as Optimal, Balanced, or Low. Combines physical calmness (HRV + resting heart rate), activity balance (step + active-minute target adherence), and sleep patterns (last night plus 7-day reservoir).">
+                <div class="card sleep-insight-card readiness-card" style="margin-top:10px" title="{$uiLocaleText("ui_text.t911e1e3f1b43")}">
                   <div class="readiness-header">
                     <div class="readiness-header-left">
                       <span class="material-symbols-rounded si-icon">self_improvement</span>
                       <div class="si-title-wrap">
                         <span class="si-title">{$_('wellness_deep.resilience')}</span>
-                        <span class="si-sub">Score: {Math.round(displayData.resilience_score ?? 0)} / 100</span>
+                        <span class="si-sub">{$uiLocaleText("ui_text.t9689a814f358")} {Math.round(displayData.resilience_score ?? 0)} / 100</span>
                       </div>
                     </div>
                     <div class="readiness-score-wrap">
@@ -2596,7 +2599,7 @@
                             <span class="material-symbols-rounded metric-icon">{m.icon}</span>
                           </div>
                           <div class="metric-body">
-                            <span class="metric-label">{m.label}</span>
+                            <span class="metric-label">{translateUiText(m.label, $uiLocaleText)}</span>
                             <span class="metric-value">{m.fmt(raw)}<span class="metric-unit">{m.unit}</span></span>
                           </div>
                         </div>
@@ -2651,7 +2654,7 @@
       {#if _loadingGps}
         <div class="workout-map-placeholder">
           <span class="material-symbols-rounded spin">autorenew</span>
-          <span>Loading route…</span>
+          <span>{$uiLocaleText("ui_text.t30dcee57882e")}</span>
         </div>
       {:else if _workoutGps && _workoutGps.length > 1}
         <div class="workout-map" id="workout-map-container"></div>
@@ -2690,7 +2693,7 @@
           <span class="material-symbols-rounded">map</span>
           <span>{$_('wellness_deep.no_gps')}</span>
           <button class="btn btn-ghost" style="margin-top:8px;font-size:13px" on:click={() => _loadGpsData(w)}>
-            <span class="material-symbols-rounded" style="font-size:16px">refresh</span> Retry
+            <span class="material-symbols-rounded" style="font-size:16px">refresh</span> {$uiLocaleText("foods_deep.retry")}
           </button>
         </div>
       {/if}

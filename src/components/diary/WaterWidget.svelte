@@ -1,4 +1,5 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
   /**
    * Diary → right column → Water widget.
    *
@@ -82,10 +83,10 @@
 <section class="water-widget card">
   <header class="ww-header">
     <span class="material-symbols-rounded ww-icon">water_drop</span>
-    <span class="ww-title">Water</span>
-    <span class="ww-total">{displayTotal} <span class="ww-of">of {displayGoal}</span></span>
+    <span class="ww-title">{$uiLocaleText("diary_deep.water")}</span>
+    <span class="ww-total">{displayTotal} <span class="ww-of">{$uiLocaleText("ui_text.t28391d3bc64e")} {displayGoal}</span></span>
     {#if onOpen}
-      <button class="ww-open" on:click={onOpen} title="Open water sheet" aria-label="Open water sheet">
+      <button class="ww-open" on:click={onOpen} title="{$uiLocaleText("ui_text.ta67f40e8e00b")}" aria-label="{$uiLocaleText("ui_text.ta67f40e8e00b")}">
         <span class="material-symbols-rounded">open_in_full</span>
       </button>
     {/if}
@@ -104,7 +105,7 @@
       </button>
     {/each}
     <button class="ww-btn ww-btn-ghost ww-btn-full" on:click={openCustom} class:active={customOpen}>
-      + Custom
+      {$uiLocaleText("ui_text.tea0a3847bb0d")}
     </button>
   </div>
 
@@ -117,10 +118,10 @@
         type="text"
         inputmode="decimal"
         use:decimalInput
-        placeholder={unit === 'ml' ? 'ml' : unit === 'oz' ? 'fl oz' : unit}
+        placeholder={unit === 'ml' ? 'ml' : unit === 'oz' ? $uiLocaleText("ui_text.t0746dad20bcd") : unit}
         class="input ww-custom-input"
       />
-      <button class="ww-custom-save btn btn-primary" on:click={commitCustom}>Add</button>
+      <button class="ww-custom-save btn btn-primary" on:click={commitCustom}>{$uiLocaleText("diary.water.add")}</button>
     </div>
   {/if}
 
@@ -133,8 +134,8 @@
           <button
             class="ww-log-remove"
             on:click={() => onRemove(i)}
-            title="Remove this entry"
-            aria-label="Remove entry"
+            title="{$uiLocaleText("ui_text.t7415642be541")}"
+            aria-label="{$uiLocaleText("diary.edit_item.remove_qc_entry")}"
           >
             <span class="material-symbols-rounded">close</span>
           </button>

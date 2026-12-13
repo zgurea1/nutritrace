@@ -1,4 +1,6 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
+  import { translateUiText } from './lib/ui-text.js';
   import { onMount }   from 'svelte';
   import { fade, slide } from 'svelte/transition';
   import { portal } from './lib/portal.js';
@@ -449,7 +451,7 @@
             } else {
               lastBack = now;
               import('./stores/toast.js').then(({ showSuccess }) => {
-                showSuccess('Tap again to exit');
+                showSuccess($uiLocaleText("ui_text.td598b6408f9c"));
               });
             }
           }
@@ -489,7 +491,7 @@
               if (errMsg) {
                 import('./stores/toast.js').then(({ showError }) => showError(decodeURIComponent(errMsg)));
               } else if (linked) {
-                import('./stores/toast.js').then(({ showSuccess }) => showSuccess('Linked'));
+                import('./stores/toast.js').then(({ showSuccess }) => showSuccess($uiLocaleText("settings_wellness.common.linked")));
                 await loadAuthState();
               } else if (token) {
                 const { setAuthToken } = await import('./lib/platform.js');
@@ -507,7 +509,7 @@
                     }));
                   } catch {}
                 }
-                import('./stores/toast.js').then(({ showSuccess }) => showSuccess('Signed in'));
+                import('./stores/toast.js').then(({ showSuccess }) => showSuccess($uiLocaleText("common.signed_in")));
                 await loadAuthState();
                 // Re-evaluate the NativeSetup gate. Without this the user
                 // completes OIDC from NativeSetup, gets a valid token, and
@@ -532,7 +534,7 @@
                 params.get('withings')      ? 'withings' : 'garmin';
               const label = provider === 'google_health' ? 'Google Health' :
                             provider.charAt(0).toUpperCase() + provider.slice(1);
-              import('./stores/toast.js').then(({ showSuccess }) => showSuccess(`${label} connected!`));
+              import('./stores/toast.js').then(({ showSuccess }) => showSuccess($uiLocaleText("ui_text.tbf7a94fc74b9", { values: { value0: label } })));
               // Navigate to Wellness page to pick up new connection
               window.location.hash = '#/wellness';
             } else if (
@@ -886,7 +888,7 @@
     <button
       class="hamburger"
       on:click={() => sidebarOpen = !sidebarOpen}
-      aria-label="Open menu"
+      aria-label="{$uiLocaleText("ui_text.tb40b3713b43d")}"
     >
       <span class="material-symbols-rounded">menu</span>
       {#if (_syncModeActive && !_serverReachable) || _webOffline}
@@ -915,7 +917,7 @@
   >
     <span class="material-symbols-rounded sync-connection-icon">{_syncBannerCopy.icon}</span>
     <div class="sync-connection-copy">
-      <strong>{_syncBannerCopy.title}</strong>
+      <strong>{translateUiText(_syncBannerCopy.title, $uiLocaleText)}</strong>
       <span>{_syncBannerCopy.detail}</span>
     </div>
     <button

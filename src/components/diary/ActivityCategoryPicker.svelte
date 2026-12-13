@@ -1,4 +1,5 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
   // Two-level browse sheet for the activity compendium (#77):
   // level 1 = category grid, level 2 = the picked category's entries.
   // Emits `pick` with the chosen { id, category, name, met } row.
@@ -66,7 +67,7 @@
               <button type="button" class="bp-row" on:click={() => pick(a)}>
                 <span class="bp-row-name">{a.name}</span>
                 <span class="bp-row-cat">{a.category}</span>
-                <span class="bp-row-met">MET {a.met.toFixed(1)}</span>
+                <span class="bp-row-met">{$uiLocaleText("ui_text.tdf1704ca267d")} {a.met.toFixed(1)}</span>
               </button>
             </li>
           {/each}
@@ -78,7 +79,7 @@
           <li>
             <button type="button" class="bp-row" on:click={() => pick(a)}>
               <span class="bp-row-name">{a.name}</span>
-              <span class="bp-row-met">MET {a.met.toFixed(1)}</span>
+              <span class="bp-row-met">{$uiLocaleText("ui_text.tdf1704ca267d")} {a.met.toFixed(1)}</span>
             </button>
           </li>
         {/each}

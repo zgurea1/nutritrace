@@ -1,4 +1,7 @@
 <script>
+  import { locale as uiActiveLocale } from 'svelte-i18n';
+  import { _ as uiLocaleText } from 'svelte-i18n';
+  import { translateUiText } from '../lib/ui-text.js';
   import { closeOnBack } from '../lib/back-stack.js';
   import { onMount, onDestroy, tick } from 'svelte';
   import { fold } from '../lib/fold.js';
@@ -300,7 +303,7 @@
     if (editItem.type === 'quick_calories') {
       const raw = parseDecimal(editKcalDisplay);
       if (!Number.isFinite(raw) || raw <= 0) {
-        showError(`Enter a positive ${$energyUnit === 'kJ' ? 'kJ' : 'kcal'} value.`);
+        showError($uiLocaleText("ui_text.t05c36f46dc48", { values: { value0: $energyUnit === 'kJ' ? 'kJ' : 'kcal' } }));
         return;
       }
       const kcal = $energyUnit === 'kJ' ? Math.round(raw / 4.184) : Math.round(raw);
@@ -839,7 +842,7 @@
   function _onDropMealOnWeekDay(targetIso, mealIdx) {
     if (mealIdx == null || mealIdx < 0) return;
     if (targetIso === $currentDate) {
-      showInfo("Can't copy a meal onto the same day.");
+      showInfo($uiLocaleText("ui_text.t97e776c44469"));
       return;
     }
     // Open the same Copy sheet the meal ⋮ menu uses, pre-populated
@@ -895,7 +898,7 @@
     const yest  = localDateStr(new Date(Date.now() - 86400000));
     if (d === today) return 'Today';
     if (d === yest)  return 'Yesterday';
-    return dt.toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' });
+    return dt.toLocaleDateString($uiActiveLocale || 'en', { weekday:'short', month:'short', day:'numeric' });
   }
 
   function formatDateSub(d, fmt) {
@@ -911,7 +914,7 @@
       const dy = String(dt.getDate()).padStart(2,'0');
       return dy + '/' + m + '/' + dt.getFullYear();
     } else if (fmt === 'natural') {
-      return dt.toLocaleDateString(undefined, { day:'numeric', month:'short', year:'numeric' });
+      return dt.toLocaleDateString($uiActiveLocale || 'en', { day:'numeric', month:'short', year:'numeric' });
     }
     return d; // ISO default
   }
@@ -1134,7 +1137,7 @@
     saveAsMealSaving = true;
     try {
       await NtApi.createMeal({ name, notes: '', categories: [], items, imgUrl: '' });
-      showSuccess(`Saved "${name}" to Meals`);
+      showSuccess($uiLocaleText("ui_text.t11bb094f0dc8", { values: { value0: name } }));
       showSaveAsMeal = false;
     } catch (err) {
       showError(err?.message || 'Save failed');
@@ -1150,9 +1153,9 @@
     const from = actionMealIdx;
     if (targetIdx == null || from == null) return;
     try {
-      if (targetIdx === from) { showInfo('Already in that meal'); return; }
+      if (targetIdx === from) { showInfo($uiLocaleText("ui_text.t9f863592ef3f")); return; }
       const n = await moveMealItems(from, targetIdx);
-      if (n) showSuccess(`Moved ${n} item${n === 1 ? '' : 's'} to ${meals[targetIdx]}`);
+      if (n) showSuccess($uiLocaleText("ui_text.t3e9fbc664b56", { values: { value0: n, value1: n === 1 ? '' : 's', value2: meals[targetIdx] } }));
     } catch (err) {
       showError(err?.message || 'Action failed');
     }
@@ -1162,7 +1165,7 @@
     if (actionMealIdx == null) return;
     try {
       const n = await clearMealItems(actionMealIdx);
-      if (n) showSuccess(`Cleared ${n} item${n === 1 ? '' : 's'} from ${meals[actionMealIdx]}`);
+      if (n) showSuccess($uiLocaleText("ui_text.tccbf0ed7c990", { values: { value0: n, value1: n === 1 ? '' : 's', value2: meals[actionMealIdx] } }));
     } catch (err) {
       showError(err?.message || 'Clear failed');
     }
@@ -1316,7 +1319,7 @@
     if (!isoStr) return '';
     try {
       const use24 = $timeFormat === '24h';
-      return new Date(isoStr).toLocaleTimeString(undefined, {
+      return new Date(isoStr).toLocaleTimeString($uiActiveLocale || 'en', {
         hour: '2-digit', minute: '2-digit', hour12: !use24
       });
     } catch { return ''; }
@@ -1371,7 +1374,7 @@
       deleted_uuids: { items: removedUuids, water: [] },
     }));
     await loadEntry($currentDate);
-    showSuccess(`${count} item${count !== 1 ? 's' : ''} removed`);
+    showSuccess($uiLocaleText("ui_text.t2f5178d8e190", { values: { value0: count, value1: count !== 1 ? 's' : '' } }));
     exitSelectMode();
   }
 
@@ -1442,7 +1445,7 @@
         if (n) showSuccess(sameDay
           ? `Copied ${n} item${n === 1 ? '' : 's'} to ${mealLabel}`
           : `Copied ${n} item${n === 1 ? '' : 's'} to ${mealLabel} on ${copyDate}`);
-        else showInfo('Nothing to copy');
+        else showInfo($uiLocaleText("ui_text.t69a1441a21ba"));
       } else {
         if (!actionItem) return;
         const { addDiaryItem } = await import('../stores/diary.js');
@@ -1471,13 +1474,13 @@
     if (!item || item._i == null) return;
     const ok = await splitRecipeItem(item._i);
     if (ok) {
-      showSuccess('Recipe split into ingredients');
+      showSuccess($uiLocaleText("ui_text.t24cd19483346"));
       // Auto-expand the just-split parent so the user immediately sees
       // what was unpacked and can act on individual ingredients.
       _splitExpanded.add(item._i);
       _splitExpanded = _splitExpanded;
     } else {
-      showError("Couldn't split — no ingredients found on this item");
+      showError($uiLocaleText("ui_text.tf3ba409f1cfb"));
     }
   }
 
@@ -1735,7 +1738,7 @@
             deleted_uuids: { items: removedUuid ? [removedUuid] : [], water: [] },
           }));
           await loadEntry($currentDate);
-          showSuccess('Item replaced');
+          showSuccess($uiLocaleText("ui_text.t375db8a1f481"));
         }
       } catch (e) {
         console.warn('[diary] replace cleanup failed:', e.message);
@@ -1820,15 +1823,15 @@
        "put the hide button inside DaySummary's header" approach
        so DaySummary can go back to just %/g toggle + open_in_full. -->
   <header class="rail-title">
-    <span class="rail-title-text">Overview</span>
+    <span class="rail-title-text">{$uiLocaleText("ui_text.td4b1ea5708dd")}</span>
     <div class="rail-title-actions">
       {#if _railMode === 'pinned'}
         <button
           type="button"
           class="rail-ctrl-btn"
           on:click={railHide}
-          aria-label="Hide widget panel"
-          title="Hide widgets (edge tab reopens)"
+          aria-label="{$uiLocaleText("ui_text.t9169ec94c733")}"
+          title="{$uiLocaleText("ui_text.t9e7d1771f99d")}"
         >
           <span class="material-symbols-rounded">right_panel_close</span>
         </button>
@@ -1837,8 +1840,8 @@
           type="button"
           class="rail-ctrl-btn"
           on:click={railPin}
-          aria-label="Pin widget panel"
-          title="Pin widgets"
+          aria-label="{$uiLocaleText("ui_text.tb97c2d085e83")}"
+          title="{$uiLocaleText("ui_text.t26c95d89bd57")}"
         >
           <span class="material-symbols-rounded">push_pin</span>
         </button>
@@ -1846,8 +1849,8 @@
           type="button"
           class="rail-ctrl-btn"
           on:click={() => _railOverlay = false}
-          aria-label="Close widget panel"
-          title="Close"
+          aria-label="{$uiLocaleText("ui_text.t639ab42de45a")}"
+          title="{$uiLocaleText("barcode_scanner.close_short")}"
         >
           <span class="material-symbols-rounded">close</span>
         </button>
@@ -1912,7 +1915,7 @@
         placeholder={$_('diary.notes_placeholder')}
         rows="3"></textarea>
       <div class="rn-meta">
-        <span class="text-3 text-sm">{_notesSaving ? 'Saving…' : (_notesText ? `${_notesText.length} characters` : '')}</span>
+        <span class="text-3 text-sm">{_notesSaving ? $uiLocaleText("settings_email.form.saving") : (_notesText ? $uiLocaleText("ui_text.t6035f62819d2", { values: { value0: _notesText.length } }) : '')}</span>
       </div>
     </section>
   {/if}
@@ -1947,7 +1950,7 @@
   <!-- Standard page-header — identical to every other page -->
   <header bind:this={_diaryHeaderEl} class="page-header diary-header" class:banner-gradient={$bannerStyle === 'gradient' && !selectMode} class:banner-animated={$bannerStyle === 'animated' && !selectMode}>
     {#if selectMode}
-      <h1 class="select-mode-title">{selectedItems.size} selected</h1>
+      <h1 class="select-mode-title">{selectedItems.size} {$uiLocaleText("ui_text.td7cbbb688b2e")}</h1>
     {:else}
       <h1>{$_('routes.diary.title')}</h1>
     {/if}
@@ -2145,8 +2148,8 @@
                  empty-slot confirm on slots the user has explicitly closed. -->
             <button class="btn-icon meal-complete-btn" class:meal-done={_mealDone}
               on:click|stopPropagation={() => _toggleMealCompletion(mealIdx)}
-              aria-label={_mealDone ? `Unmark ${meal} complete` : `Mark ${meal} complete`}
-              title={_mealDone ? `Unmark ${meal} complete` : `Mark ${meal} complete`}>
+              aria-label={_mealDone ? $uiLocaleText("ui_text.ta411a232a921", { values: { value0: meal } }) : $uiLocaleText("ui_text.t7d1524f26233", { values: { value0: meal } })}
+              title={_mealDone ? $uiLocaleText("ui_text.ta411a232a921", { values: { value0: meal } }) : $uiLocaleText("ui_text.t7d1524f26233", { values: { value0: meal } })}>
               <span class="material-symbols-rounded">{_mealDone ? 'task_alt' : 'radio_button_unchecked'}</span>
             </button>
           {/if}
@@ -2157,21 +2160,21 @@
               {_mealEnergy.value.toLocaleString()} {_mealEnergy.unit}
             </span>
           {/if}
-          <button class="btn-icon ml-auto meal-menu-btn" on:click={() => openMealActionSheet(mealIdx)} aria-label="Meal actions for {meal}" title="Meal actions">
+          <button class="btn-icon ml-auto meal-menu-btn" on:click={() => openMealActionSheet(mealIdx)} aria-label="{$uiLocaleText("ui_text.tc426adde2484")} {meal}" title="{$uiLocaleText("ui_text.t13aa9bf39c6b")}">
             <span class="material-symbols-rounded">more_vert</span>
           </button>
           {#if $showQuickCalories}
-            <button class="btn-icon meal-quick-btn" on:click={() => openQuickCalories(mealIdx)} aria-label="Quick calories for {meal}" title="Quick Calories">
+            <button class="btn-icon meal-quick-btn" on:click={() => openQuickCalories(mealIdx)} aria-label="{$uiLocaleText("ui_text.t0f2caca78dd2")} {meal}" title="{$uiLocaleText("diary.quick_calories.default_name")}">
               <span class="material-symbols-rounded">bolt</span>
             </button>
           {/if}
-          <button class="btn-icon accent" on:click={() => openAddFood(mealIdx)} aria-label="Add food to {meal}" title="Add food to {meal}">
+          <button class="btn-icon accent" on:click={() => openAddFood(mealIdx)} aria-label="{$uiLocaleText("ui_text.td1a44e5cefb8")} {meal}" title="{$uiLocaleText("ui_text.td1a44e5cefb8")} {meal}">
             <span class="material-symbols-rounded">add</span>
           </button>
         </div>
 
         {#if items.length === 0}
-          <button type="button" class="meal-empty" on:click={() => openAddFood(mealIdx)} aria-label="Add food to {meal}">
+          <button type="button" class="meal-empty" on:click={() => openAddFood(mealIdx)} aria-label="{$uiLocaleText("ui_text.td1a44e5cefb8")} {meal}">
             <span class="material-symbols-rounded meal-empty-icon" style="color:{mealColor(mealIdx)}">add_circle</span>
             <span class="meal-empty-text">{$_('diary.empty.tap_to_add_food')}</span>
           </button>
@@ -2194,7 +2197,7 @@
                 on:touchend={onItemTouchEnd}
                 on:contextmenu|preventDefault={() => { if (!selectMode) { actionItem = item; _lockAndOpen(() => showItemAction = true); } }}>
                 {#if selectMode}
-                  <button class="item-select-btn" on:click={() => toggleItemSelect(item)} aria-label="Toggle selection">
+                  <button class="item-select-btn" on:click={() => toggleItemSelect(item)} aria-label="{$uiLocaleText("ui_text.t6cb5515cf76e")}">
                     <span class="item-check material-symbols-rounded" class:item-check-on={selectedItems.has(item._i)}>
                       {selectedItems.has(item._i) ? 'check_circle' : 'radio_button_unchecked'}
                     </span>
@@ -2226,8 +2229,8 @@
                 </button>
                 {#if Array.isArray(item._splitItems) && item._splitItems.length > 0}
                   <button type="button" class="split-toggle" on:click|stopPropagation={() => toggleSplitExpand(item._i)}
-                    aria-label={_splitExpanded.has(item._i) ? 'Collapse ingredients' : 'Expand ingredients'}
-                    title={_splitExpanded.has(item._i) ? 'Collapse ingredients' : 'Expand ingredients'}>
+                    aria-label={_splitExpanded.has(item._i) ? $uiLocaleText("ui_text.t13d5a363567f") : $uiLocaleText("ui_text.t9983001bd88a")}
+                    title={_splitExpanded.has(item._i) ? $uiLocaleText("ui_text.t13d5a363567f") : $uiLocaleText("ui_text.t9983001bd88a")}>
                     <span class="material-symbols-rounded split-chevron" class:split-chevron-open={_splitExpanded.has(item._i)}>expand_more</span>
                   </button>
                 {/if}
@@ -2238,7 +2241,7 @@
                     {@const _ce = Nutrition.displayEnergy((Nutrition.calculate(child).calories || 0), $energyUnit)}
                     <div class="split-child">
                       <button type="button" class="split-child-btn" on:click={() => openEditChild(item._i, ci, child)}
-                        aria-label="Edit {child.name}" title="Edit serving size">
+                        aria-label="{$uiLocaleText("recipe_ui.edit")} {child.name}" title="{$uiLocaleText("ui_text.tfaac2d301da4")}">
                         <span class="split-child-name truncate">{child.name}</span>
                         <span class="split-child-meta text-3 text-sm">
                           {amountAndUnit(Math.round((child.portion || 100) * (child.quantity || 1) * 10) / 10, child.unit)} · {_ce.value.toLocaleString()} {_ce.unit}
@@ -2265,7 +2268,7 @@
                     class:item-selected={selectMode && selectedItems.has(qItem._i)}
                     on:contextmenu|preventDefault={() => { if (!selectMode) { actionItem = qItem; _lockAndOpen(() => showItemAction = true); } }}>
                     {#if selectMode}
-                      <button class="item-select-btn" on:click={() => toggleItemSelect(qItem)} aria-label="Toggle selection">
+                      <button class="item-select-btn" on:click={() => toggleItemSelect(qItem)} aria-label="{$uiLocaleText("ui_text.t6cb5515cf76e")}">
                         <span class="item-check material-symbols-rounded" class:item-check-on={selectedItems.has(qItem._i)}>
                           {selectedItems.has(qItem._i) ? 'check_circle' : 'radio_button_unchecked'}
                         </span>
@@ -2300,7 +2303,7 @@
                   on:contextmenu|preventDefault={() => { if (!selectMode && _single) { actionItem = _quickItems[0]; _lockAndOpen(() => showItemAction = true); } }}>
                   <button class="diary-item-btn"
                     on:click={() => _single ? openEditItem(_quickItems[0]) : toggleQuickCalExpand(mealIdx)}
-                    aria-label={_single ? 'Edit Quick Calories entry' : (_expanded ? 'Collapse Quick Calorie entries' : 'Expand Quick Calorie entries')}>
+                    aria-label={_single ? $uiLocaleText("ui_text.t579f47f0c971") : (_expanded ? $uiLocaleText("ui_text.tdd847dff9b1a") : $uiLocaleText("ui_text.tde6ff900d09f"))}>
                     {#if $diaryShowThumbnails}
                       <div class="item-thumb-placeholder">
                         <span class="material-symbols-rounded" style="font-size:18px;color:var(--accent)">bolt</span>
@@ -2308,18 +2311,18 @@
                     {/if}
                     <div class="item-info">
                       <span class="item-name truncate">
-                        {#if _single}{_quickItems[0]?.name || 'Quick Calories'}{:else}Quick Calories × {_quickItems.length}{/if}
+                        {#if _single}{_quickItems[0]?.name || 'Quick Calories'}{:else}{$uiLocaleText("ui_text.tdd2ca5507d65")} {_quickItems.length}{/if}
                       </span>
                       <span class="item-meta text-3 text-sm">
                         {_quickTotalEnergy.value.toLocaleString()} {_quickTotalEnergy.unit}
-                        {#if _quickItems.length > 1} · tap to {_expanded ? 'collapse' : 'expand'}{/if}
+                        {#if _quickItems.length > 1} {$uiLocaleText("ui_text.t43228e1f36d2")} {_expanded ? $uiLocaleText("ui_text.t93bc5d02dc2a") : $uiLocaleText("ui_text.td78de925a878")}{/if}
                       </span>
                     </div>
                   </button>
                   {#if _quickItems.length > 1}
                     <button type="button" class="split-toggle" on:click|stopPropagation={() => toggleQuickCalExpand(mealIdx)}
-                      aria-label={_expanded ? 'Collapse Quick Calorie entries' : 'Expand Quick Calorie entries'}
-                      title={_expanded ? 'Collapse Quick Calorie entries' : 'Expand Quick Calorie entries'}>
+                      aria-label={_expanded ? $uiLocaleText("ui_text.tdd847dff9b1a") : $uiLocaleText("ui_text.tde6ff900d09f")}
+                      title={_expanded ? $uiLocaleText("ui_text.tdd847dff9b1a") : $uiLocaleText("ui_text.tde6ff900d09f")}>
                       <span class="material-symbols-rounded split-chevron" class:split-chevron-open={_expanded}>expand_more</span>
                     </button>
                   {/if}
@@ -2331,7 +2334,7 @@
                       <div class="split-child">
                         <button type="button" class="split-child-btn" on:click={() => openEditItem(qItem)}
                           on:contextmenu|preventDefault={() => { if (!selectMode) { actionItem = qItem; _lockAndOpen(() => showItemAction = true); } }}
-                          aria-label="Edit {qItem.name || 'Quick Calories'}" title="Edit entry">
+                          aria-label="{$uiLocaleText("recipe_ui.edit")} {qItem.name || 'Quick Calories'}" title="{$uiLocaleText("ui_text.t93231772b203")}">
                           <span class="split-child-name truncate">{qItem.name || 'Quick Calories'}</span>
                           <span class="split-child-meta text-3 text-sm">
                             {_qcE.value.toLocaleString()} {_qcE.unit}
@@ -2361,13 +2364,13 @@
           {#if mt}
             {@const _mtEnergy = Nutrition.displayEnergy(mt.cal, $energyUnit)}
             <button type="button" class="meal-macro-footer" on:click={() => mealTotalsIdx = mealIdx}
-              aria-label="Show {meal} nutrition totals" title="Show nutrition totals">
+              aria-label="{$uiLocaleText("settings_notifications.push.show")} {meal} {$uiLocaleText("ui_text.tbb05b707ca52")}" title="{$uiLocaleText("ui_text.t685d828c58ad")}">
               <div class="meal-macro-bar">
-                <div class="mmb-p" style="width:{mt.p}%" title="Protein {mt.p}%"></div>
-                <div class="mmb-c" style="width:{mt.c}%" title="Carbs {mt.c}%"></div>
-                <div class="mmb-f" style="width:{mt.f}%" title="Fat {mt.f}%"></div>
+                <div class="mmb-p" style="width:{mt.p}%" title="{$uiLocaleText("nutrient_labels.proteins")} {mt.p}%"></div>
+                <div class="mmb-c" style="width:{mt.c}%" title="{$uiLocaleText("nutrient_labels.carbohydrates")} {mt.c}%"></div>
+                <div class="mmb-f" style="width:{mt.f}%" title="{$uiLocaleText("nutrient_labels.fat")} {mt.f}%"></div>
               </div>
-              <span class="meal-macro-text text-3 text-sm"><span style="color:var(--macro-protein)">{mt.p}% P</span> · <span style="color:var(--macro-carbs)">{mt.c}% C</span> · <span style="color:var(--macro-fat)">{mt.f}% F</span> · <span style="color:var(--macro-calories)">{_mtEnergy.value.toLocaleString()} {_mtEnergy.unit}</span></span>
+              <span class="meal-macro-text text-3 text-sm"><span style="color:var(--macro-protein)">{mt.p}{$uiLocaleText("ui_text.t103119110727")}</span> · <span style="color:var(--macro-carbs)">{mt.c}{$uiLocaleText("ui_text.t2658e3e159b2")}</span> · <span style="color:var(--macro-fat)">{mt.f}{$uiLocaleText("ui_text.t01614384f0d5")}</span> · <span style="color:var(--macro-calories)">{_mtEnergy.value.toLocaleString()} {_mtEnergy.unit}</span></span>
             </button>
           {/if}
         {/if}
@@ -2434,7 +2437,7 @@
                   <div class="item-info">
                     <span class="item-name truncate">{a.name}</span>
                     <span class="item-meta text-3 text-sm">
-                      {#if a.duration_min}{a.duration_min} min{/if}{#if a.duration_min && a.distance} | {/if}{#if a.distance}{@const _dStr = String(a.distance).trim()}{_dStr}{#if /^\d+(\.\d+)?$/.test(_dStr)} {$distUnit || 'mi'}{/if}{/if}{#if (a.duration_min || a.distance)} | {/if}<span style="color:#4FFFB0">−{_aEnergy.value.toLocaleString()} {_aEnergy.unit}</span>{#if a.source === 'ai_estimated'} | <span class="text-3" title="Estimated by Trace">{$_('diary.activity.estimated_short')}</span>{/if}
+                      {#if a.duration_min}{a.duration_min} {$uiLocaleText("ui_text.t1f6fa6f69d18")}{/if}{#if a.duration_min && a.distance} | {/if}{#if a.distance}{@const _dStr = String(a.distance).trim()}{_dStr}{#if /^\d+(\.\d+)?$/.test(_dStr)} {$distUnit || 'mi'}{/if}{/if}{#if (a.duration_min || a.distance)} | {/if}<span style="color:#4FFFB0">−{_aEnergy.value.toLocaleString()} {_aEnergy.unit}</span>{#if a.source === 'ai_estimated'} | <span class="text-3" title="{$uiLocaleText("ui_text.tfe3957a512f7")}">{$_('diary.activity.estimated_short')}</span>{/if}
                     </span>
                   </div>
                 </button>
@@ -2482,7 +2485,7 @@
               placeholder={$_('diary.notes_placeholder')}
               rows="3"></textarea>
             <div class="diary-notes-meta">
-              <span class="text-3 text-sm">{_notesSaving ? 'Saving…' : (_notesText ? `${_notesText.length} characters` : '')}</span>
+              <span class="text-3 text-sm">{_notesSaving ? $uiLocaleText("settings_email.form.saving") : (_notesText ? $uiLocaleText("ui_text.t6035f62819d2", { values: { value0: _notesText.length } }) : '')}</span>
             </div>
           </div>
         {/if}
@@ -2507,9 +2510,9 @@
         type="button"
         class="rail-edge-tab"
         on:click={railToggleOverlay}
-        aria-label={_railOverlay ? 'Close widget panel' : 'Open widget panel'}
+        aria-label={_railOverlay ? $uiLocaleText("ui_text.t639ab42de45a") : $uiLocaleText("ui_text.t82c662a86527")}
         aria-expanded={_railOverlay}
-        title={_railOverlay ? 'Close widgets' : 'Show widgets'}
+        title={_railOverlay ? $uiLocaleText("ui_text.t81d233f1c8aa") : $uiLocaleText("ui_text.tce73a41b1b9d")}
       >
         <span class="material-symbols-rounded" style="pointer-events:none">
           {_railOverlay ? 'chevron_right' : 'chevron_left'}
@@ -2567,7 +2570,7 @@
   <!-- Calorie progress strip -->
   <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
   <div class="dbb-progress" on:click={() => barExpanded = !barExpanded}
-    title="Calories: {Math.round(calPct)}%">
+    title="{$uiLocaleText("ui_text.t3599cc586e78")} {Math.round(calPct)}%">
     <div class="dbb-progress-fill"
       class:celebrating={_calGoalCelebrating}
       style="width:{_barsMounted ? calPct : 0}%;{calPct >= 100 ? 'background:var(--danger)' : ''}"></div>
@@ -2575,15 +2578,15 @@
   <!-- Macro proportion bar — outside button so title tooltips work on hover -->
   <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
   <div class="dbb-macro-bar" on:click={() => barExpanded = !barExpanded}>
-    <div class="dbb-mb-p" style="width:{_barsMounted ? _mp.protein : 0}%" title="Protein {_mp.protein}%"></div>
-    <div class="dbb-mb-c" style="width:{_barsMounted ? _mp.carbs : 0}%"   title="Carbs {_mp.carbs}%"></div>
-    <div class="dbb-mb-f" style="width:{_barsMounted ? _mp.fat : 0}%"     title="Fat {_mp.fat}%"></div>
+    <div class="dbb-mb-p" style="width:{_barsMounted ? _mp.protein : 0}%" title="{$uiLocaleText("nutrient_labels.proteins")} {_mp.protein}%"></div>
+    <div class="dbb-mb-c" style="width:{_barsMounted ? _mp.carbs : 0}%"   title="{$uiLocaleText("nutrient_labels.carbohydrates")} {_mp.carbs}%"></div>
+    <div class="dbb-mb-f" style="width:{_barsMounted ? _mp.fat : 0}%"     title="{$uiLocaleText("nutrient_labels.fat")} {_mp.fat}%"></div>
   </div>
   <!-- Water progress strip (collapsed, always visible) -->
   {#if _waterShowInDiary}
     <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
     <div class="dbb-water-strip" on:click={() => barExpanded = !barExpanded}
-      title="Water: {_waterPct}%">
+      title="{$uiLocaleText("ui_text.t87656b2a90b4")} {_waterPct}%">
       <div class="dbb-water-strip-fill"
         class:celebrating={_waterGoalCelebrating}
         style="width:{_barsMounted ? _waterPct : 0}%"></div>
@@ -2592,8 +2595,8 @@
 
   <!-- Text summary row — taps to expand/collapse -->
   <button class="dbb-summary-row" on:click={() => barExpanded = !barExpanded}
-    aria-label="{barExpanded ? 'Collapse' : 'Expand'} nutrition panel">
-    <span class="dbb-summary-text"><span style="color:var(--macro-protein)">{_mp.protein}% P</span> · <span style="color:var(--macro-carbs)">{_mp.carbs}% C</span> · <span style="color:var(--macro-fat)">{_mp.fat}% F</span> · <span style="color:var(--macro-calories)">{_sumEnergy.value.toLocaleString()} {_sumEnergy.unit}</span>{#if _waterShowInDiary} · <span style="color:var(--water-blue)"><span class="material-symbols-rounded" style="font-size:14px;vertical-align:middle">water_drop</span> {_waterDisplay(_waterTotal)}</span>{/if}</span>
+    aria-label="{barExpanded ? $uiLocaleText("ui_text.tbe6eb1fc3b05") : $uiLocaleText("ui_text.t07548c2c6511")} {$uiLocaleText("ui_text.t08022d7cb956")}">
+    <span class="dbb-summary-text"><span style="color:var(--macro-protein)">{_mp.protein}{$uiLocaleText("ui_text.t103119110727")}</span> · <span style="color:var(--macro-carbs)">{_mp.carbs}{$uiLocaleText("ui_text.t2658e3e159b2")}</span> · <span style="color:var(--macro-fat)">{_mp.fat}{$uiLocaleText("ui_text.t01614384f0d5")}</span> · <span style="color:var(--macro-calories)">{_sumEnergy.value.toLocaleString()} {_sumEnergy.unit}</span>{#if _waterShowInDiary} · <span style="color:var(--water-blue)"><span class="material-symbols-rounded" style="font-size:14px;vertical-align:middle">water_drop</span> {_waterDisplay(_waterTotal)}</span>{/if}</span>
     <span class="dbb-chevron material-symbols-rounded">{barExpanded ? 'expand_more' : 'expand_less'}</span>
   </button>
 
@@ -2603,7 +2606,7 @@
       <!-- Consumed / Remaining toggle -->
       <div class="dbb-toggle-row">
         <button class="dbb-toggle-pill" on:click|stopPropagation={toggleTotalsMode}
-          aria-label="Toggle consumed/remaining">
+          aria-label="{$uiLocaleText("ui_text.td7d0700200b2")}">
           <span class="dbb-tp-opt" class:dbb-tp-active={_totalsMode === 'consumed'}>{$_('diary_deep.consumed')}</span>
           <span class="dbb-tp-opt" class:dbb-tp-active={_totalsMode === 'remaining'}>{$_('diary_deep.remaining')}</span>
         </button>
@@ -2614,25 +2617,25 @@
           {#if _totalsMode === 'remaining'}
             {@const _remEnergy = Nutrition.displayEnergy(caloriesGoalAdjusted - Math.round($_calTween), $energyUnit)}
             <span class="dbb-num">{_remEnergy.value.toLocaleString()}</span>
-            <span class="dbb-unit">{#if $calorieGoalMode === 'dynamic' && _dynamicCaloriesOut != null}⚡ {:else if $calorieGoalMode === 'adaptive' && _adaptiveTdee != null}📈 {/if}{#if _effectiveActive > 0}<span class="material-symbols-rounded dbb-activity-cue" title="Adjusted for activity">directions_run</span> {/if}{_remEnergy.unit} left</span>
+            <span class="dbb-unit">{#if $calorieGoalMode === 'dynamic' && _dynamicCaloriesOut != null}⚡ {:else if $calorieGoalMode === 'adaptive' && _adaptiveTdee != null}📈 {/if}{#if _effectiveActive > 0}<span class="material-symbols-rounded dbb-activity-cue" title="Adjusted for activity">directions_run</span> {/if}{_remEnergy.unit} {$uiLocaleText("ui_text.t360f84035942")}</span>
           {:else}
             {@const _eatEnergy = Nutrition.displayEnergy($_calTween, $energyUnit)}
             <span class="dbb-num">{_eatEnergy.value.toLocaleString()}</span>
-            <span class="dbb-unit">{#if $calorieGoalMode === 'dynamic' && _dynamicCaloriesOut != null}⚡ {:else if $calorieGoalMode === 'adaptive' && _adaptiveTdee != null}📈 {/if}{_eatEnergy.unit} eaten</span>
+            <span class="dbb-unit">{#if $calorieGoalMode === 'dynamic' && _dynamicCaloriesOut != null}⚡ {:else if $calorieGoalMode === 'adaptive' && _adaptiveTdee != null}📈 {/if}{_eatEnergy.unit} {$uiLocaleText("ui_text.tdc813ae4a000")}</span>
           {/if}
         </div>
         <div class="dbb-macros">
           <span class="dbb-macro" style="color:var(--macro-protein)">
             {#if _totalsMode === 'remaining' && protGoal != null}{Math.round((protGoal - $_protTween)*10)/10}{:else}{Math.round($_protTween*10)/10}{/if}
-            <span class="dbb-mlabel">g Protein</span>
+            <span class="dbb-mlabel">{$uiLocaleText("ui_text.t3335f29100b0")}</span>
           </span>
           <span class="dbb-macro" style="color:var(--macro-carbs)">
             {#if _totalsMode === 'remaining' && carbGoal != null}{Math.round((carbGoal - $_carbTween)*10)/10}{:else}{Math.round($_carbTween*10)/10}{/if}
-            <span class="dbb-mlabel">g Carbs</span>
+            <span class="dbb-mlabel">{$uiLocaleText("ui_text.t7856c6d2ba58")}</span>
           </span>
           <span class="dbb-macro" style="color:var(--macro-fat)">
             {#if _totalsMode === 'remaining' && fatGoal != null}{Math.round((fatGoal - $_fatTween)*10)/10}{:else}{Math.round($_fatTween*10)/10}{/if}
-            <span class="dbb-mlabel">g Fat</span>
+            <span class="dbb-mlabel">{$uiLocaleText("ui_text.taba4b833dd43")}</span>
           </span>
         </div>
       </div>
@@ -2641,7 +2644,7 @@
         {@const _aE = Nutrition.displayEnergy(_effectiveActive, $energyUnit)}
         {@const _adjE = Nutrition.displayEnergy(caloriesGoalAdjusted, $energyUnit)}
         <div class="dbb-activity-breakdown text-3 text-sm">
-          Goal {_gE.value.toLocaleString()} <span style="color:#4FFFB0">+ Activity {_aE.value.toLocaleString()}</span> = {_adjE.value.toLocaleString()} {_adjE.unit}
+          {$uiLocaleText("ui_text.tcdbf6975e8a3")} {_gE.value.toLocaleString()} <span style="color:#4FFFB0">{$uiLocaleText("ui_text.t9e4b39ab2f15")} {_aE.value.toLocaleString()}</span> = {_adjE.value.toLocaleString()} {_adjE.unit}
         </div>
       {/if}
       <!-- Water row -->
@@ -2654,7 +2657,7 @@
             </div>
             <span class="dbb-water-text">
               {#if _totalsMode === 'remaining'}
-                {_waterDisplay(Math.max(0, _waterGoalMl - _waterTotal))} left
+                {_waterDisplay(Math.max(0, _waterGoalMl - _waterTotal))} {$uiLocaleText("ui_text.t360f84035942")}
               {:else}
                 {_waterDisplay(_waterTotal)}
               {/if}
@@ -2670,7 +2673,7 @@
         <div class="dbb-nutrient-bars">
           {#each nutritionBarItems as nb}
             <div class="nb-row">
-              <span class="nb-label">{nb.label}</span>
+              <span class="nb-label">{translateUiText(nb.label, $uiLocaleText)}</span>
               <div class="nb-bar"><div class="nb-fill" class:over={nb.over} style="width:{nb.pct}%;{nb.over ? '' : 'background:' + nutrientBarColor(nb.id)}"></div></div>
               <span class="nb-val" class:over={nb.over}>
                 {#if _totalsMode === 'remaining' && nb.tgt}
@@ -2780,7 +2783,7 @@
     {#if _waterShowCustom}
       <div class="wc-custom-row" transition:slide={{ duration: 160 }}>
         <input class="input" type="text" inputmode="decimal" use:decimalInput
-          placeholder={`Amount (${_waterUnit === 'oz' ? 'fl oz' : _waterUnit})`}
+          placeholder={`Amount (${_waterUnit === 'oz' ? $uiLocaleText("ui_text.t0746dad20bcd") : _waterUnit})`}
           bind:value={_waterCustomAmt} bind:this={_waterCustomInput}
           on:keydown={e => e.key === 'Enter' && _addWaterCustom()} />
         <button class="btn btn-primary" on:click={_addWaterCustom}>{$_('diary.water.add')}</button>
@@ -2789,7 +2792,7 @@
 
     <!-- Today's log -->
     {#if _waterLogs.length > 0}
-      <p class="section-title" style="padding:12px 0 8px">Today's Log</p>
+      <p class="section-title" style="padding:12px 0 8px">{$uiLocaleText("ui_text.t353f3405f4fe")}</p>
       <div class="card wc-log-card">
         {#each _waterLogs as log, i}
           {#if i > 0}<div class="wc-divider"></div>{/if}
@@ -2804,10 +2807,10 @@
                 on:keydown={e => { if (e.key === 'Enter') _saveWaterEdit(i); if (e.key === 'Escape') _waterEditIndex = -1; }}
                 autofocus />
               <span class="text-3 text-sm">{_waterUnit}</span>
-              <button class="btn-icon" on:click={() => _saveWaterEdit(i)} title="Save">
+              <button class="btn-icon" on:click={() => _saveWaterEdit(i)} title="{$uiLocaleText("settings_email.form.save")}">
                 <span class="material-symbols-rounded" style="font-size:18px;color:var(--accent)">check</span>
               </button>
-              <button class="btn-icon" on:click={() => _waterEditIndex = -1} title="Cancel">
+              <button class="btn-icon" on:click={() => _waterEditIndex = -1} title="{$uiLocaleText("settings_backup.dialogs.cancel")}">
                 <span class="material-symbols-rounded" style="font-size:18px;color:var(--text-3)">close</span>
               </button>
             </div>
@@ -2815,7 +2818,7 @@
             <div class="wc-log-row" role="button" tabindex="0"
               on:click={() => _startWaterEdit(i)}
               on:keydown={e => e.key === 'Enter' && _startWaterEdit(i)}
-              title="Tap to edit">
+              title="{$uiLocaleText("ui_text.tf69e65571ca4")}">
               <span class="material-symbols-rounded wc-log-icon">water_drop</span>
               <div class="wc-log-info">
                 <span class="font-medium">{_waterDisplay(log.amount)}</span>
@@ -2849,7 +2852,7 @@
              macros + optional name). No Serving Size / Unit / Number of
              Servings because the entry has no portion concept. -->
         {@const _qcUnit = $energyUnit === 'kJ' ? 'kJ' : 'kcal'}
-        <label class="form-label" for="qce-name">Name (optional)</label>
+        <label class="form-label" for="qce-name">{$uiLocaleText("fasting.name_ph")}</label>
         <input id="qce-name" class="input" type="text" maxlength="60"
                placeholder={$_('diary_deep.qce_name_ph')}
                bind:value={editName} />
@@ -2906,7 +2909,7 @@
           <input class="input" type="text" inputmode="decimal" use:decimalInput bind:value={editPortion} data-field="portion" style="width:100%" />
         </div>
         <div style="width:100px">
-          <label class="form-label" style="font-size:11px;color:var(--text-3);display:block;margin-bottom:4px">Unit</label>
+          <label class="form-label" style="font-size:11px;color:var(--text-3);display:block;margin-bottom:4px">{$uiLocaleText("meal_editor.field_unit")}</label>
           {#if editItem?.is_recipe && editItem.unit === 'serving'}
             <span>{$_('mealtime.serving_unit')}</span>
           {:else}
@@ -2937,15 +2940,15 @@
         </div>
         <div class="edit-macro-pill" style="background:var(--macro-protein-dim)">
           <span class="edit-macro-val" style="color:var(--macro-protein)">{Math.round((editCalc.proteins || 0) * 10)/10}g</span>
-          <span class="edit-macro-label">protein</span>
+          <span class="edit-macro-label">{$uiLocaleText("ui_text.tec871480d85b")}</span>
         </div>
         <div class="edit-macro-pill" style="background:var(--macro-carbs-dim)">
           <span class="edit-macro-val" style="color:var(--macro-carbs)">{Math.round((editCalc.carbohydrates || 0) * 10)/10}g</span>
-          <span class="edit-macro-label">carbs</span>
+          <span class="edit-macro-label">{$uiLocaleText("ui_text.t0a22a3c874d6")}</span>
         </div>
         <div class="edit-macro-pill" style="background:var(--macro-fat-dim)">
           <span class="edit-macro-val" style="color:var(--macro-fat)">{Math.round((editCalc.fat || 0) * 10)/10}g</span>
-          <span class="edit-macro-label">fat</span>
+          <span class="edit-macro-label">{$uiLocaleText("ui_text.tbe07f5139a61")}</span>
         </div>
       </div>
       <button class="btn btn-primary w-full" style="margin-top:16px" on:click={saveEditItem}>{$_('diary.edit_item.save')}</button>
@@ -2961,8 +2964,8 @@
 <Dialog
   bind:open={showDeleteDialog}
   title={$_('diary.confirm.remove_item', { values: { name: actionItem?.name || $_('diary.confirm.remove_fallback') } })}
-  message="This will remove it from your diary."
-  confirmText="Remove"
+  message="{$uiLocaleText("ui_text.t673fca660607")}"
+  confirmText="{$uiLocaleText("settings_auth.form.remove_title")}"
   dangerous
   on:confirm={doDelete}
 />
@@ -2970,9 +2973,9 @@
 <!-- Multi-delete confirm dialog -->
 <Dialog
   bind:open={showMultiDeleteDialog}
-  title="Delete {selectedItems.size} item{selectedItems.size !== 1 ? 's' : ''}?"
-  message="This will permanently remove the selected items from your diary."
-  confirmText="Delete"
+  title="{$uiLocaleText("settings_backup.dialogs.delete_backup_confirm")} {selectedItems.size} {$uiLocaleText("diary.confirm.remove_fallback")}{selectedItems.size !== 1 ? $uiLocaleText("ui_text.t043a718774c5") : ''}?"
+  message="{$uiLocaleText("ui_text.t13865d3d1bdb")}"
+  confirmText="{$uiLocaleText("settings_backup.dialogs.delete_backup_confirm")}"
   dangerous
   on:confirm={doDeleteSelected}
 />
@@ -2996,7 +2999,7 @@
 <!-- Move to meal action sheet -->
 <ActionSheet
   bind:open={showMoveToMeal}
-  title="Move to Meal"
+  title="{$uiLocaleText("ui_text.t5ad356d8baa2")}"
   actions={meals.map((m, i) => ({ label: m, icon: mealIcon(m), value: i }))}
   on:select={moveItemToMeal}
 />
@@ -3007,7 +3010,7 @@
   {@const _hasItems = _mealItems.length > 0}
   <ActionSheet
     bind:open={showMealAction}
-    title={meals[actionMealIdx] + (_hasItems ? ` · ${_mealItems.length} item${_mealItems.length === 1 ? '' : 's'}` : ' · empty')}
+    title={meals[actionMealIdx] + (_hasItems ? $uiLocaleText("ui_text.t8f59492e1486", { values: { value0: _mealItems.length, value1: _mealItems.length === 1 ? '' : $uiLocaleText("ui_text.t043a718774c5") } }) : $uiLocaleText("ui_text.t4c36e3c86a8f"))}
     actions={_hasItems ? [
       { label: 'Move Items to…', icon: 'swap_horiz',   value: 'move'      },
       { label: 'Copy',           icon: 'content_copy', value: 'copy_to'   },
@@ -3026,7 +3029,7 @@
 <!-- Meal target picker (for copy/move items to…) -->
 <ActionSheet
   bind:open={showMealTargetPicker}
-  title="Move to meal"
+  title="{$uiLocaleText("ui_text.t359ab2a5d698")}"
   actions={meals.map((m, i) => ({ label: m, icon: mealIcon(m), value: i }))}
   on:select={onMealTargetPick}
 />
@@ -3047,13 +3050,13 @@
     on:click={() => { if (!_sheetLock) showCopySheet = false; }} on:keydown={() => {}}>
     <div class="bs-sheet copy-date-sheet" on:click|stopPropagation on:keydown={() => {}}>
       <div class="sheet-handle"></div>
-      <p class="sheet-title">Copy "{copySourceName}" to…</p>
+      <p class="sheet-title">{$uiLocaleText("ui_text.td39a23d5d44d")}{copySourceName}{$uiLocaleText("ui_text.t9ac7958c8338")}</p>
       <label class="copy-date-label">
-        <span>Date</span>
+        <span>{$uiLocaleText("ui_text.t99c40ab40592")}</span>
         <DateInput bind:value={copyDate} />
       </label>
       <label class="copy-date-label">
-        <span>Meal</span>
+        <span>{$uiLocaleText("ui_text.tc3940d7d61c8")}</span>
         <select bind:value={copyMeal} class="select sel-sm" style="width:100%">
           {#each meals as m, i}
             <option value={i}>{m}</option>
@@ -3063,7 +3066,7 @@
       <div class="copy-date-actions">
         <button class="btn btn-ghost" on:click={() => showCopySheet = false} disabled={copyBusy}>{$_('diary_deep.cancel')}</button>
         <button class="btn btn-primary" on:click={onConfirmCopy} disabled={!copyDate || copyBusy}>
-          {copyBusy ? 'Copying…' : 'Copy'}
+          {copyBusy ? $uiLocaleText("ui_text.td250fad8b1a2") : $uiLocaleText("settings_webhooks.just_created.copy")}
         </button>
       </div>
     </div>
@@ -3074,8 +3077,8 @@
 <Dialog
   bind:open={showClearMealDialog}
   title={$_('diary.confirm.clear_all_meal', { values: { meal: actionMealIdx != null ? meals[actionMealIdx] : $_('diary.confirm.clear_all_fallback') } })}
-  message="This will remove every item in this meal from your diary for {$currentDate}. This can't be undone."
-  confirmText="Clear"
+  message="{$uiLocaleText("ui_text.tfab1d9ce42d2")} {$currentDate}{$uiLocaleText("ui_text.tac846b098de5")}"
+  confirmText="{$uiLocaleText("settings_nutrition_import.clear")}"
   dangerous
   on:confirm={doClearMeal}
 />
@@ -3086,20 +3089,20 @@
     on:click={() => { if (!_sheetLock && !saveAsMealSaving) showSaveAsMeal = false; }} use:closeOnBack={() => { if (!saveAsMealSaving) showSaveAsMeal = false; }} on:keydown={() => {}}>
     <div class="bs-sheet copy-date-sheet" on:click|stopPropagation on:keydown={() => {}}>
       <div class="sheet-handle"></div>
-      <p class="sheet-title">Save {actionMealIdx != null ? meals[actionMealIdx] : 'meal'} to library</p>
+      <p class="sheet-title">{$uiLocaleText("settings_email.form.save")} {actionMealIdx != null ? meals[actionMealIdx] : 'meal'} {$uiLocaleText("ui_text.t9fa835720270")}</p>
       <label class="copy-date-label">
         <span>{$_('diary_deep.meal_name')}</span>
         <input type="text" bind:value={saveAsMealName} bind:this={saveAsMealNameInput}
-          class="copy-date-input" placeholder="e.g. Usual breakfast" />
+          class="copy-date-input" placeholder="{$uiLocaleText("ui_text.tf98dbf2262a4")}" />
       </label>
       <p class="text-3 text-sm" style="margin:8px 0 0">
-        {#if actionMealIdx != null}{getMealItems(entry.items, actionMealIdx).length} item{getMealItems(entry.items, actionMealIdx).length === 1 ? '' : 's'} will be saved{/if}
+        {#if actionMealIdx != null}{getMealItems(entry.items, actionMealIdx).length} {$uiLocaleText("diary.confirm.remove_fallback")}{getMealItems(entry.items, actionMealIdx).length === 1 ? '' : $uiLocaleText("ui_text.t043a718774c5")} {$uiLocaleText("ui_text.t8520ff7bb533")}{/if}
       </p>
       <div class="copy-date-actions">
         <button class="btn btn-ghost" disabled={saveAsMealSaving}
           on:click={() => showSaveAsMeal = false}>{$_('diary_deep.cancel')}</button>
         <button class="btn btn-primary" disabled={saveAsMealSaving || !saveAsMealName.trim()}
-          on:click={doSaveAsMeal}>{saveAsMealSaving ? 'Saving…' : 'Save'}</button>
+          on:click={doSaveAsMeal}>{saveAsMealSaving ? $uiLocaleText("settings_email.form.saving") : $uiLocaleText("settings_email.form.save")}</button>
       </div>
     </div>
   </div>
@@ -3124,7 +3127,7 @@
       <div class="sheet-handle"></div>
       <div class="sheet-header-row">
         <h3 class="sheet-title">{$_('diary_deep.body_stats')}</h3>
-        <button class="btn-icon sheet-close-btn" on:click={() => diaryShowBodyStats.set(false)} aria-label="Close" title="Close">
+        <button class="btn-icon sheet-close-btn" on:click={() => diaryShowBodyStats.set(false)} aria-label="{$uiLocaleText("barcode_scanner.close_short")}" title="{$uiLocaleText("barcode_scanner.close_short")}">
           <span class="material-symbols-rounded">close</span>
         </button>
       </div>
@@ -3132,43 +3135,43 @@
       <div class="bs-sheet-body">
         <div class="bs-grid">
           {#if !($hiddenBodyStats||[]).includes('weight')}
-          <div><label class="form-label">Weight ({$weightUnit||'kg'})</label>
+          <div><label class="form-label">{$uiLocaleText("ui_text.t1f03b8712736")}{$weightUnit||'kg'})</label>
             <input class="input" type="text" inputmode="decimal" use:decimalInput bind:value={bodyStatsData.weight} bind:this={weightInput} /></div>
           {/if}
           {#if !($hiddenBodyStats||[]).includes('body_fat')}
-          <div><label class="form-label">Body Fat %</label>
+          <div><label class="form-label">{$uiLocaleText("ui_text.t9c0e4652a292")}</label>
             <input class="input" type="text" inputmode="decimal" use:decimalInput max="100" bind:value={bodyStatsData.body_fat} /></div>
           {/if}
           {#if !($hiddenBodyStats||[]).includes('body_water')}
-          <div><label class="form-label">Body Water %</label>
+          <div><label class="form-label">{$uiLocaleText("ui_text.t6f5bd2d9d24b")}</label>
             <input class="input" type="text" inputmode="decimal" use:decimalInput max="100" bind:value={bodyStatsData.body_water} /></div>
           {/if}
           {#if !($hiddenBodyStats||[]).includes('neck')}
-          <div><label class="form-label">Neck ({$lengthUnit||'in'})</label>
+          <div><label class="form-label">{$uiLocaleText("ui_text.t550244203aba")}{$lengthUnit||'in'})</label>
             <input class="input" type="text" inputmode="decimal" use:decimalInput bind:value={bodyStatsData.neck} /></div>
           {/if}
           {#if !($hiddenBodyStats||[]).includes('waist')}
-          <div><label class="form-label">Waist ({$lengthUnit||'in'})</label>
+          <div><label class="form-label">{$uiLocaleText("ui_text.t3656f82db5b9")}{$lengthUnit||'in'})</label>
             <input class="input" type="text" inputmode="decimal" use:decimalInput bind:value={bodyStatsData.waist} /></div>
           {/if}
           {#if !($hiddenBodyStats||[]).includes('hips')}
-          <div><label class="form-label">Hips ({$lengthUnit||'in'})</label>
+          <div><label class="form-label">{$uiLocaleText("ui_text.t6f1d9b22549c")}{$lengthUnit||'in'})</label>
             <input class="input" type="text" inputmode="decimal" use:decimalInput bind:value={bodyStatsData.hips} /></div>
           {/if}
           {#if !($hiddenBodyStats||[]).includes('chest')}
-          <div><label class="form-label">Chest ({$lengthUnit||'in'})</label>
+          <div><label class="form-label">{$uiLocaleText("ui_text.tff30abede5cb")}{$lengthUnit||'in'})</label>
             <input class="input" type="text" inputmode="decimal" use:decimalInput bind:value={bodyStatsData.chest} /></div>
           {/if}
           {#if !($hiddenBodyStats||[]).includes('thighs')}
-          <div><label class="form-label">Thighs ({$lengthUnit||'in'})</label>
+          <div><label class="form-label">{$uiLocaleText("ui_text.t0d85b2529896")}{$lengthUnit||'in'})</label>
             <input class="input" type="text" inputmode="decimal" use:decimalInput bind:value={bodyStatsData.thighs} /></div>
           {/if}
           {#if !($hiddenBodyStats||[]).includes('biceps')}
-          <div><label class="form-label">Biceps ({$lengthUnit||'in'})</label>
+          <div><label class="form-label">{$uiLocaleText("ui_text.t7fb8d1e3af76")}{$lengthUnit||'in'})</label>
             <input class="input" type="text" inputmode="decimal" use:decimalInput bind:value={bodyStatsData.biceps} /></div>
           {/if}
           {#if !($hiddenBodyStats||[]).includes('calves')}
-          <div><label class="form-label">Calves ({$lengthUnit||'in'})</label>
+          <div><label class="form-label">{$uiLocaleText("ui_text.t7fea877fde75")}{$lengthUnit||'in'})</label>
             <input class="input" type="text" inputmode="decimal" use:decimalInput bind:value={bodyStatsData.calves} /></div>
           {/if}
         </div>
@@ -3192,7 +3195,7 @@
         <h3 class="sheet-title">{$_('diary_deep.nutrition_summary')}</h3>
         <div style="display:flex;align-items:center;gap:8px">
           <span class="text-3 text-sm">{formatDateSub($currentDate, $dateFormat)}</span>
-          <button class="btn-icon sheet-close-btn" on:click={() => diaryShowNutritionSummary.set(false)} aria-label="Close" title="Close">
+          <button class="btn-icon sheet-close-btn" on:click={() => diaryShowNutritionSummary.set(false)} aria-label="{$uiLocaleText("barcode_scanner.close_short")}" title="{$uiLocaleText("barcode_scanner.close_short")}">
             <span class="material-symbols-rounded">close</span>
           </button>
         </div>
@@ -3209,8 +3212,8 @@
           <button
             class="ns-legend-toggle"
             on:click={() => macroLegendMode.set($macroLegendMode === 'grams' ? 'percent' : 'grams')}
-            aria-label="Toggle macro display between percent and grams"
-            title="Toggle percent / grams">
+            aria-label="{$uiLocaleText("ui_text.tb2d9743c8342")}"
+            title="{$uiLocaleText("ui_text.tcc3edbefd971")}">
             <span class="ns-lt-opt" class:ns-lt-active={$macroLegendMode === 'percent'}>%</span>
             <span class="ns-lt-opt" class:ns-lt-active={$macroLegendMode === 'grams'}>g</span>
           </button>
@@ -3252,7 +3255,7 @@
             <div class="ns-row ns-row-clickable" role="button" tabindex="0"
                  on:click={() => _nsToggle(n.id)}
                  on:keydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); _nsToggle(n.id); } }}>
-              <span>{n.label}</span>
+              <span>{translateUiText(n.label, $uiLocaleText)}</span>
               <span class="ns-row-right">
                 <span class="font-medium">{(Math.round((totals[n.id]||0)*10)/10).toLocaleString()} {n.unit}</span>
                 <span class="material-symbols-rounded ns-chev" class:open={isOpen}>chevron_right</span>
@@ -3261,15 +3264,15 @@
             {#if isOpen && _nsContributors}
               <div class="ns-contrib" transition:slide={{ duration: 160 }}>
                 <div class="ns-contrib-head">
-                  {_nsContributors.allShown ? 'All Contributors' : 'Top Contributors'}
+                  {_nsContributors.allShown ? $uiLocaleText("ui_text.tc5f372ae8116") : $uiLocaleText("ui_text.tcb4ac231b5eb")}
                 </div>
                 {#if _nsContributors.visible.length === 0}
-                  <div class="ns-contrib-empty">No items contribute to this nutrient.</div>
+                  <div class="ns-contrib-empty">{$uiLocaleText("ui_text.t18d63c14485d")}</div>
                 {:else}
                   {#each _nsContributors.visible as c}
                     <div class="ns-contrib-row">
                       <span class="ns-contrib-name">
-                        {c.name}{#if c.portion}<span class="ns-contrib-meta"> — {c.portion}</span>{/if}{#if c.isQuick}<span class="ns-contrib-meta"> (Quick entry)</span>{/if}
+                        {c.name}{#if c.portion}<span class="ns-contrib-meta"> — {c.portion}</span>{/if}{#if c.isQuick}<span class="ns-contrib-meta"> {$uiLocaleText("ui_text.t1aca1c669129")}</span>{/if}
                       </span>
                       <span class="ns-contrib-val">{(Math.round(c.value*10)/10).toLocaleString()} {n.unit}</span>
                     </div>
@@ -3279,14 +3282,14 @@
                          on:click|stopPropagation={() => _nsShowAll = true}
                          on:keydown|stopPropagation={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); _nsShowAll = true; } }}>
                       <span class="ns-contrib-name">
-                        + {_nsContributors.hiddenCount} more {_nsContributors.hiddenCount === 1 ? 'item' : 'items'}
-                        <span class="ns-contrib-meta">(tap to expand)</span>
+                        + {_nsContributors.hiddenCount} {$uiLocaleText("ui_text.t187897ce0afc")} {_nsContributors.hiddenCount === 1 ? $uiLocaleText("diary.confirm.remove_fallback") : $uiLocaleText("settings_nutrition_import.stats_items")}
+                        <span class="ns-contrib-meta">{$uiLocaleText("ui_text.t7c84bae8cc70")}</span>
                       </span>
                       <span class="ns-contrib-val">{(Math.round(_nsContributors.hiddenSum*10)/10).toLocaleString()} {n.unit}</span>
                     </div>
                   {:else if _nsContributors.allShown && _nsContributors.visible.length > 5}
                     <button class="ns-contrib-collapse" on:click|stopPropagation={() => _nsShowAll = false}>
-                      Show top 5
+                      {$uiLocaleText("ui_text.t4fcbaafdd60e")}
                     </button>
                   {/if}
                 {/if}
@@ -3300,7 +3303,7 @@
 {/if}
 
 <!-- Per-meal nutrition totals sheet -->
-<Sheet open={mealTotalsIdx != null} title={mealTotalsIdx != null ? `${meals[mealTotalsIdx]} totals` : ''}
+<Sheet open={mealTotalsIdx != null} title={mealTotalsIdx != null ? $uiLocaleText("ui_text.tf0ab2672ce82", { values: { value0: meals[mealTotalsIdx] } }) : ''}
   on:close={() => mealTotalsIdx = null}>
   {@const _nsMealEnergy = Nutrition.displayEnergy(_mealTotals.calories || 0, $energyUnit)}
   <div class="ns-body">
@@ -3325,13 +3328,13 @@
     <div class="ns-rows">
       {#each NUTRIMENTS.filter(n => ($diaryShowAllNutrients ? true : n.default) && (_mealTotals[n.id] || 0) > 0) as n}
         <div class="ns-row">
-          <span>{n.label}</span>
+          <span>{translateUiText(n.label, $uiLocaleText)}</span>
           <span class="font-medium">{(Math.round((_mealTotals[n.id]||0)*10)/10).toLocaleString()} {n.unit}</span>
         </div>
       {/each}
     </div>
     <div class="text-3 text-sm" style="text-align:center;padding:8px 0 4px">
-      {_mealTotalsItems.length} {_mealTotalsItems.length === 1 ? 'item' : 'items'}
+      {_mealTotalsItems.length} {_mealTotalsItems.length === 1 ? $uiLocaleText("diary.confirm.remove_fallback") : $uiLocaleText("settings_nutrition_import.stats_items")}
     </div>
   </div>
 </Sheet>

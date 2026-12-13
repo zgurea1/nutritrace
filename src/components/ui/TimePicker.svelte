@@ -1,4 +1,6 @@
 <script>
+  import { translateUiText } from "../../lib/ui-text.js";
+  import { _ as uiLocaleText } from 'svelte-i18n';
   import { closeOnBack } from '../../lib/back-stack.js';
   import { createEventDispatcher } from 'svelte';
   import { _ } from 'svelte-i18n';
@@ -69,7 +71,7 @@
 </script>
 
 <button class="tp-trigger" {disabled} on:click={() => { _parse(value); open = true; }}>
-  {#if label}<span class="tp-label">{label}</span>{/if}
+  {#if label}<span class="tp-label">{translateUiText(label, $uiLocaleText)}</span>{/if}
   <span class="tp-value" class:tp-placeholder={!value && placeholder}>{_display(value)}</span>
   <span class="material-symbols-rounded" style="font-size:18px;color:var(--text-3)">schedule</span>
 </button>
@@ -115,8 +117,8 @@
           <div class="tp-col tp-col-ampm">
             <div class="tp-col-label">&nbsp;</div>
             <div class="tp-ampm">
-              <button class="tp-cell tp-cell-ampm" class:tp-sel={selAmPm === 'AM'} on:click={() => selAmPm = 'AM'}>AM</button>
-              <button class="tp-cell tp-cell-ampm" class:tp-sel={selAmPm === 'PM'} on:click={() => selAmPm = 'PM'}>PM</button>
+              <button class="tp-cell tp-cell-ampm" class:tp-sel={selAmPm === 'AM'} on:click={() => selAmPm = 'AM'}>{$uiLocaleText("ui_text.tc8f48a68649d")}</button>
+              <button class="tp-cell tp-cell-ampm" class:tp-sel={selAmPm === 'PM'} on:click={() => selAmPm = 'PM'}>{$uiLocaleText("ui_text.t6b987654a411")}</button>
             </div>
           </div>
         {/if}

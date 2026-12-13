@@ -1,4 +1,6 @@
 <script>
+  import { translateUiText } from "../../lib/ui-text.js";
+  import { _ as uiLocaleText } from 'svelte-i18n';
   import { closeOnBack } from '../../lib/back-stack.js';
   import { createEventDispatcher } from 'svelte';
   import { portal } from '../../lib/portal.js';
@@ -80,12 +82,12 @@
 <div class="crop-overlay" role="dialog" aria-modal="true" use:portal use:closeOnBack={() => dispatch('cancel')}>
   <div class="crop-popup">
     <div class="crop-header">
-      <span class="crop-title">{title}</span>
+      <span class="crop-title">{translateUiText(title, $uiLocaleText)}</span>
       <button class="btn-icon" on:click={() => dispatch('cancel')} aria-label={cancelLabel} title={cancelLabel}>
         <span class="material-symbols-rounded">close</span>
       </button>
     </div>
-    <p class="crop-hint">{hint}</p>
+    <p class="crop-hint">{translateUiText(hint, $uiLocaleText)}</p>
     <div
       class="crop-container"
       bind:this={container}
@@ -93,7 +95,7 @@
       on:pointerup={endInteraction}
       on:pointercancel={endInteraction}
       role="img"
-      aria-label={title}
+      aria-label={translateUiText(title, $uiLocaleText)}
     >
       <img bind:this={image} {src} class="crop-image" alt="" draggable="false" on:load={initializeCrop} />
       {#if crop.size > 0}
@@ -104,14 +106,14 @@
           on:pointerdown={(event) => startInteraction(event, 'move')}
           role="button"
           tabindex="0"
-          aria-label="Drag to reposition crop"
+          aria-label="{$uiLocaleText("ui_text.tcd7593ba84b1")}"
           on:keydown={() => {}}
         >
           <button
             type="button"
             class="crop-resize-handle"
             on:pointerdown|stopPropagation={(event) => startInteraction(event, 'resize')}
-            aria-label="Drag to resize crop"
+            aria-label="{$uiLocaleText("ui_text.t0a3d5f79577a")}"
           ></button>
         </div>
       {/if}

@@ -1,4 +1,5 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
   import { createEventDispatcher } from 'svelte';
   import { _ } from 'svelte-i18n';
   import Sheet from '../ui/Sheet.svelte';
@@ -96,13 +97,12 @@
   }
 </script>
 
-<Sheet bind:open height="full" title="Bulk Import Foods" on:close={close}>
+<Sheet bind:open height="full" title="{$uiLocaleText("settings_import_export.actions.bulk_import")}" on:close={close}>
   <div class="wrap">
     <Tabs {tabs} bind:active={activeTab} />
 
     <div class="hint">
-      Paste or upload a {activeTab === 0 ? 'JSON' : 'CSV'} file. Each row needs at minimum
-      a <code>name</code> and <code>calories</code>; other nutrients are optional.
+      {$uiLocaleText("ui_text.t883c5eac448a")} {activeTab === 0 ? 'JSON' : 'CSV'} {$uiLocaleText("ui_text.t85b40c54e5ab")} <code>name</code> {$uiLocaleText("ui_text.t6201111b83a0")} <code>calories</code>{$uiLocaleText("ui_text.t1b45c61fe390")}
       <button class="link-btn" type="button" on:click={downloadTemplate}>{$_('bulk_import.download_template')}</button>
     </div>
 
@@ -115,9 +115,9 @@
       ></textarea>
     {:else}
       <div class="upload-area">
-        <p class="upload-note">CSV files don't paste cleanly. Use the upload button.</p>
+        <p class="upload-note">{$uiLocaleText("ui_text.t6ac90958db85")}</p>
         {#if csvText}
-          <p class="filename">Loaded: {_fileName || 'pasted'}</p>
+          <p class="filename">{$uiLocaleText("ui_text.t0b363138bbc4")} {_fileName || 'pasted'}</p>
         {/if}
       </div>
     {/if}
@@ -125,7 +125,7 @@
     <div class="row-actions">
       <button class="btn btn-secondary" type="button" on:click={pickFile}>
         <span class="material-symbols-rounded" style="font-size:18px">upload_file</span>
-        Upload file
+        {$uiLocaleText("ui_text.td99bcd78b586")}
       </button>
       {#if currentText}
         <button class="btn btn-secondary" type="button" on:click={clearInput}>{$_('bulk_import.clear')}</button>
@@ -136,12 +136,12 @@
     {#if currentText}
       <div class="preview">
         <div class="preview-summary">
-          <span class="chip ok">{results.valid.length} ready</span>
+          <span class="chip ok">{results.valid.length} {$uiLocaleText("ui_text.tb24d6d33736e")}</span>
           {#if results.duplicates.length > 0}
-            <span class="chip warn">{results.duplicates.length} duplicate barcode{results.duplicates.length === 1 ? '' : 's'}</span>
+            <span class="chip warn">{results.duplicates.length} {$uiLocaleText("ui_text.t5e3367c0331f")}{results.duplicates.length === 1 ? '' : $uiLocaleText("ui_text.t043a718774c5")}</span>
           {/if}
           {#if parsed.errors.length > 0}
-            <span class="chip err">{parsed.errors.length} error{parsed.errors.length === 1 ? '' : 's'}</span>
+            <span class="chip err">{parsed.errors.length} {$uiLocaleText("ui_text.tca00fccfb408")}{parsed.errors.length === 1 ? '' : $uiLocaleText("ui_text.t043a718774c5")}</span>
           {/if}
         </div>
 
@@ -160,22 +160,22 @@
         {/if}
 
         {#if results.duplicates.length > 0}
-          <p class="preview-section-label warn">Skipped (barcode already in your catalog)</p>
+          <p class="preview-section-label warn">{$uiLocaleText("ui_text.t6960f8e2dc6a")}</p>
           <ul class="preview-list">
             {#each results.duplicates as f}
               <li>
                 <span class="food-name">{f.name}</span>
-                <span class="food-meta">barcode {f.barcode}</span>
+                <span class="food-meta">{$uiLocaleText("ui_text.t90c155110575")} {f.barcode}</span>
               </li>
             {/each}
           </ul>
         {/if}
 
         {#if parsed.errors.length > 0}
-          <p class="preview-section-label err">Errors (fix or remove these rows before importing)</p>
+          <p class="preview-section-label err">{$uiLocaleText("ui_text.t45a48f318b12")}</p>
           <ul class="preview-list err-list">
             {#each parsed.errors as e}
-              <li>Row {e.row}: {e.message}</li>
+              <li>{$uiLocaleText("ui_text.t95110d74c4c0")} {e.row}: {e.message}</li>
             {/each}
           </ul>
         {/if}
@@ -185,7 +185,7 @@
     <div class="footer">
       <button class="btn btn-secondary" type="button" on:click={close}>{$_('bulk_import.cancel')}</button>
       <button class="btn btn-primary" type="button" on:click={commit} disabled={!canCommit}>
-        Import {results.valid.length || ''}
+        {$uiLocaleText("settings_import_export.sections.import")} {results.valid.length || ''}
       </button>
     </div>
   </div>

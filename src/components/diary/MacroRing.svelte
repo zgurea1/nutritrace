@@ -1,4 +1,5 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
   import { tweened } from 'svelte/motion';
   import { cubicOut } from 'svelte/easing';
   import { slide } from 'svelte/transition';
@@ -154,7 +155,7 @@
     <span class="ring-cals">{_displayCals.value.toLocaleString()}</span>
     <span class="ring-unit">{_displayCals.unit}</span>
     {#if caloriesGoal}
-      <span class="ring-goal">of {_displayGoal.value.toLocaleString()}</span>
+      <span class="ring-goal">{$uiLocaleText("ui_text.t28391d3bc64e")} {_displayGoal.value.toLocaleString()}</span>
     {/if}
   </div>
 

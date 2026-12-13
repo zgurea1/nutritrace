@@ -6,6 +6,9 @@
   numbers + a 14-day mini chart of fasting hours.
 -->
 <script>
+  import { locale as uiActiveLocale } from 'svelte-i18n';
+  import { _ as uiLocaleText } from 'svelte-i18n';
+  import { translateUiText } from '../../lib/ui-text.js';
   import { onMount } from 'svelte';
   import { slide } from 'svelte/transition';
   import { _ } from 'svelte-i18n';
@@ -32,7 +35,7 @@
   function _fmtDayLabel(iso) {
     if (!iso) return '—';
     const d = new Date(iso);
-    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    return d.toLocaleDateString($uiActiveLocale || 'en', { month: 'short', day: 'numeric' });
   }
   function _fmtDuration(start, end) {
     if (!start || !end) return '—';
@@ -64,7 +67,7 @@
       const d = new Date(today);
       d.setUTCDate(d.getUTCDate() - i);
       const day = d.toISOString().slice(0, 10);
-      out.push({ day, label: d.toLocaleDateString(undefined, { weekday: 'narrow' }), hours: map.get(day) || 0 });
+      out.push({ day, label: d.toLocaleDateString($uiActiveLocale || 'en', { weekday: 'narrow' }), hours: map.get(day) || 0 });
     }
     return out;
   })();
@@ -81,19 +84,19 @@
 
   <div class="fi-stats">
     <div class="fi-stat">
-      <div class="fi-stat-value">{_stats.avg_hours || 0}<span class="fi-stat-unit">h</span></div>
+      <div class="fi-stat-value">{_stats.avg_hours || 0}<span class="fi-stat-unit">{$uiLocaleText("ui_text.taaa9402664f1")}</span></div>
       <div class="fi-stat-label">{$_('fasting_insights.avg_duration')}</div>
     </div>
     <div class="fi-stat">
-      <div class="fi-stat-value">{_stats.longest_hours || 0}<span class="fi-stat-unit">h</span></div>
+      <div class="fi-stat-value">{_stats.longest_hours || 0}<span class="fi-stat-unit">{$uiLocaleText("ui_text.taaa9402664f1")}</span></div>
       <div class="fi-stat-label">{$_('fasting_insights.longest')}</div>
     </div>
     <div class="fi-stat">
-      <div class="fi-stat-value">{_stats.current_streak}<span class="fi-stat-unit">d</span></div>
+      <div class="fi-stat-value">{_stats.current_streak}<span class="fi-stat-unit">{$uiLocaleText("ui_text.t18ac3e7343f0")}</span></div>
       <div class="fi-stat-label">{$_('fasting_insights.current_streak')}</div>
     </div>
     <div class="fi-stat">
-      <div class="fi-stat-value">{_stats.longest_streak}<span class="fi-stat-unit">d</span></div>
+      <div class="fi-stat-value">{_stats.longest_streak}<span class="fi-stat-unit">{$uiLocaleText("ui_text.t18ac3e7343f0")}</span></div>
       <div class="fi-stat-label">{$_('fasting_insights.longest_streak')}</div>
     </div>
   </div>
@@ -103,20 +106,20 @@
       <div class="fi-chart-col">
         <div class="fi-chart-bar-wrap">
           <div class="fi-chart-bar" style="height:{(d.hours / _maxHours * 100).toFixed(1)}%"
-            title="{d.day} · {d.hours.toFixed(1)}h"></div>
+            title="{d.day} · {d.hours.toFixed(1)}{$uiLocaleText("ui_text.taaa9402664f1")}"></div>
         </div>
-        <div class="fi-chart-label">{d.label}</div>
+        <div class="fi-chart-label">{translateUiText(d.label, $uiLocaleText)}</div>
       </div>
     {/each}
   </div>
-  <div class="fi-chart-caption">Last 14 days · {_stats.count} fast{_stats.count === 1 ? '' : 's'} logged</div>
+  <div class="fi-chart-caption">{$uiLocaleText("ui_text.tf3231514ede1")} {_stats.count} {$uiLocaleText("ui_text.t115dc3606fbf")}{_stats.count === 1 ? '' : $uiLocaleText("ui_text.t043a718774c5")} {$uiLocaleText("ui_text.t7baa99652be2")}</div>
 
   {#if $fastHistory && $fastHistory.length > 0}
     <button class="fi-history-toggle" type="button"
       on:click={() => _showHistory = !_showHistory}
       aria-expanded={_showHistory}>
       <span class="material-symbols-rounded" class:rot={_showHistory}>expand_more</span>
-      {_showHistory ? 'Hide' : 'Show'} Recent Fasts
+      {_showHistory ? $uiLocaleText("settings_notifications.push.hide") : $uiLocaleText("settings_notifications.push.show")} {$uiLocaleText("ui_text.t56e99ea92fd2")}
     </button>
     {#if _showHistory}
       <div class="fi-history" transition:slide={{ duration: 180 }}>
@@ -127,11 +130,11 @@
               <span class="fi-history-day">{_fmtDayLabel(f.start_at)}</span>
               <span class="fi-history-dur">{_fmtDuration(f.start_at, f.end_at)}</span>
               <span class="fi-history-goal" class:met={goalMet}>
-                Goal {f.goal_hours}h{goalMet ? ' ✓' : ''}
+                {$uiLocaleText("ui_text.tcdbf6975e8a3")} {f.goal_hours}{$uiLocaleText("ui_text.taaa9402664f1")}{goalMet ? ' ✓' : ''}
               </span>
             </div>
             <button class="btn-icon fi-history-del" on:click={() => _removeFast(f)}
-              aria-label="Remove this fast" title="Remove this fast">
+              aria-label="{$uiLocaleText("ui_text.t8d016dfac330")}" title="{$uiLocaleText("ui_text.t8d016dfac330")}">
               <span class="material-symbols-rounded">close</span>
             </button>
           </div>

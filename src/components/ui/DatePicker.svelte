@@ -16,6 +16,8 @@
   years back so a date 30+ years prior is reachable in two taps.
 -->
 <script>
+  import { locale as uiActiveLocale } from 'svelte-i18n';
+  import { _ as uiLocaleText } from 'svelte-i18n';
   import { createEventDispatcher } from 'svelte';
   import { localDateStr } from '../../lib/db.js';
 
@@ -59,7 +61,7 @@
 
   let showYearPicker  = false;
   let showMonthPicker = false;
-  $: calMonthName = new Date(calYear, calMonth, 1).toLocaleDateString(undefined, { month: 'long' });
+  $: calMonthName = new Date(calYear, calMonth, 1).toLocaleDateString($uiActiveLocale || 'en', { month: 'long' });
 
   // Year-grid range: respect min/max if set, otherwise default ±10 years from
   // today (suitable for date-jumping in Diary). When max is set without min
@@ -83,12 +85,7 @@
     return Array.from({ length: 22 }, (_, i) => (today - 10) + i);
   })();
 
-  const monthNames = [
-    {idx:0,short:'Jan'},{idx:1,short:'Feb'},{idx:2,short:'Mar'},
-    {idx:3,short:'Apr'},{idx:4,short:'May'},{idx:5,short:'Jun'},
-    {idx:6,short:'Jul'},{idx:7,short:'Aug'},{idx:8,short:'Sep'},
-    {idx:9,short:'Oct'},{idx:10,short:'Nov'},{idx:11,short:'Dec'},
-  ];
+  $: monthNames = Array.from({ length: 12 }, (_, idx) => ({idx, short: new Date(2026, idx, 1).toLocaleDateString($uiActiveLocale || 'en', { month: 'short' })}));
 
   function _todayStr() { return localDateStr(); }
 
@@ -114,18 +111,18 @@
 <div class="date-picker">
   <!-- Month / year navigation -->
   <div class="dp-nav">
-    <button class="btn-icon dp-nav-btn" on:click={calPrevMonth} disabled={calAtMin} aria-label="Previous month">
+    <button class="btn-icon dp-nav-btn" on:click={calPrevMonth} disabled={calAtMin} aria-label="{$uiLocaleText("ui_text.t6a2769502a5d")}">
       <span class="material-symbols-rounded">chevron_left</span>
     </button>
     <div class="dp-month-year">
-      <button class="dp-month-btn" on:click={() => { showMonthPicker = !showMonthPicker; showYearPicker = false; }} title="Pick month">
+      <button class="dp-month-btn" on:click={() => { showMonthPicker = !showMonthPicker; showYearPicker = false; }} title="{$uiLocaleText("ui_text.td78452cc78f1")}">
         {calMonthName}<span class="material-symbols-rounded" style="font-size:14px;vertical-align:middle;margin-left:2px">{showMonthPicker ? 'expand_less' : 'expand_more'}</span>
       </button>
-      <button class="dp-year-btn" on:click={() => { showYearPicker = !showYearPicker; showMonthPicker = false; }} title="Pick year">
+      <button class="dp-year-btn" on:click={() => { showYearPicker = !showYearPicker; showMonthPicker = false; }} title="{$uiLocaleText("ui_text.t7c457d530584")}">
         {calYear}<span class="material-symbols-rounded" style="font-size:14px;vertical-align:middle;margin-left:2px">{showYearPicker ? 'expand_less' : 'expand_more'}</span>
       </button>
     </div>
-    <button class="btn-icon dp-nav-btn" on:click={calNextMonth} disabled={calAtMax} aria-label="Next month">
+    <button class="btn-icon dp-nav-btn" on:click={calNextMonth} disabled={calAtMax} aria-label="{$uiLocaleText("ui_text.t74e53211fef4")}">
       <span class="material-symbols-rounded">chevron_right</span>
     </button>
   </div>
@@ -146,7 +143,7 @@
     </div>
   {:else}
     <div class="dp-grid">
-      {#each ['Su','Mo','Tu','We','Th','Fr','Sa'] as dh}
+      {#each Array.from({ length: 7 }, (_, i) => new Date(2026, 0, 4 + i).toLocaleDateString($uiActiveLocale || 'en', { weekday: 'short' })) as dh}
         <div class="dp-dh">{dh}</div>
       {/each}
       {#each {length: calFirstDay} as _}

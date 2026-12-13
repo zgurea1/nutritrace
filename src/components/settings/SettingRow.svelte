@@ -1,4 +1,6 @@
 <script>
+  import { _ } from "svelte-i18n";
+  import { translateUiText } from "../../lib/ui-text.js";
   /**
    * Shared settings row primitive. Every sub-page currently
    * hand-writes the same <div class="setting-row"><div><span
@@ -26,7 +28,7 @@
 {#if divider}<div class="setting-divider"></div>{/if}
 <div class="setting-row">
   <div class="sr-copy">
-    <span class="setting-label">{label}</span>
+    <span class="setting-label">{translateUiText(label, $_)}</span>
     {#if desc}<div class="setting-desc">{desc}</div>{/if}
   </div>
   <div class="sr-control">

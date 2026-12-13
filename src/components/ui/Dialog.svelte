@@ -1,4 +1,6 @@
 <script>
+  import { _ } from "svelte-i18n";
+  import { translateUiText } from "../../lib/ui-text.js";
   import { closeOnBack } from '../../lib/back-stack.js';
   import { scale, fade } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
@@ -48,18 +50,18 @@
       aria-labelledby="dlg-title"
     >
       {#if title}
-        <h3 class="dialog-title" id="dlg-title">{title}</h3>
+        <h3 class="dialog-title" id="dlg-title">{translateUiText(title, $_)}</h3>
       {/if}
       {#if message}
-        <p class="dialog-msg">{message}</p>
+        <p class="dialog-msg">{translateUiText(message, $_)}</p>
       {/if}
       <slot />
       <div class="dialog-actions">
-        <button class="btn btn-secondary" on:click={cancel}>{cancelText}</button>
+        <button class="btn btn-secondary" on:click={cancel}>{translateUiText(cancelText, $_)}</button>
         <button
           class="btn {dangerous ? 'btn-danger' : 'btn-primary'}"
           disabled={confirmDisabled}
-          on:click={confirm}>{confirmText}</button>
+          on:click={confirm}>{translateUiText(confirmText, $_)}</button>
       </div>
     </div>
   </div>

@@ -1,4 +1,5 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
   /**
    * ConnectionStatus — top-of-card banner for any integration that
    * connects to an external API. Promotes a single look + affordance
@@ -62,7 +63,7 @@
         <slot name="action">
           {#if onRetest}
             <button class="status-retest" on:click={onRetest} disabled={retestDisabled}>
-              {retestDisabled ? 'Testing…' : retestLabel}
+              {retestDisabled ? $uiLocaleText("ui_text.t407b7a04662f") : retestLabel}
             </button>
           {/if}
         </slot>
@@ -84,7 +85,7 @@
         <slot name="action">
           {#if onRetest}
             <button class="status-retest" on:click={onRetest} disabled={retestDisabled}>
-              {retestDisabled ? 'Testing…' : retestLabel}
+              {retestDisabled ? $uiLocaleText("ui_text.t407b7a04662f") : retestLabel}
             </button>
           {/if}
         </slot>
@@ -98,12 +99,12 @@
   <div class="status-pill fail">
     <div class="status-main">
       <span class="material-symbols-rounded">error</span>
-      <span>Not connected{error ? `: ${error}` : ''}</span>
+      <span>{$uiLocaleText("ui_text.t0303e1824670")}{error ? `: ${error}` : ''}</span>
       <div class="status-actions">
         <slot name="action">
           {#if onRetest}
             <button class="status-retest" on:click={onRetest} disabled={retestDisabled}>
-              {retestDisabled ? 'Testing…' : retestLabel}
+              {retestDisabled ? $uiLocaleText("ui_text.t407b7a04662f") : retestLabel}
             </button>
           {/if}
         </slot>

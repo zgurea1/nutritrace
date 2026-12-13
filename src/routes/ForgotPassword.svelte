@@ -1,4 +1,5 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
   import { push } from 'svelte-spa-router';
   import { _ } from 'svelte-i18n';
   import { apiUrl, resolveAssetUrl, iconUrl } from '../lib/platform.js';
@@ -55,7 +56,7 @@
         <input class="input" type="email" autocomplete="email"
           bind:value={email}
           on:keydown={e => e.key === 'Enter' && submit()}
-          placeholder="you@example.com" autofocus />
+          placeholder="{$uiLocaleText("settings_email.test_dialog.recipient_ph")}" autofocus />
       </div>
 
       {#if error}

@@ -1,4 +1,5 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
   import { createEventDispatcher, tick } from 'svelte';
   import { _ } from 'svelte-i18n';
   import Sheet from '../ui/Sheet.svelte';
@@ -275,7 +276,7 @@
         </button>
       </div>
       {#if met != null}
-        <span class="met-tag">MET {met.toFixed(1)}</span>
+        <span class="met-tag">{$uiLocaleText("ui_text.tdf1704ca267d")} {met.toFixed(1)}</span>
       {/if}
       {#if hasSuggestions}
         <div class="suggest">
@@ -284,7 +285,7 @@
             {#each filteredTemplates as t (t.id)}
               <button type="button" class="suggest-item" on:mousedown|preventDefault={() => pickTemplate(t)}>
                 <span class="suggest-name">{t.name}</span>
-                {#if t.met != null}<span class="suggest-met">MET {Number(t.met).toFixed(1)}</span>{/if}
+                {#if t.met != null}<span class="suggest-met">{$uiLocaleText("ui_text.tdf1704ca267d")} {Number(t.met).toFixed(1)}</span>{/if}
                 <span class="suggest-badge suggest-badge-template">{$_('diary.activity.suggest.template_badge')}</span>
               </button>
             {/each}
@@ -302,7 +303,7 @@
             {#each compendiumMatches as a (a.id)}
               <button type="button" class="suggest-item" on:mousedown|preventDefault={() => pickCompendium(a)}>
                 <span class="suggest-name">{a.name}</span>
-                <span class="suggest-met">MET {a.met.toFixed(1)}</span>
+                <span class="suggest-met">{$uiLocaleText("ui_text.tdf1704ca267d")} {a.met.toFixed(1)}</span>
               </button>
             {/each}
           {/if}

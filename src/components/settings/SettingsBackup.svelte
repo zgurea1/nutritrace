@@ -1,4 +1,7 @@
 <script>
+  import { locale as uiActiveLocale } from 'svelte-i18n';
+  import { _ as uiLocaleText } from 'svelte-i18n';
+  import { translateUiText } from '../../lib/ui-text.js';
   import { tick } from 'svelte';
   import { slide } from 'svelte/transition';
   import { _ } from 'svelte-i18n';
@@ -44,7 +47,7 @@
       reader.readAsDataURL(blob);
     });
     await Filesystem.writeFile({ path: `Download/${filename}`, data: base64, directory: Directory.ExternalStorage, recursive: true });
-    showSuccess(`Saved to Download/${filename}`);
+    showSuccess($uiLocaleText("ui_text.t1826bcb9f672", { values: { value0: filename } }));
   }
 
   function _downloadBlob(blob, filename) {
@@ -337,7 +340,7 @@
     } else if (next.getTime() <= now.getTime()) {
       next = new Date(next.getFullYear(), next.getMonth(), next.getDate() + 1, hh, mm, 0);
     }
-    return next.toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    return next.toLocaleString($uiActiveLocale || 'en', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   }
 
   async function _scrollToProgress() {
@@ -524,7 +527,7 @@
   <!-- Full backup (admin only, server mode only — files stored on server) -->
   {#if $currentUser?.role === 'admin' && !isNativeLocal}
   <p class="settings-group-heading">{$_('settings_backup.sections.full_backup')}</p>
-  <p class="settings-group-sub">Full server backup (SQLite + uploads) with optional scheduled runs. Admin only.</p>
+  <p class="settings-group-sub">{$uiLocaleText("ui_text.tde9ac18b6336")}</p>
   <div class="card settings-card">
     <div style="padding:12px 16px 4px">
       <p class="setting-desc" style="margin:0 0 12px">{$_('settings_backup.full_backup.desc_server')}</p>
@@ -621,7 +624,7 @@
         <div class="restore-progress" bind:this={restoreProgressEl}>
           <div class="restore-progress-label">
             <span class="material-symbols-rounded spin" style="font-size:15px;flex-shrink:0">autorenew</span>
-            {restoreStatus.label}
+            {translateUiText(restoreStatus.label, $uiLocaleText)}
           </div>
           <div class="restore-progress-track">
             <div class="restore-progress-fill" style="width:{restoreStatus.percent}%"></div>
@@ -670,7 +673,7 @@
 
   {#if isNativeLocal}
   <p class="settings-group-heading">{$_('settings_backup.sections.full_backup')}</p>
-  <p class="settings-group-sub">On-device backup zip saved to Documents/nutritrace-backups. Manual or scheduled.</p>
+  <p class="settings-group-sub">{$uiLocaleText("ui_text.td3d78bda3635")}</p>
   <div class="card settings-card">
     <div style="padding:12px 16px 4px">
       <p class="setting-desc" style="margin:0 0 12px">{$_('settings_backup.full_backup.desc_local')}</p>
@@ -807,7 +810,7 @@
   {/if}
   <!-- Danger zone -->
   <p class="settings-group-heading danger-zone-label">{$_('settings_backup.sections.danger_zone')}</p>
-  <p class="settings-group-sub">Irreversible actions. Wipe logged data or reset every setting to defaults.</p>
+  <p class="settings-group-sub">{$uiLocaleText("ui_text.t63cacc403ee5")}</p>
   <div class="card settings-card danger-zone-card">
     <button class="setting-row setting-action danger" on:click={() => showClearDialog = true}>
       <span class="material-symbols-rounded si" style="color:var(--danger)">delete_forever</span>

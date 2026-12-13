@@ -1,4 +1,6 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
+  import { translateUiText } from '../../lib/ui-text.js';
   /**
    * Diary → right column → Body Stats widget (combined weight +
    * measurements). Replaces the two separate WeightWidget +
@@ -77,8 +79,8 @@
 <section class="bs-widget card">
   <header class="bs-header">
     <span class="material-symbols-rounded bs-icon">monitor_weight</span>
-    <span class="bs-title">Body Stats</span>
-    <button class="bs-open" on:click={onOpen} title="Open Body Stats sheet">
+    <span class="bs-title">{$uiLocaleText("diary_deep.body_stats")}</span>
+    <button class="bs-open" on:click={onOpen} title="{$uiLocaleText("ui_text.t8a1582ec3eec")}">
       <span class="material-symbols-rounded">open_in_full</span>
     </button>
   </header>
@@ -91,12 +93,12 @@
           <span class="bs-w-num">{currentWeight}</span>
           <span class="bs-w-unit">{weightUnit}</span>
         </div>
-        <button class="bs-edit-inline" on:click={startEditWeight} title="Edit today's weight">
+        <button class="bs-edit-inline" on:click={startEditWeight} title="{$uiLocaleText("ui_text.t579b393b5fc9")}">
           <span class="material-symbols-rounded">edit</span>
         </button>
       {:else}
-        <span class="bs-weight-empty">Weight not logged</span>
-        <button class="bs-quick-log" on:click={startEditWeight}>Log</button>
+        <span class="bs-weight-empty">{$uiLocaleText("ui_text.te38b2f2682f2")}</span>
+        <button class="bs-quick-log" on:click={startEditWeight}>{$uiLocaleText("ui_text.t21e49eb2b299")}</button>
       {/if}
     {:else}
       <div class="bs-edit-form" transition:slide={{ duration: 160 }}>
@@ -112,10 +114,10 @@
           disabled={saving}
         />
         <button class="btn btn-primary bs-save" on:click={commitWeight} disabled={saving}>
-          {saving ? '…' : 'Save'}
+          {saving ? '…' : $uiLocaleText("settings_email.form.save")}
         </button>
         <button class="btn btn-ghost bs-cancel" on:click={cancelWeight} disabled={saving}>
-          Cancel
+          {$uiLocaleText("settings_backup.dialogs.cancel")}
         </button>
       </div>
     {/if}
@@ -128,17 +130,17 @@
     <ul class="bs-list">
       {#each measurementRows as row (row.key)}
         <li class="bs-row">
-          <span class="bs-label">{row.label}</span>
+          <span class="bs-label">{translateUiText(row.label, $uiLocaleText)}</span>
           <span class="bs-value">{row.value} <span class="bs-unit">{lengthUnit}</span></span>
         </li>
       {/each}
     </ul>
   {:else}
-    <div class="bs-empty">No measurements logged today</div>
+    <div class="bs-empty">{$uiLocaleText("ui_text.tbd3b4f826fc6")}</div>
   {/if}
 
   <button class="btn btn-primary bs-log-btn" on:click={onOpen}>
-    Log Stats
+    {$uiLocaleText("ui_text.t6f52c941f954")}
   </button>
 </section>
 

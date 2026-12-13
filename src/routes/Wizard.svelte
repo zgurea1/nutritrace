@@ -1,4 +1,6 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
+  import { translateUiText } from '../lib/ui-text.js';
   import { closeOnBack } from '../lib/back-stack.js';
   import { push } from 'svelte-spa-router';
   import { _ } from 'svelte-i18n';
@@ -481,8 +483,8 @@
         {#each Array(14) as _, i}<span class="conf c{i % 7}" style:--i={i}></span>{/each}
       </div>
       <span class="material-symbols-rounded wizard-done-icon">emoji_events</span>
-      <h2 class="wizard-done-title">You're All Set!</h2>
-      <p class="wizard-done-sub">Welcome to NutriTrace. Loading your diary…</p>
+      <h2 class="wizard-done-title">{$uiLocaleText("ui_text.t405088641f31")}</h2>
+      <p class="wizard-done-sub">{$uiLocaleText("ui_text.tf9975a8c12e0")}</p>
     </div>
   {:else}
   <!-- Skip button -->
@@ -561,21 +563,21 @@
 
             <div class="form-row-2">
               <div class="form-group">
-                <label class="form-label">Password *</label>
-                <input class="input" type="password" bind:value={adminPassword} autocomplete="new-password" passwordrules="minlength: 8; required: upper; required: lower; required: digit; required: special;" placeholder="8+ chars, upper, lower, number, symbol" />
+                <label class="form-label">{$uiLocaleText("accept_invite.password_label")}</label>
+                <input class="input" type="password" bind:value={adminPassword} autocomplete="new-password" passwordrules="minlength: 8; required: upper; required: lower; required: digit; required: special;" placeholder="{$uiLocaleText("reset_password.password_placeholder")}" />
                 {#if adminPassword}
                   {@const pwScore = passwordStrength(adminPassword)}
                   <div class="pw-strength" class:s-0={pwScore.score === 0} class:s-1={pwScore.score === 1} class:s-2={pwScore.score === 2} class:s-3={pwScore.score === 3} class:s-4={pwScore.score === 4}>
                     <div class="pw-bar"><div class="pw-fill" style:width={`${(pwScore.score / 4) * 100}%`}></div></div>
-                    <span class="pw-label">{pwScore.label}</span>
+                    <span class="pw-label">{translateUiText(pwScore.label, $uiLocaleText)}</span>
                   </div>
                 {/if}
               </div>
               <div class="form-group">
-                <label class="form-label">Confirm *</label>
+                <label class="form-label">{$uiLocaleText("settings.users.confirm_required")}</label>
                 <input class="input" type="password" bind:value={adminConfirm} autocomplete="new-password" passwordrules="minlength: 8; required: upper; required: lower; required: digit; required: special;" />
                 {#if adminConfirm && adminPassword !== adminConfirm}
-                  <p class="pw-mismatch">Passwords don't match</p>
+                  <p class="pw-mismatch">{$uiLocaleText("ui_text.tec5d490e7422")}</p>
                 {/if}
               </div>
             </div>
@@ -594,7 +596,7 @@
           <p class="step-desc">{$_('wizard.welcome.desc')}</p>
           {#if !(_forceAccountCreation && !$userMgmtActive)}
             <button type="button" class="skip-setup-link" on:click={() => skipSetupConfirm = true}>
-              I'll do this later
+              {$uiLocaleText("ui_text.teb54e8845602")}
             </button>
           {/if}
         </div>
@@ -622,7 +624,7 @@
             on:click={() => applyUnitSystem('metric')}>
             <span class="material-symbols-rounded" style="font-size:48px">straighten</span>
             <span class="option-label">{$_('wizard.units.metric')}</span>
-            <span class="option-sublabel">kg, cm, °C</span>
+            <span class="option-sublabel">{$uiLocaleText("ui_text.t11f027b779db")}</span>
             {#if unitSystem === 'metric'}
               <span class="material-symbols-rounded check">check_circle</span>
             {/if}
@@ -631,7 +633,7 @@
             on:click={() => applyUnitSystem('imperial')}>
             <span class="material-symbols-rounded" style="font-size:48px">scale</span>
             <span class="option-label">{$_('wizard.units.imperial')}</span>
-            <span class="option-sublabel">lb, ft/in, °F</span>
+            <span class="option-sublabel">{$uiLocaleText("ui_text.t1affb6899268")}</span>
             {#if unitSystem === 'imperial'}
               <span class="material-symbols-rounded check">check_circle</span>
             {/if}
@@ -689,14 +691,14 @@
       <!-- ── Current Weight ── -->
       {:else if currentStepName === 'weight'}
         <h2 class="step-title">{$_('wizard.weight.title')}</h2>
-        <p class="step-desc">Your current body weight ({wUnit}).</p>
+        <p class="step-desc">{$uiLocaleText("ui_text.tfed20f82e962")}{wUnit}).</p>
         <input class="input" type="text" inputmode="decimal" use:decimalInput
           bind:value={weight} style="margin-top:24px;font-size:16px" />
 
       <!-- ── Target Weight ── -->
       {:else if currentStepName === 'target'}
         <h2 class="step-title">{$_('wizard.target.title')}</h2>
-        <p class="step-desc">Your goal weight ({wUnit}). Defaults to your current weight — change it if you're trying to lose or gain.</p>
+        <p class="step-desc">{$uiLocaleText("ui_text.tdfe66fac5136")}{wUnit}{$uiLocaleText("ui_text.ta36b739eddf6")}</p>
         <input class="input" type="text" inputmode="decimal" use:decimalInput
           bind:value={targetW} on:input={() => _targetTouched = true}
           style="margin-top:24px;font-size:16px" />
@@ -709,7 +711,7 @@
           {#each ACTIVITY_LEVELS as lvl}
             <button class="activity-card" class:selected={activity === lvl.value}
               on:click={() => activity = lvl.value}>
-              <div class="activity-label" class:selected={activity === lvl.value}>{lvl.label}</div>
+              <div class="activity-label" class:selected={activity === lvl.value}>{translateUiText(lvl.label, $uiLocaleText)}</div>
               <div class="activity-desc">{lvl.desc}</div>
               {#if activity === lvl.value}
                 <span class="material-symbols-rounded check">check_circle</span>
@@ -734,7 +736,7 @@
               <div class="int-card-icon">🥫</div>
               <div class="int-card-info">
                 <div class="int-card-title">{$_('wizard.integrations_cards.off')}</div>
-                <div class="int-card-sub">Search the global crowd-sourced food database. An account is only needed to upload edits.</div>
+                <div class="int-card-sub">{$uiLocaleText("ui_text.t8de8e4fa36cf")}</div>
               </div>
               {#if intSkipped.off}
                 <button class="int-restore-btn" on:click={() => intSkipped = {...intSkipped, off: false}}>{$_('wizard.integrations_cards.configure')}</button>
@@ -744,7 +746,7 @@
             </div>
             {#if !intSkipped.off}
               <div class="int-fields">
-                <a href="https://world.openfoodfacts.org/cgi/user.pl" target="_blank" rel="noopener" class="about-link" style="font-size:13px">Create an OFF account →</a>
+                <a href="https://world.openfoodfacts.org/cgi/user.pl" target="_blank" rel="noopener" class="about-link" style="font-size:13px">{$uiLocaleText("settings.connected_services.off.account_create_link")}</a>
                 <input class="input" type="text"     placeholder={$_('wizard_deep.off_user_ph')} bind:value={intOFFUser}  autocomplete="username" />
                 <input class="input" type="password" placeholder={$_('wizard_deep.off_pass_ph')} bind:value={intOFFPass}  autocomplete="current-password" />
               </div>
@@ -767,7 +769,7 @@
             </div>
             {#if !intSkipped.usda}
               <div class="int-fields">
-                <a href="https://fdc.nal.usda.gov/api-key-signup" target="_blank" rel="noopener" class="about-link" style="font-size:13px">Get a free API key →</a>
+                <a href="https://fdc.nal.usda.gov/api-key-signup" target="_blank" rel="noopener" class="about-link" style="font-size:13px">{$uiLocaleText("ui_text.t28d59e04d911")}</a>
                 <input class="input" type="text" placeholder={$_('wizard_deep.usda_key_ph')} bind:value={intUSDARKey} />
               </div>
             {/if}
@@ -779,7 +781,7 @@
               <div class="int-card-icon">🍽️</div>
               <div class="int-card-info">
                 <div class="int-card-title">{$_('wizard.integrations_cards.mealie')}</div>
-                <div class="int-card-sub">Import recipes from your self-hosted Mealie instance</div>
+                <div class="int-card-sub">{$uiLocaleText("ui_text.tbb3cb6dcf62e")}</div>
               </div>
               {#if intSkipped.mealie}
                 <button class="int-restore-btn" on:click={() => intSkipped = {...intSkipped, mealie: false}}>{$_('wizard.integrations_cards.configure')}</button>
@@ -813,7 +815,7 @@
                 <div class="int-card-icon">🤖</div>
                 <div class="int-card-info">
                   <div class="int-card-title">{$_('wizard.integrations_cards.ai')}</div>
-                  <div class="int-card-sub">Trace, your AI nutrition assistant — bring your own API key</div>
+                  <div class="int-card-sub">{$uiLocaleText("ui_text.t7d14547cb918")}</div>
                 </div>
                 {#if intSkipped.ai}
                   <button class="int-restore-btn" on:click={() => intSkipped = {...intSkipped, ai: false}}>{$_('wizard.integrations_cards.configure')}</button>
@@ -824,9 +826,9 @@
               {#if !intSkipped.ai}
                 <div class="int-fields">
                   <select class="input" bind:value={intAIProvider}>
-                    <option value="claude">Anthropic (Claude)</option>
-                    <option value="openai">OpenAI (ChatGPT)</option>
-                    <option value="gemini">Google (Gemini)</option>
+                    <option value="claude">{$uiLocaleText("ui_text.t118c19cacd3f")}</option>
+                    <option value="openai">{$uiLocaleText("ui_text.ta01e4f96a000")}</option>
+                    <option value="gemini">{$uiLocaleText("ui_text.t85b92882b88e")}</option>
                   </select>
                   <input class="input" type="password" placeholder={$_('wizard_deep.api_key_ph')} bind:value={intAIKey} autocomplete="off" />
                 </div>
@@ -853,16 +855,16 @@
           {#if _configured.length > 0}
             <div class="int-summary-row">
               <span class="material-symbols-rounded" style="font-size:16px;color:var(--accent)">check_circle</span>
-              <span>Configured: <strong>{_configured.join(', ')}</strong></span>
+              <span>{$uiLocaleText("ui_text.t388893e6aea8")} <strong>{_configured.join(', ')}</strong></span>
             </div>
           {/if}
           {#if _skipped.length > 0}
             <div class="int-summary-row int-summary-skip">
               <span class="material-symbols-rounded" style="font-size:16px">remove_circle</span>
-              <span>Skipped: {_skipped.join(', ')}</span>
+              <span>{$uiLocaleText("ui_text.tbdba73448fdc")} {_skipped.join(', ')}</span>
             </div>
           {/if}
-          <div class="int-summary-hint">You can change these anytime in Settings.</div>
+          <div class="int-summary-hint">{$uiLocaleText("ui_text.t6acc111388e8")}</div>
         </div>
 
       <!-- ── Notifications ── -->
@@ -900,7 +902,7 @@
               <div class="int-card-icon">🔔</div>
               <div class="int-card-info">
                 <div class="int-card-title">{$_('wizard_deep.enable_notifications')}</div>
-                <div class="int-card-sub">Reminders, goal celebrations, and health alerts</div>
+                <div class="int-card-sub">{$uiLocaleText("ui_text.t177885b5c4d4")}</div>
               </div>
               <Toggle checked={notifEnabled} on:change={e => notifEnabled = e.detail} />
             </div>
@@ -912,7 +914,7 @@
                 <div class="int-card-icon">💧</div>
                 <div class="int-card-info">
                   <div class="int-card-title">{$_('wizard_deep.hydration_reminders')}</div>
-                  <div class="int-card-sub">Periodic reminders to drink water (8am–10pm)</div>
+                  <div class="int-card-sub">{$uiLocaleText("ui_text.te9f4623a73c3")}</div>
                 </div>
                 <Toggle checked={notifWater} on:change={e => notifWater = e.detail} />
               </div>
@@ -923,7 +925,7 @@
                 <div class="int-card-icon">🍽️</div>
                 <div class="int-card-info">
                   <div class="int-card-title">{$_('wizard_deep.meal_reminders')}</div>
-                  <div class="int-card-sub">Daily reminders to log breakfast, lunch, and dinner</div>
+                  <div class="int-card-sub">{$uiLocaleText("ui_text.te8da0ac77bfc")}</div>
                 </div>
                 <Toggle checked={notifMeals} on:change={e => notifMeals = e.detail} />
               </div>
@@ -934,7 +936,7 @@
                 <div class="int-card-icon">🎯</div>
                 <div class="int-card-info">
                   <div class="int-card-title">{$_('wizard_deep.goal_celebrations')}</div>
-                  <div class="int-card-sub">Celebrate when you hit your daily nutrition, water, or step goals</div>
+                  <div class="int-card-sub">{$uiLocaleText("ui_text.t5d74f3a47e57")}</div>
                 </div>
                 <Toggle checked={notifGoals} on:change={e => notifGoals = e.detail} />
               </div>
@@ -945,7 +947,7 @@
                 <div class="int-card-icon">⚠️</div>
                 <div class="int-card-info">
                   <div class="int-card-title">{$_('wizard_deep.wellness_alerts')}</div>
-                  <div class="int-card-sub">Alerts when HRV drops, sleep declines, or heart rate spikes</div>
+                  <div class="int-card-sub">{$uiLocaleText("ui_text.ta02ba35e348a")}</div>
                 </div>
                 <Toggle checked={notifWellness} on:change={e => notifWellness = e.detail} />
               </div>
@@ -965,18 +967,18 @@
           <div class="tdee-row">
             <div class="tdee-label">{$_('wizard_deep.starting_tdee')}</div>
             <div class="tdee-value">{_tdeeDisp.value.toLocaleString()}</div>
-            <div class="tdee-unit">{_tdeeDisp.unit} / day</div>
-            <div class="tdee-help">Total Daily Energy Expenditure · Mifflin-St Jeor + activity level</div>
+            <div class="tdee-unit">{_tdeeDisp.unit} {$uiLocaleText("ui_text.t122faff7033f")}</div>
+            <div class="tdee-help">{$uiLocaleText("ui_text.t6f4ca36d2686")}</div>
           </div>
           <hr style="border:none;border-top:1px solid var(--border);margin:16px 0" />
           <div class="summary-rows">
             <div class="summary-row">
-              <span class="text-3">{$energyUnit === 'kJ' ? 'Energy goal' : 'Calorie goal'}<br><span style="font-size:11px;opacity:0.7">{_factorLabel} ({Math.round(_goalFactor * 100)}% of TDEE)</span></span>
-              <strong>{_goalDisp.value.toLocaleString()} {_goalDisp.unit}/day</strong>
+              <span class="text-3">{$energyUnit === 'kJ' ? $uiLocaleText("ui_text.tdfb0c3413db8") : $uiLocaleText("ui_text.t855ee6d2debf")}<br><span style="font-size:11px;opacity:0.7">{_factorLabel} ({Math.round(_goalFactor * 100)}{$uiLocaleText("ui_text.t97ffddafc94f")}</span></span>
+              <strong>{_goalDisp.value.toLocaleString()} {_goalDisp.unit}{$uiLocaleText("ui_text.tea30d1c554b8")}</strong>
             </div>
             <div class="summary-row">
               <span class="text-3">{$_('wizard_deep.water_goal')}</span>
-              <strong>{waterGoal >= 1000 ? (waterGoal / 1000).toFixed(1) + ' L' : waterGoal + ' ml'}/day</strong>
+              <strong>{waterGoal >= 1000 ? (waterGoal / 1000).toFixed(1) + ' L' : waterGoal + ' ml'}{$uiLocaleText("ui_text.tea30d1c554b8")}</strong>
             </div>
             <div class="summary-row">
               <span class="text-3">{$_('wizard_deep.current_weight')}</span>

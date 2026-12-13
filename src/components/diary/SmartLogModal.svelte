@@ -9,6 +9,7 @@
   ("for breakfast I had..."), so the user doesn't need to pick the meal manually.
 -->
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
   import { createEventDispatcher, onMount, onDestroy } from 'svelte';
   import { fly, fade } from 'svelte/transition';
   import { _ } from 'svelte-i18n';
@@ -132,7 +133,7 @@
 
   async function startListening() {
     if (!voiceAvailable) {
-      showError('Voice input not available on this device.');
+      showError($uiLocaleText("ui_text.tb40856f95955"));
       return;
     }
     if (isNative) {
@@ -143,7 +144,7 @@
         if (perm.speechRecognition !== 'granted') {
           const req = await SpeechRecognition.requestPermissions();
           if (req.speechRecognition !== 'granted') {
-            showError('Microphone permission denied.');
+            showError($uiLocaleText("ui_text.t869c837081f0"));
             return;
           }
         }
@@ -257,7 +258,7 @@
     try {
       const { saved } = await saveItems(matchedItems, { date, defaultMealSlot });
       if (saved > 0) {
-        showSuccess(`Logged ${saved} item${saved === 1 ? '' : 's'}`);
+        showSuccess($uiLocaleText("ui_text.tb84933724fd3", { values: { value0: saved, value1: saved === 1 ? '' : 's' } }));
         dispatch('saved');
         dispatch('close');
       } else {
@@ -292,7 +293,7 @@
 
   {#if phase === 'input'}
     <div class="ql-body">
-      <p class="ql-hint">Type or speak what you ate. Mention the meal too — "for breakfast I had…"</p>
+      <p class="ql-hint">{$uiLocaleText("ui_text.t59132e40180d")}</p>
       <div class="ql-input-row">
         <input
           bind:this={inputEl}
@@ -303,15 +304,15 @@
           autocomplete="off"
         />
         {#if voiceAvailable}
-          <button class="btn-icon ql-mic" class:listening on:click={toggleMic} title={listening ? 'Stop' : 'Voice input'}>
-            <span class="material-symbols-rounded">{listening ? 'stop_circle' : 'mic'}</span>
+          <button class="btn-icon ql-mic" class:listening on:click={toggleMic} title={listening ? $uiLocaleText("ui_text.tcae7d57bc067") : $uiLocaleText("ui_text.t8748f23993a8")}>
+            <span class="material-symbols-rounded">{listening ? 'stop_circle' : $uiLocaleText("ui_text.t224948ca810f")}</span>
           </button>
         {/if}
       </div>
       {#if listening}
         <div class="ql-listening-banner">
           <span class="material-symbols-rounded ql-pulse-icon">graphic_eq</span>
-          Listening… speak now
+          {$uiLocaleText("ui_text.tf0d6906d5c1a")}
         </div>
       {/if}
       {#if errorMsg}
@@ -319,32 +320,32 @@
       {/if}
       <div class="ql-actions">
         <button class="btn btn-primary" on:click={runParse} disabled={!inputText.trim()}>
-          <span class="material-symbols-rounded" style="font-size:16px">arrow_forward</span> Parse
+          <span class="material-symbols-rounded" style="font-size:16px">arrow_forward</span> {$uiLocaleText("ui_text.t605537ca5d12")}
         </button>
       </div>
       <div class="ql-examples">
-        <div class="ql-example-label">Examples:</div>
-        <button class="ql-example" on:click={() => { inputText = 'for breakfast I had 2 eggs and a slice of toast'; }}>"for breakfast I had 2 eggs and a slice of toast"</button>
-        <button class="ql-example" on:click={() => { inputText = 'lunch was a chicken caesar salad and a coke'; }}>"lunch was a chicken caesar salad and a coke"</button>
-        <button class="ql-example" on:click={() => { inputText = 'snacking on some almonds and a banana'; }}>"snacking on some almonds and a banana"</button>
+        <div class="ql-example-label">{$uiLocaleText("ui_text.t1889f03338b7")}</div>
+        <button class="ql-example" on:click={() => { inputText = 'for breakfast I had 2 eggs and a slice of toast'; }}>{$uiLocaleText("ui_text.t6d6f4cfa9db4")}</button>
+        <button class="ql-example" on:click={() => { inputText = 'lunch was a chicken caesar salad and a coke'; }}>{$uiLocaleText("ui_text.t91167ec50c13")}</button>
+        <button class="ql-example" on:click={() => { inputText = 'snacking on some almonds and a banana'; }}>{$uiLocaleText("ui_text.ta2232d11653e")}</button>
       </div>
     </div>
 
   {:else if phase === 'parsing'}
     <div class="ql-body ql-loading">
       <span class="material-symbols-rounded ql-spin" style="font-size:32px;color:var(--accent)">autorenew</span>
-      <p>Parsing "{inputText}"…</p>
+      <p>{$uiLocaleText("ui_text.t670586a61a39")}{inputText}"…</p>
     </div>
 
   {:else if phase === 'review'}
     <div class="ql-body">
       <div class="ql-review-header">
         <button class="btn btn-secondary btn-sm" on:click={backToInput}>
-          <span class="material-symbols-rounded" style="font-size:14px">arrow_back</span> Edit
+          <span class="material-symbols-rounded" style="font-size:14px">arrow_back</span> {$uiLocaleText("recipe_ui.edit")}
         </button>
         <span class="ql-review-count">
-          {matchedItems.length} item{matchedItems.length === 1 ? '' : 's'}
-          {#if parsedMeal}· detected: <strong>{parsedMeal}</strong>{/if}
+          {matchedItems.length} {$uiLocaleText("diary.confirm.remove_fallback")}{matchedItems.length === 1 ? '' : $uiLocaleText("ui_text.t043a718774c5")}
+          {#if parsedMeal}{$uiLocaleText("ui_text.td357a08fe159")} <strong>{parsedMeal}</strong>{/if}
         </span>
       </div>
       <div class="ql-list">
@@ -357,24 +358,24 @@
                 {m.food?.name || m.item.name}
                 {#if m.source === 'local'}<span class="ql-badge ql-badge-local">{$_('smart_log.badge_local')}</span>{/if}
                 {#if m.source === 'off'}<span class="ql-badge ql-badge-off">OFF</span>{/if}
-                {#if m.source === 'meal'}<span class="ql-badge ql-badge-meal">Meal</span>{/if}
+                {#if m.source === 'meal'}<span class="ql-badge ql-badge-meal">{$uiLocaleText("ui_text.tc3940d7d61c8")}</span>{/if}
                 {#if m.source === 'recipe'}<span class="ql-badge ql-badge-recipe">{$_('smart_log.badge_recipe')}</span>{/if}
                 {#if m.source === 'yesterday'}<span class="ql-badge ql-badge-yesterday">{$_('smart_log.badge_yesterday')}</span>{/if}
                 {#if isWater}<span class="ql-badge ql-badge-water">{$_('smart_log.badge_water')}</span>{/if}
                 {#if !m.food}<span class="ql-badge ql-badge-warn">{$_('smart_log.badge_not_found')}</span>{/if}
               </div>
               {#if isWater && m.food}
-                <div class="ql-row-meta">{m.food._waterMl} ml — adds to water log</div>
+                <div class="ql-row-meta">{m.food._waterMl} {$uiLocaleText("ui_text.t239c404aa60f")}</div>
               {:else if m.food && isExpansion}
                 <div class="ql-row-meta">
-                  Expands to {m.food.items.length} item{m.food.items.length === 1 ? '' : 's'}
+                  {$uiLocaleText("ui_text.tb58865e2268c")} {m.food.items.length} {$uiLocaleText("diary.confirm.remove_fallback")}{m.food.items.length === 1 ? '' : $uiLocaleText("ui_text.t043a718774c5")}
                   {#if m.food.nutrition?.calories}
                     {@const _e = Nutrition.displayEnergy(m.food.nutrition.calories, $energyUnit)}
-                    · ~{_e.value.toLocaleString()} {_e.unit} total
+                    · ~{_e.value.toLocaleString()} {_e.unit} {$uiLocaleText("ui_text.t11239872d178")}
                   {/if}
                 </div>
                 <details class="ql-swap">
-                  <summary>Show items ({m.food.items.length})</summary>
+                  <summary>{$uiLocaleText("ui_text.t1de7e500a041")}{m.food.items.length})</summary>
                   <div class="ql-candidates">
                     {#each m.food.items as sub}
                       <div class="ql-subitem">{sub.name}{sub.brand ? ' · ' + sub.brand : ''}</div>
@@ -391,11 +392,11 @@
                   {_e2.value.toLocaleString()} {_e2.unit} · {amountAndUnit(m.quantity, m.food.unit)}
                 </div>
               {:else}
-                <div class="ql-row-meta">No nutrition data — remove or add manually</div>
+                <div class="ql-row-meta">{$uiLocaleText("ui_text.tc7274fdeeb0c")}</div>
               {/if}
               {#if m.candidates && m.candidates.length > 1 && !isExpansion && !isWater}
                 <details class="ql-swap">
-                  <summary>Swap match ({m.candidates.length})</summary>
+                  <summary>{$uiLocaleText("ui_text.t310a922807bf")}{m.candidates.length})</summary>
                   <div class="ql-candidates">
                     {#each m.candidates as c}
                       <button class="ql-candidate" class:active={c === m.food} on:click={() => swapCandidate(i, c)}>
@@ -418,9 +419,9 @@
                 <input type="number" class="input ql-qty" min="1" bind:value={m.quantity} />
               {/if}
               {#if isWater && m.food}
-                <input type="number" class="input ql-qty" min="1" bind:value={m.food._waterMl} title="Amount in ml" />
+                <input type="number" class="input ql-qty" min="1" bind:value={m.food._waterMl} title="{$uiLocaleText("ui_text.tf6dc664059fe")}" />
               {/if}
-              <button class="btn-icon" style="color:var(--danger)" on:click={() => removeRow(i)} aria-label="Remove">
+              <button class="btn-icon" style="color:var(--danger)" on:click={() => removeRow(i)} aria-label="{$uiLocaleText("settings_auth.form.remove_title")}">
                 <span class="material-symbols-rounded" style="font-size:18px">close</span>
               </button>
             </div>
@@ -433,7 +434,7 @@
       <div class="ql-actions">
         <button class="btn btn-primary" on:click={commitAll} disabled={matchedItems.filter(_loggable).length === 0}>
           <span class="material-symbols-rounded" style="font-size:16px">check</span>
-          Add {matchedItems.filter(_loggable).length} to Diary
+          {$uiLocaleText("diary.water.add")} {matchedItems.filter(_loggable).length} {$uiLocaleText("ui_text.t12b3abd6e8aa")}
         </button>
       </div>
     </div>
@@ -441,7 +442,7 @@
   {:else if phase === 'saving'}
     <div class="ql-body ql-loading">
       <span class="material-symbols-rounded ql-spin" style="font-size:32px;color:var(--accent)">autorenew</span>
-      <p>Saving…</p>
+      <p>{$uiLocaleText("settings_email.form.saving")}</p>
     </div>
   {/if}
 </div>

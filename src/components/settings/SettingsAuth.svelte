@@ -1,4 +1,5 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
   import { slide } from 'svelte/transition';
   import { _ } from 'svelte-i18n';
   import Toggle from './Toggle.svelte';
@@ -418,10 +419,10 @@
           <div class="oidc-test-result" class:ok={oidcTestResult.ok}>
             {#if oidcTestResult.ok}
               <strong>{$_('settings_auth.providers.discovery_ok')}</strong>
-              <div class="text-3 text-sm">issuer: {oidcTestResult.issuer}</div>
-              <div class="text-3 text-sm">authorization_endpoint: {oidcTestResult.authorization_endpoint || '—'}</div>
-              <div class="text-3 text-sm">token_endpoint: {oidcTestResult.token_endpoint || '—'}</div>
-              <div class="text-3 text-sm">end_session_endpoint: {oidcTestResult.end_session_endpoint || '—'}</div>
+              <div class="text-3 text-sm">{$uiLocaleText("ui_text.t1347fee4f969")} {oidcTestResult.issuer}</div>
+              <div class="text-3 text-sm">{$uiLocaleText("ui_text.tdc5573c7c417")} {oidcTestResult.authorization_endpoint || '—'}</div>
+              <div class="text-3 text-sm">{$uiLocaleText("ui_text.t80369bde1848")} {oidcTestResult.token_endpoint || '—'}</div>
+              <div class="text-3 text-sm">{$uiLocaleText("ui_text.t05e08d075965")} {oidcTestResult.end_session_endpoint || '—'}</div>
             {:else}
               <strong style="color:var(--danger)">{$_('settings_auth.providers.discovery_failed')}</strong>
               <div class="text-3 text-sm">{oidcTestResult.error}</div>
@@ -480,7 +481,7 @@
               <label class="form-label">{$_('settings_auth.form.redirect_uris')}</label>
               {#each oidcEditing.redirect_uris as uri, i}
                 <div style="display:flex;gap:6px;margin-bottom:4px">
-                  <input class="input" style="flex:1" bind:value={oidcEditing.redirect_uris[i]} placeholder="https://nutritrace.app/api/auth/oidc/callback/{oidcEditing.id || ':providerId'}" />
+                  <input class="input" style="flex:1" bind:value={oidcEditing.redirect_uris[i]} placeholder="{$uiLocaleText("ui_text.tc157464dd1aa")}{oidcEditing.id || ':providerId'}" />
                   {#if oidcEditing.redirect_uris.length > 1}
                     <button class="btn-icon" on:click={() => removeRedirectUri(i)} title={$_('settings_auth.form.remove_title')}><span class="material-symbols-rounded">close</span></button>
                   {/if}

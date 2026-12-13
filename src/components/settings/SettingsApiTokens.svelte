@@ -1,4 +1,5 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
   import { copyText } from '../../lib/clipboard.js';
   /**
    * SettingsApiTokens.svelte
@@ -177,7 +178,7 @@
       <p class="sub-label" style="padding:0 0 6px">
         {$_('settings_api_tokens.intro_before')} <em>{$_('settings_api_tokens.intro_dev')}</em>){$_('settings_api_tokens.intro_middle')}
         <code>/api/v1/</code>. {$_('settings_api_tokens.intro_see')}
-        <a href="https://github.com/traceapps/nutritrace/blob/main/docs/federation.md" target="_blank" rel="noopener">docs/federation.md</a>.
+        <a href="https://github.com/traceapps/nutritrace/blob/main/docs/federation.md" target="_blank" rel="noopener">{$uiLocaleText("ui_text.tcac769df2c90")}</a>.
       </p>
 
       {#if justCreatedRaw}
@@ -245,10 +246,10 @@
                 <label class="form-label">{$_('settings_api_tokens.form.scopes')}</label>
                 {#if mcpState.enabled || mcpState.write || mcpState.destroy}
                   <div class="mcp-status">
-                    MCP on this server:
-                    <span class:on={mcpState.enabled}>read {mcpState.enabled ? '✓' : '✗'}</span>
-                    · <span class:on={mcpState.write}>write {mcpState.write ? '✓' : '✗'}</span>
-                    · <span class:on={mcpState.destroy}>destroy {mcpState.destroy ? '✓' : '✗'}</span>
+                    {$uiLocaleText("ui_text.tada19fce1d0b")}
+                    <span class:on={mcpState.enabled}>{$uiLocaleText("ui_text.t3316348dbadf")} {mcpState.enabled ? '✓' : '✗'}</span>
+                    · <span class:on={mcpState.write}>{$uiLocaleText("ui_text.t10fd874b68da")} {mcpState.write ? '✓' : '✗'}</span>
+                    · <span class:on={mcpState.destroy}>{$uiLocaleText("ui_text.t6f61ec5c7a0a")} {mcpState.destroy ? '✓' : '✗'}</span>
                   </div>
                 {/if}
                 <div class="scope-grid">

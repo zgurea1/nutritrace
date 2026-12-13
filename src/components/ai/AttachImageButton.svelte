@@ -1,4 +1,5 @@
 <script>
+  import { translateUiText } from "../../lib/ui-text.js";
   // Trace's attach button. The same file in every Trace app, so keep the
   // copies identical: change one, change all four.
   //
@@ -91,7 +92,7 @@
 
 <div class="attach" bind:this={wrap}>
   <button type="button" class="attach-image-btn" on:click={onButton} {disabled}
-    {title} aria-label={title} aria-haspopup={touch ? 'menu' : undefined} aria-expanded={touch ? menuOpen : undefined}>
+    title={translateUiText(title, $_)} aria-label={translateUiText(title, $_)} aria-haspopup={touch ? 'menu' : undefined} aria-expanded={touch ? menuOpen : undefined}>
     <span class="material-symbols-rounded" aria-hidden="true">add_photo_alternate</span>
   </button>
   {#if menuOpen}

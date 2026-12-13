@@ -1,4 +1,5 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
   /**
    * Diary → right column → Day Summary widget.
    *
@@ -43,17 +44,17 @@
     <button
       class="dsw-legend-toggle"
       on:click={() => macroLegendMode.set($macroLegendMode === 'grams' ? 'percent' : 'grams')}
-      aria-label="Toggle macro display between percent and grams"
-      title="Toggle percent / grams">
+      aria-label="{$uiLocaleText("ui_text.tb2d9743c8342")}"
+      title="{$uiLocaleText("ui_text.tcc3edbefd971")}">
       <span class="dsw-lt-opt" class:dsw-lt-active={$macroLegendMode === 'percent'}>%</span>
       <span class="dsw-lt-opt" class:dsw-lt-active={$macroLegendMode === 'grams'}>g</span>
     </button>
     {#if onOpenTrends}
-      <button class="dsw-open dsw-trend" on:click={onOpenTrends} title="View trend">
+      <button class="dsw-open dsw-trend" on:click={onOpenTrends} title="{$uiLocaleText("ui_text.t94a01f4ccff8")}">
         <span class="material-symbols-rounded">trending_up</span>
       </button>
     {/if}
-    <button class="dsw-open" on:click={onOpenSummary} title="Open full nutrition summary">
+    <button class="dsw-open" on:click={onOpenSummary} title="{$uiLocaleText("ui_text.t45a6b4d40b7b")}">
       <span class="material-symbols-rounded">open_in_full</span>
     </button>
   </header>
@@ -76,19 +77,19 @@
       <span class="dsw-macro-val">
         {Math.round(protein)}{#if $macroLegendMode === 'grams' && proteinGoal != null}/{Math.round(proteinGoal)}{/if}g
       </span>
-      <span class="dsw-macro-lbl">Protein</span>
+      <span class="dsw-macro-lbl">{$uiLocaleText("nutrient_labels.proteins")}</span>
     </div>
     <div class="dsw-macro-pill" style="--pill-bg:var(--macro-carbs-dim);--pill-fg:var(--macro-carbs)">
       <span class="dsw-macro-val">
         {Math.round(carbs)}{#if $macroLegendMode === 'grams' && carbGoal != null}/{Math.round(carbGoal)}{/if}g
       </span>
-      <span class="dsw-macro-lbl">Carbs</span>
+      <span class="dsw-macro-lbl">{$uiLocaleText("nutrient_labels.carbohydrates")}</span>
     </div>
     <div class="dsw-macro-pill" style="--pill-bg:var(--macro-fat-dim);--pill-fg:var(--macro-fat)">
       <span class="dsw-macro-val">
         {Math.round(fat)}{#if $macroLegendMode === 'grams' && fatGoal != null}/{Math.round(fatGoal)}{/if}g
       </span>
-      <span class="dsw-macro-lbl">Fat</span>
+      <span class="dsw-macro-lbl">{$uiLocaleText("nutrient_labels.fat")}</span>
     </div>
   </div>
 </section>

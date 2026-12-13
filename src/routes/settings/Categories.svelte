@@ -1,4 +1,5 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
   import { get } from 'svelte/store';
   import { _ } from 'svelte-i18n';
   import { foodCategories, catName as _catName, catDisplay as _catDisplay } from '../../stores/settings.js';
@@ -93,7 +94,7 @@
       {#each ($foodCategories || []) as cat}
         <div class="chip">
           {_catDisplay(cat)}
-          <button class="chip-x" on:click={() => removeCategory(cat)} aria-label="Remove">
+          <button class="chip-x" on:click={() => removeCategory(cat)} aria-label="{$uiLocaleText("settings_auth.form.remove_title")}">
             <span class="material-symbols-rounded" style="font-size:14px">close</span>
           </button>
         </div>
@@ -106,17 +107,17 @@
     <div class="cat-add-row">
       <div style="display:flex;flex-direction:column;gap:3px;flex-shrink:0;position:relative">
         <span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);text-align:center">{$_('settings_stats.label')}</span>
-        <button class="input emoji-btn" title="Pick an emoji label"
+        <button class="input emoji-btn" title="{$uiLocaleText("ui_text.tb44259b5ad78")}"
           on:click={openEmojiPicker}>
           {newCategoryLabel || '🏷️'}
         </button>
       </div>
       <div style="display:flex;flex-direction:column;gap:3px;flex:1">
-        <span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3)">Category name *</span>
-        <input class="input" style="height:40px" placeholder="e.g. Dairy, Proteins…"
+        <span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3)">{$uiLocaleText("ui_text.t08586779cb89")}</span>
+        <input class="input" style="height:40px" placeholder="{$uiLocaleText("ui_text.t743c034451f6")}"
           bind:value={newCategoryName} on:keydown={e => e.key==='Enter' && addCategory()} />
       </div>
-      <button class="btn btn-secondary" style="height:40px;padding:0 16px;align-self:flex-end" on:click={addCategory}>Add</button>
+      <button class="btn btn-secondary" style="height:40px;padding:0 16px;align-self:flex-end" on:click={addCategory}>{$uiLocaleText("diary.water.add")}</button>
     </div>
   </div>
 </div>

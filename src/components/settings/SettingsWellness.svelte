@@ -1,4 +1,6 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
+  import { translateUiText } from '../../lib/ui-text.js';
   import { copyText } from '../../lib/clipboard.js';
   import { onMount } from 'svelte';
   import { _ } from 'svelte-i18n';
@@ -442,10 +444,10 @@
       const dayResult = r?.results?.[today];
       if (dayResult?.ok) {
         lastSyncResult = { ok: true, count: dayResult.count, date: today };
-        showSuccess(`Synced ${dayResult.count} metrics for ${today}`);
+        showSuccess($uiLocaleText("ui_text.t1efc7a6dd4f7", { values: { value0: dayResult.count, value1: today } }));
       } else {
         lastSyncResult = { ok: false, error: dayResult?.error || 'Unknown error' };
-        showError(`Sync failed: ${lastSyncResult.error}`);
+        showError($uiLocaleText("ui_text.t66a4e6f3a0ef", { values: { value0: lastSyncResult.error } }));
       }
     } catch (e) {
       lastSyncResult = { ok: false, error: e.message };
@@ -461,7 +463,7 @@
       const today = _todayStr();
       const r = await NtApi.post('/api/wellness/withings/sync', { from: today, to: today });
       const count = r?.count ?? r?.results?.[today]?.count ?? 0;
-      showSuccess(`Synced ${count} Withings metric${count === 1 ? '' : 's'} for ${today}`);
+      showSuccess($uiLocaleText("ui_text.t6736f37e4c63", { values: { value0: count, value1: count === 1 ? '' : 's', value2: today } }));
     } catch (e) {
       showError('Withings sync failed: ' + (e?.message || 'Unknown error'));
     }
@@ -475,7 +477,7 @@
       const today = _todayStr();
       const r = await NtApi.post('/api/wellness/garmin/sync', { from: today, to: today });
       const count = r?.count ?? r?.results?.[today]?.count ?? 0;
-      showSuccess(`Synced ${count} Garmin metric${count === 1 ? '' : 's'} for ${today}`);
+      showSuccess($uiLocaleText("ui_text.tc4bb86f55a60", { values: { value0: count, value1: count === 1 ? '' : 's', value2: today } }));
     } catch (e) {
       showError('Garmin sync failed: ' + (e?.message || 'Unknown error'));
     }
@@ -490,7 +492,7 @@
       const today = _todayStr();
       const result = await syncHealthConnect(today);
       const count = result?.count ?? 0;
-      showSuccess(`Synced ${count} Health Connect metric${count === 1 ? '' : 's'} for ${today}`);
+      showSuccess($uiLocaleText("ui_text.tb0d89e0b70f4", { values: { value0: count, value1: count === 1 ? '' : 's', value2: today } }));
     } catch (e) {
       showError('Health Connect sync failed: ' + (e?.message || 'Unknown error'));
     }
@@ -591,8 +593,8 @@
       <div class="setting-divider"></div>
       <div class="setting-row">
         <div>
-          <span class="setting-label">Mirror wellness weight to Body Stats</span>
-          <div class="setting-desc">Also write scale readings from Health Connect into that day's Body Stats weight so the Weight goal on Goals and the Body Stats widget on Diary reflect your scale. Manual Body Stats entries are never overwritten. Withings applies this by default independently of this toggle.</div>
+          <span class="setting-label">{$uiLocaleText("ui_text.tefed8e605a54")}</span>
+          <div class="setting-desc">{$uiLocaleText("ui_text.t6301a2151fbd")}</div>
         </div>
         <Toggle checked={mirrorWellnessWeightVal}
           on:change={e => { mirrorWellnessWeightVal = e.detail; mirrorWellnessWeight.set(e.detail); }} />
@@ -610,17 +612,17 @@
           okLabel={$_('settings_wellness.common.linked')}
           subtext={
             (fitbitConnectionStatus.fitbitUserId
-              ? `Fitbit ID: ${fitbitConnectionStatus.fitbitUserId}`
-              : 'Linked via Google Health')
-            + (fitbitConnectionStatus.googleUserId ? ` · Google user: ${fitbitConnectionStatus.googleUserId}` : '')
+              ? $uiLocaleText("ui_text.tfc55a6c38a63", { values: { value0: fitbitConnectionStatus.fitbitUserId } })
+              : $uiLocaleText("settings_wellness.fitbit.linked_via_google"))
+            + (fitbitConnectionStatus.googleUserId ? $uiLocaleText("ui_text.t41268de6a257", { values: { value0: fitbitConnectionStatus.googleUserId } }) : '')
           }
         >
           <svelte:fragment slot="action">
             <button class="status-retest" on:click={syncFitbitNow} disabled={syncingFitbit}>
-              {syncingFitbit ? 'Syncing…' : 'Sync'}
+              {syncingFitbit ? $uiLocaleText("settings_wellness.common.syncing") : $uiLocaleText("settings_wellness.common.sync")}
             </button>
             <button class="status-retest status-danger" on:click={disconnectFitbitFromSettings} disabled={disconnectingFitbit}>
-              {disconnectingFitbit ? 'Disconnecting…' : 'Disconnect'}
+              {disconnectingFitbit ? $uiLocaleText("settings_wellness.common.disconnecting") : $uiLocaleText("settings_wellness.common.disconnect")}
             </button>
           </svelte:fragment>
         </ConnectionStatus>
@@ -665,14 +667,14 @@
               {#each SYNC_RANGE_RECOMMENDED as opt}
                 <button class="chip" class:chip-active={wellnessSyncRangeVal === opt.value}
                   on:click={() => { wellnessSyncRangeVal = opt.value; wellnessSyncRange.set(opt.value); }}
-                >{opt.label}</button>
+                >{translateUiText(opt.label, $uiLocaleText)}</button>
               {/each}
             </div>
             <div class="chip-group">
               {#each SYNC_RANGE_ADVANCED_FITBIT as opt}
                 <button class="chip" class:chip-active={wellnessSyncRangeVal === opt.value}
                   on:click={() => { wellnessSyncRangeVal = opt.value; wellnessSyncRange.set(opt.value); }}
-                >{opt.label} ⚠</button>
+                >{translateUiText(opt.label, $uiLocaleText)} ⚠</button>
               {/each}
               <div style="display:flex;align-items:center;gap:4px;margin-left:4px">
                 <input class="input" type="number" min="1" max={CUSTOM_MAX_FITBIT} style="width:64px;height:32px;padding:0 8px;font-size:13px;text-align:center"
@@ -680,10 +682,10 @@
                   value={wellnessSyncRangeVal}
                   on:change={e => { const v = Math.max(1, Math.min(CUSTOM_MAX_FITBIT, parseInt(e.target.value)||1)); wellnessSyncRangeVal = v; wellnessSyncRange.set(v); }}
                   placeholder={$_('settings_wellness.common.custom_days_ph')} title={$_('settings_wellness.common.custom_days_title', { values: { max: CUSTOM_MAX_FITBIT } })} />
-                <span class="setting-desc" style="margin:0">days</span>
+                <span class="setting-desc" style="margin:0">{$uiLocaleText("statistics_page.summary.days_unit")}</span>
               </div>
             </div>
-            <div class="setting-desc" style="font-size:11px;opacity:0.75">⚠ Long ranges may take several minutes and approach Fitbit API rate limits.</div>
+            <div class="setting-desc" style="font-size:11px;opacity:0.75">{$uiLocaleText("settings_wellness.fitbit.long_range_warn")}</div>
           </div>
         </div>
         <div class="setting-divider"></div>
@@ -703,7 +705,7 @@
             <span class="setting-label">{$_('settings_wellness.common.interval')}</span>
             <div class="select-wrap" style="width:160px">
               <select class="select sel-sm" bind:value={fitbitSyncIntervalVal} on:change={e => fitbitSyncInterval.set(parseInt(e.target.value))}>
-                {#each SYNC_INTERVALS as opt}<option value={opt.value}>{opt.label}</option>{/each}
+                {#each SYNC_INTERVALS as opt}<option value={opt.value}>{translateUiText(opt.label, $uiLocaleText)}</option>{/each}
               </select>
             </div>
           </div>
@@ -721,7 +723,7 @@
               </div>
               <div style="display:flex;gap:8px;align-items:center">
                 <TimePicker value={fitbitSyncWindowStartVal} placeholder={$_('settings_wellness.common.time_start')} on:change={e => { fitbitSyncWindowStartVal = e.detail; fitbitSyncWindowStart.set(e.detail || null); }} />
-                <span style="color:var(--text-3)">to</span>
+                <span style="color:var(--text-3)">{$uiLocaleText("settings_wellness.common.time_range_sep")}</span>
                 <TimePicker value={fitbitSyncWindowEndVal} placeholder={$_('settings_wellness.common.time_end')} on:change={e => { fitbitSyncWindowEndVal = e.detail; fitbitSyncWindowEnd.set(e.detail || null); }} />
               </div>
             </div>
@@ -737,18 +739,12 @@
             <div>
               <span class="setting-label">{$_('settings_wellness.fitbit_deep.relink_label')}</span>
               <div class="setting-desc" style="line-height:1.5">
-                Fitbit data now flows through Google's new Health API.
-                NutriTrace is removing the legacy Fitbit Web API code path
-                on <strong>May 31, 2026</strong> (about four months before Google's
-                own cutoff in September) to keep things current.
-                Your existing connection still works until then, but
-                re-link via Google Cloud now to avoid an interruption.
-                No data is lost — your charts and history stay intact.
+                {$uiLocaleText("ui_text.te049c35ec9e5")} <strong>{$uiLocaleText("ui_text.tff12f34a6d23")}</strong> {$uiLocaleText("ui_text.t9bcc2eca5781")}
               </div>
             </div>
             <button class="btn btn-primary" style="height:32px;padding:0 12px;font-size:13px"
               on:click={() => { fitbitEditingCreds = true; fitbitConnectionStatus = { connected: false, configured: false }; }}>
-              Re-link Fitbit
+              {$uiLocaleText("settings_wellness.fitbit.relink_button")}
             </button>
           </div>
         {/if}
@@ -760,9 +756,9 @@
           {#if lastSyncResult}
             <div class="text-3 text-sm" style="padding:6px 12px;background:var(--surface-2);border-bottom:1px solid var(--border)">
               {#if lastSyncResult.ok}
-                <span style="color:var(--macro-carbs)">✓ Synced {lastSyncResult.count} metrics for {lastSyncResult.date}</span>
+                <span style="color:var(--macro-carbs)">{$uiLocaleText("ui_text.tf2ecf8ed07e2")} {lastSyncResult.count} {$uiLocaleText("ui_text.t13590026b59c")} {lastSyncResult.date}</span>
               {:else}
-                <span style="color:#FF7070">Sync error: {lastSyncResult.error}</span>
+                <span style="color:#FF7070">{$uiLocaleText("ui_text.td0bf4b70c6c0")} {lastSyncResult.error}</span>
               {/if}
             </div>
           {/if}
@@ -832,7 +828,7 @@
           <div class="chip-group" style="flex-wrap:wrap;gap:6px">
             {#each FITBIT_METRICS as m}
               <button class="chip" class:chip-active={$wellnessMetrics == null || $wellnessMetrics.includes(m.id)}
-                on:click={() => toggleWellnessMetric(m.id)}>{m.label}</button>
+                on:click={() => toggleWellnessMetric(m.id)}>{translateUiText(m.label, $uiLocaleText)}</button>
             {/each}
           </div>
         </div>
@@ -859,15 +855,15 @@
           okLabel={$_('settings_wellness.common.linked')}
           subtext={
             (garminConnectionStatus.garminUserId || 'Garmin account linked')
-            + (garminConnectionStatus.lastSyncedAt ? ` · Last synced ${_timeAgo(garminConnectionStatus.lastSyncedAt)}` : '')
+            + (garminConnectionStatus.lastSyncedAt ? $uiLocaleText("ui_text.t9907b7f412fa", { values: { value0: _timeAgo(garminConnectionStatus.lastSyncedAt) } }) : '')
           }
         >
           <svelte:fragment slot="action">
             <button class="status-retest" on:click={syncGarminNow} disabled={syncingGarmin}>
-              {syncingGarmin ? 'Syncing…' : 'Sync'}
+              {syncingGarmin ? $uiLocaleText("settings_wellness.common.syncing") : $uiLocaleText("settings_wellness.common.sync")}
             </button>
             <button class="status-retest status-danger" on:click={disconnectGarminFromSettings} disabled={disconnectingGarmin}>
-              {disconnectingGarmin ? 'Disconnecting…' : 'Disconnect'}
+              {disconnectingGarmin ? $uiLocaleText("settings_wellness.common.disconnecting") : $uiLocaleText("settings_wellness.common.disconnect")}
             </button>
           </svelte:fragment>
         </ConnectionStatus>
@@ -885,7 +881,7 @@
           <span class="setting-label">{$_('settings_wellness.garmin.enable')}</span>
           <div class="setting-desc">
             {$_('settings_wellness.garmin_deep.metrics_desc')}
-            <a href="https://developer.garmin.com/gc-developer-program/health-api/" target="_blank" rel="noopener" class="about-link">Apply for access →</a>
+            <a href="https://developer.garmin.com/gc-developer-program/health-api/" target="_blank" rel="noopener" class="about-link">{$uiLocaleText("settings_wellness.garmin.apply_link")}</a>
           </div>
         </div>
         <Toggle checked={garminEnabledVal} on:change={e => { garminEnabledVal = e.detail; garminEnabled.set(e.detail); loadWellnessConfig(); }} />
@@ -904,14 +900,14 @@
               {#each SYNC_RANGE_RECOMMENDED as opt}
                 <button class="chip" class:chip-active={garminSyncRangeVal === opt.value}
                   on:click={() => { garminSyncRangeVal = opt.value; garminSyncRange.set(opt.value); }}
-                >{opt.label}</button>
+                >{translateUiText(opt.label, $uiLocaleText)}</button>
               {/each}
             </div>
             <div class="chip-group">
               {#each SYNC_RANGE_ADVANCED_GARMIN as opt}
                 <button class="chip" class:chip-active={garminSyncRangeVal === opt.value}
                   on:click={() => { garminSyncRangeVal = opt.value; garminSyncRange.set(opt.value); }}
-                >{opt.label} ⚠</button>
+                >{translateUiText(opt.label, $uiLocaleText)} ⚠</button>
               {/each}
               <div style="display:flex;align-items:center;gap:4px;margin-left:4px">
                 <input class="input" type="number" min="1" max={CUSTOM_MAX_GARMIN} style="width:64px;height:32px;padding:0 8px;font-size:13px;text-align:center"
@@ -919,10 +915,10 @@
                   value={garminSyncRangeVal}
                   on:change={e => { const v = Math.max(1, Math.min(CUSTOM_MAX_GARMIN, parseInt(e.target.value)||1)); garminSyncRangeVal = v; garminSyncRange.set(v); }}
                   placeholder={$_('settings_wellness.common.custom_days_ph')} title={$_('settings_wellness.common.custom_days_title', { values: { max: CUSTOM_MAX_GARMIN } })} />
-                <span class="setting-desc" style="margin:0">days</span>
+                <span class="setting-desc" style="margin:0">{$uiLocaleText("statistics_page.summary.days_unit")}</span>
               </div>
             </div>
-            <div class="setting-desc" style="font-size:11px;opacity:0.75">⚠ Garmin's API caps reliable historical data near 6 months. Longer ranges may return incomplete results.</div>
+            <div class="setting-desc" style="font-size:11px;opacity:0.75">{$uiLocaleText("ui_text.t2345254bef71")}</div>
           </div>
         </div>
         <div class="setting-divider"></div>
@@ -942,7 +938,7 @@
             <span class="setting-label">{$_('settings_wellness.common.interval')}</span>
             <div class="select-wrap" style="width:160px">
               <select class="select sel-sm" bind:value={garminSyncIntervalVal} on:change={e => garminSyncInterval.set(parseInt(e.target.value))}>
-                {#each SYNC_INTERVALS as opt}<option value={opt.value}>{opt.label}</option>{/each}
+                {#each SYNC_INTERVALS as opt}<option value={opt.value}>{translateUiText(opt.label, $uiLocaleText)}</option>{/each}
               </select>
             </div>
           </div>
@@ -960,7 +956,7 @@
               </div>
               <div style="display:flex;gap:8px;align-items:center">
                 <TimePicker value={garminSyncWindowStartVal} placeholder={$_('settings_wellness.common.time_start')} on:change={e => { garminSyncWindowStartVal = e.detail; garminSyncWindowStart.set(e.detail || null); }} />
-                <span style="color:var(--text-3)">to</span>
+                <span style="color:var(--text-3)">{$uiLocaleText("settings_wellness.common.time_range_sep")}</span>
                 <TimePicker value={garminSyncWindowEndVal} placeholder={$_('settings_wellness.common.time_end')} on:change={e => { garminSyncWindowEndVal = e.detail; garminSyncWindowEnd.set(e.detail || null); }} />
               </div>
             </div>
@@ -993,8 +989,8 @@
             <div>
               <span class="setting-label">{$_('settings_wellness.common.api_credentials')}</span>
               <div class="setting-desc" style="line-height:1.4">
-                OAuth 1.0a credentials from your approved Garmin Health API app. Redirect URI must match exactly.
-                <a href="https://developer.garmin.com/gc-developer-program/health-api/" target="_blank" rel="noopener" class="about-link">Get API credentials →</a>
+                {$uiLocaleText("settings_wellness.garmin.creds_desc")}
+                <a href="https://developer.garmin.com/gc-developer-program/health-api/" target="_blank" rel="noopener" class="about-link">{$uiLocaleText("settings_wellness.garmin.creds_link")}</a>
               </div>
             </div>
             <div style="width:100%;display:flex;flex-direction:column;gap:8px">
@@ -1024,7 +1020,7 @@
                   <button class="btn-icon" title={$_('settings_wellness.common.use_suggested')} on:click={() => garminRedirectUri = garminRedirectSuggested}><span class="material-symbols-rounded">auto_awesome</span></button>
                   <button class="btn-icon" on:click={copyGarminRedirectUri} title={$_('settings_wellness.common.copy_uri')}><span class="material-symbols-rounded">content_copy</span></button>
                 </div>
-                <div class="setting-desc" style="font-size:11px;margin-top:2px">Format: <code style="font-size:11px">https://your-domain.com/api/wellness/garmin/callback</code></div>
+                <div class="setting-desc" style="font-size:11px;margin-top:2px">{$uiLocaleText("settings_wellness.fitbit_deep.redirect_format")} <code style="font-size:11px">https://your-domain.com/api/wellness/garmin/callback</code></div>
               </div>
               <button class="btn btn-primary" style="align-self:flex-end" on:click={saveGarminConfig}>{garminEditingCreds ? $_('settings_wellness.common.save') : $_('settings_wellness.common.save_and_connect')}</button>
             </div>
@@ -1036,7 +1032,7 @@
           <div class="chip-group" style="flex-wrap:wrap;gap:6px">
             {#each GARMIN_METRICS as m}
               <button class="chip" class:chip-active={$wellnessMetrics == null || $wellnessMetrics.includes(m.id)}
-                on:click={() => toggleWellnessMetric(m.id)}>{m.label}</button>
+                on:click={() => toggleWellnessMetric(m.id)}>{translateUiText(m.label, $uiLocaleText)}</button>
             {/each}
           </div>
         </div>
@@ -1051,16 +1047,16 @@
           status="ok"
           okLabel={$_('settings_wellness.common.linked')}
           subtext={
-            (withingsConnectionStatus.withingsUserId ? `User ${withingsConnectionStatus.withingsUserId}` : 'Withings account linked')
-            + (withingsConnectionStatus.lastSyncedAt ? ` · Last synced ${_timeAgo(withingsConnectionStatus.lastSyncedAt)}` : '')
+            (withingsConnectionStatus.withingsUserId ? $uiLocaleText("ui_text.tdfcc5539d45b", { values: { value0: withingsConnectionStatus.withingsUserId } }) : $uiLocaleText("ui_text.tf2cc81009318"))
+            + (withingsConnectionStatus.lastSyncedAt ? $uiLocaleText("ui_text.t9907b7f412fa", { values: { value0: _timeAgo(withingsConnectionStatus.lastSyncedAt) } }) : '')
           }
         >
           <svelte:fragment slot="action">
             <button class="status-retest" on:click={syncWithingsNow} disabled={syncingWithings}>
-              {syncingWithings ? 'Syncing…' : 'Sync'}
+              {syncingWithings ? $uiLocaleText("settings_wellness.common.syncing") : $uiLocaleText("settings_wellness.common.sync")}
             </button>
             <button class="status-retest status-danger" on:click={disconnectWithingsFromSettings} disabled={disconnectingWithings}>
-              {disconnectingWithings ? 'Disconnecting…' : 'Disconnect'}
+              {disconnectingWithings ? $uiLocaleText("settings_wellness.common.disconnecting") : $uiLocaleText("settings_wellness.common.disconnect")}
             </button>
           </svelte:fragment>
         </ConnectionStatus>
@@ -1077,8 +1073,8 @@
         <div>
           <span class="setting-label">{$_('settings_wellness.withings.enable')}</span>
           <div class="setting-desc">
-            Body composition from scales (weight, fat %, muscle, bone mass, and more).
-            <a href="https://developer.withings.com/dashboard/" target="_blank" rel="noopener" class="about-link">Developer dashboard →</a>
+            {$uiLocaleText("settings_wellness.withings.enable_desc")}
+            <a href="https://developer.withings.com/dashboard/" target="_blank" rel="noopener" class="about-link">{$uiLocaleText("settings_wellness.withings.dashboard_link")}</a>
           </div>
         </div>
         <Toggle checked={withingsEnabledVal} on:change={e => { withingsEnabledVal = e.detail; withingsEnabled.set(e.detail); }} />
@@ -1097,14 +1093,14 @@
               {#each SYNC_RANGE_RECOMMENDED as opt}
                 <button class="chip" class:chip-active={withingsSyncRangeVal === opt.value}
                   on:click={() => { withingsSyncRangeVal = opt.value; withingsSyncRange.set(opt.value); }}
-                >{opt.label}</button>
+                >{translateUiText(opt.label, $uiLocaleText)}</button>
               {/each}
             </div>
             <div class="chip-group">
               {#each SYNC_RANGE_ADVANCED_WITHINGS as opt}
                 <button class="chip" class:chip-active={withingsSyncRangeVal === opt.value}
                   on:click={() => { withingsSyncRangeVal = opt.value; withingsSyncRange.set(opt.value); }}
-                >{opt.label} ⚠</button>
+                >{translateUiText(opt.label, $uiLocaleText)} ⚠</button>
               {/each}
               <div style="display:flex;align-items:center;gap:4px;margin-left:4px">
                 <input class="input" type="number" min="1" max={CUSTOM_MAX_WITHINGS} style="width:64px;height:32px;padding:0 8px;font-size:13px;text-align:center"
@@ -1112,10 +1108,10 @@
                   value={withingsSyncRangeVal}
                 on:change={e => { const v = Math.max(1, Math.min(CUSTOM_MAX_WITHINGS, parseInt(e.target.value)||1)); withingsSyncRangeVal = v; withingsSyncRange.set(v); }}
                 placeholder={$_('settings_wellness.common.custom_days_ph')} title={$_('settings_wellness.common.custom_days_title', { values: { max: CUSTOM_MAX_WITHINGS } })} />
-              <span class="setting-desc" style="margin:0">days</span>
+              <span class="setting-desc" style="margin:0">{$uiLocaleText("statistics_page.summary.days_unit")}</span>
             </div>
             </div>
-            <div class="setting-desc" style="font-size:11px;opacity:0.75">⚠ Long ranges may take several minutes and approach Withings API rate limits.</div>
+            <div class="setting-desc" style="font-size:11px;opacity:0.75">{$uiLocaleText("settings_wellness.withings.long_range_warn")}</div>
           </div>
         </div>
         <div class="setting-divider"></div>
@@ -1135,7 +1131,7 @@
             <span class="setting-label">{$_('settings_wellness.common.interval')}</span>
             <div class="select-wrap" style="width:160px">
               <select class="select sel-sm" bind:value={withingsSyncIntervalVal} on:change={e => withingsSyncInterval.set(parseInt(e.target.value))}>
-                {#each SYNC_INTERVALS as opt}<option value={opt.value}>{opt.label}</option>{/each}
+                {#each SYNC_INTERVALS as opt}<option value={opt.value}>{translateUiText(opt.label, $uiLocaleText)}</option>{/each}
               </select>
             </div>
           </div>
@@ -1153,7 +1149,7 @@
               </div>
               <div style="display:flex;gap:8px;align-items:center">
                 <TimePicker value={withingsSyncWindowStartVal} placeholder={$_('settings_wellness.common.time_start')} on:change={e => { withingsSyncWindowStartVal = e.detail; withingsSyncWindowStart.set(e.detail || null); }} />
-                <span style="color:var(--text-3)">to</span>
+                <span style="color:var(--text-3)">{$uiLocaleText("settings_wellness.common.time_range_sep")}</span>
                 <TimePicker value={withingsSyncWindowEndVal} placeholder={$_('settings_wellness.common.time_end')} on:change={e => { withingsSyncWindowEndVal = e.detail; withingsSyncWindowEnd.set(e.detail || null); }} />
               </div>
             </div>
@@ -1187,14 +1183,14 @@
             <div>
               <span class="setting-label">{$_('settings_wellness.common.api_credentials')}</span>
               <div class="setting-desc" style="line-height:1.4">
-                Create a Withings developer account and a new application of type "Personal use" or "Public Cloud Partner". Then paste the Client ID + Secret here and add the redirect URI below to your app's authorized list.
-                <a href="https://developer.withings.com/dashboard/" target="_blank" rel="noopener" class="about-link">Withings developer dashboard →</a>
+                {$uiLocaleText("ui_text.t6b89b7ff7541")}
+                <a href="https://developer.withings.com/dashboard/" target="_blank" rel="noopener" class="about-link">{$uiLocaleText("ui_text.t639948ef74ac")}</a>
               </div>
             </div>
             <div style="width:100%;display:flex;flex-direction:column;gap:8px">
               <div class="form-group" style="margin:0">
                 <label class="form-label">{$_('settings_wellness.common.client_id')}</label>
-                <input class="input" type="text" autocomplete="off" placeholder="e.g. abc123def456"
+                <input class="input" type="text" autocomplete="off" placeholder="{$uiLocaleText("settings_wellness.withings.client_id_placeholder")}"
                   bind:value={withingsClientId} />
               </div>
               <div class="form-group" style="margin:0">
@@ -1212,13 +1208,13 @@
               </div>
               <div class="form-group" style="margin:0">
                 <label class="form-label">{$_('settings_wellness.common.redirect_uri')}</label>
-                <div class="setting-desc" style="margin-bottom:4px">Add this exact URI to your Withings app's redirect URL list</div>
+                <div class="setting-desc" style="margin-bottom:4px">{$uiLocaleText("settings_wellness.withings.redirect_help")}</div>
                 <div style="display:flex;gap:6px">
                   <input class="input" type="url" placeholder={withingsRedirectSuggested} bind:value={withingsRedirectUri} style="flex:1;font-size:12px" />
                   <button class="btn-icon" title={$_('settings_wellness.common.use_suggested')} on:click={() => withingsRedirectUri = withingsRedirectSuggested}><span class="material-symbols-rounded">auto_awesome</span></button>
                   <button class="btn-icon" on:click={copyWithingsRedirectUri} title={$_('settings_wellness.common.copy_uri')}><span class="material-symbols-rounded">content_copy</span></button>
                 </div>
-                <div class="setting-desc" style="font-size:11px;margin-top:2px">Format: <code style="font-size:11px">https://your-domain.com/api/wellness/withings/callback</code></div>
+                <div class="setting-desc" style="font-size:11px;margin-top:2px">{$uiLocaleText("settings_wellness.fitbit_deep.redirect_format")} <code style="font-size:11px">https://your-domain.com/api/wellness/withings/callback</code></div>
               </div>
               <button class="btn btn-primary" style="align-self:flex-end" on:click={saveWithingsConfig}>{withingsEditingCreds ? $_('settings_wellness.common.save') : $_('settings_wellness.common.save_and_connect')}</button>
             </div>
@@ -1230,7 +1226,7 @@
           <div class="chip-group" style="flex-wrap:wrap;gap:6px">
             {#each WITHINGS_METRICS as m}
               <button class="chip" class:chip-active={$wellnessMetrics == null || $wellnessMetrics.includes(m.id)}
-                on:click={() => toggleWellnessMetric(m.id)}>{m.label}</button>
+                on:click={() => toggleWellnessMetric(m.id)}>{translateUiText(m.label, $uiLocaleText)}</button>
             {/each}
           </div>
         </div>
@@ -1247,11 +1243,11 @@
           <ConnectionStatus
             status="ok"
             okLabel={$_('settings_wellness.hc.permission_granted')}
-            subtext={`${healthConnectPermissions.read.length} data type${healthConnectPermissions.read.length === 1 ? '' : 's'} readable from Health Connect`}
+            subtext={`${healthConnectPermissions.read.length} data type${healthConnectPermissions.read.length === 1 ? '' : $uiLocaleText("ui_text.t043a718774c5")} readable from Health Connect`}
           >
             <svelte:fragment slot="action">
               <button class="status-retest" on:click={syncHcNow} disabled={syncingHc}>
-                {syncingHc ? 'Syncing…' : 'Sync'}
+                {syncingHc ? $uiLocaleText("settings_wellness.common.syncing") : $uiLocaleText("settings_wellness.common.sync")}
               </button>
             </svelte:fragment>
           </ConnectionStatus>
@@ -1312,7 +1308,7 @@
               <span class="setting-label">{$_('settings_wellness.common.interval')}</span>
               <div class="select-wrap" style="width:160px">
                 <select class="select sel-sm" bind:value={hcSyncIntervalVal} on:change={e => healthConnectSyncInterval.set(parseInt(e.target.value))}>
-                  {#each SYNC_INTERVALS as opt}<option value={opt.value}>{opt.label}</option>{/each}
+                  {#each SYNC_INTERVALS as opt}<option value={opt.value}>{translateUiText(opt.label, $uiLocaleText)}</option>{/each}
                 </select>
               </div>
             </div>
@@ -1330,7 +1326,7 @@
                 </div>
                 <div style="display:flex;gap:8px;align-items:center">
                   <TimePicker value={hcSyncWindowStartVal} placeholder={$_('settings_wellness.common.time_start')} on:change={e => { hcSyncWindowStartVal = e.detail; healthConnectSyncWindowStart.set(e.detail || null); }} />
-                  <span style="color:var(--text-3)">to</span>
+                  <span style="color:var(--text-3)">{$uiLocaleText("settings_wellness.common.time_range_sep")}</span>
                   <TimePicker value={hcSyncWindowEndVal} placeholder={$_('settings_wellness.common.time_end')} on:change={e => { hcSyncWindowEndVal = e.detail; healthConnectSyncWindowEnd.set(e.detail || null); }} />
                 </div>
               </div>
@@ -1352,7 +1348,7 @@
             <div class="chip-group" style="flex-wrap:wrap;gap:6px">
               {#each HC_METRICS as m}
                 <button class="chip" class:chip-active={$wellnessMetrics == null || $wellnessMetrics.includes(m.id)}
-                  on:click={() => toggleWellnessMetric(m.id)}>{m.label}</button>
+                  on:click={() => toggleWellnessMetric(m.id)}>{translateUiText(m.label, $uiLocaleText)}</button>
               {/each}
             </div>
           </div>

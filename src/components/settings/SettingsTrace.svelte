@@ -1,4 +1,6 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
+  import { translateUiText } from '../../lib/ui-text.js';
   import { slide } from 'svelte/transition';
   import { _ } from 'svelte-i18n';
   import Toggle from './Toggle.svelte';
@@ -253,7 +255,7 @@
         <span class="setting-label">{$_('settings_trace.labels.provider')}</span>
         <select class="select sel-sm" style="width:auto" bind:value={aiProviderVal} on:change={_onProviderChange} disabled={envLocks.ai}>
           {#each AI_PROVIDERS as p}
-            <option value={p.value}>{p.label}</option>
+            <option value={p.value}>{translateUiText(p.label, $uiLocaleText)}</option>
           {/each}
         </select>
       </div>
@@ -276,7 +278,7 @@
         <div class="setting-row">
           <span class="setting-label">{$_('settings_trace.labels.model')}</span>
           <input class="input" style="width:220px;text-align:right"
-            placeholder="llama3.1:8b"
+            placeholder="{$uiLocaleText("ui_text.t8754b77c7eee")}"
             bind:value={aiModelVal} disabled={envLocks.ai} />
         </div>
         <div class="setting-divider"></div>
@@ -291,7 +293,7 @@
           <span class="setting-label">{$_('settings_trace.labels.model')}</span>
           <select class="select sel-sm" style="width:auto" bind:value={aiModelSelectVal} on:change={_syncModelFromSelect} disabled={envLocks.ai}>
             {#each (AI_MODELS[aiProviderVal] || []) as m}
-              <option value={m.value}>{m.label}</option>
+              <option value={m.value}>{translateUiText(m.label, $uiLocaleText)}</option>
             {/each}
           </select>
         </div>
@@ -300,7 +302,7 @@
           <div class="setting-row">
             <span class="setting-label">{$_('settings_trace.labels.custom_model_id')}</span>
             <input class="input" style="width:220px;text-align:right"
-              placeholder={aiProviderVal === 'gemini' ? 'gemini-3.8-flash' : aiProviderVal === 'claude' ? 'claude-sonnet-5-5' : 'gpt-5.6-terra'}
+              placeholder={aiProviderVal === 'gemini' ? $uiLocaleText("ui_text.t319034f3e25d") : aiProviderVal === 'claude' ? $uiLocaleText("ui_text.tc13e66682022") : $uiLocaleText("ui_text.tdeda3dc02a1d")}
               bind:value={aiCustomModelVal} on:input={_syncModelFromSelect} disabled={envLocks.ai} />
           </div>
           <div style="padding:8px 16px 12px;display:flex;gap:8px;align-items:flex-start">
@@ -338,11 +340,11 @@
           </div>
           <div class="setting-desc" style="margin-top:6px">
             {#if aiProviderVal === 'claude'}
-              {$_('settings_trace.labels.key_hint_claude')} <a href="https://console.anthropic.com" target="_blank" rel="noopener" class="about-link">console.anthropic.com</a>
+              {$_('settings_trace.labels.key_hint_claude')} <a href="https://console.anthropic.com" target="_blank" rel="noopener" class="about-link">{$uiLocaleText("ui_text.tad7997e2cb66")}</a>
             {:else if aiProviderVal === 'openai'}
-              {$_('settings_trace.labels.key_hint_openai')} <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener" class="about-link">platform.openai.com</a>
+              {$_('settings_trace.labels.key_hint_openai')} <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener" class="about-link">{$uiLocaleText("ui_text.t82ce46d1b71f")}</a>
             {:else if aiProviderVal === 'gemini'}
-              {$_('settings_trace.labels.key_hint_gemini')} <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="about-link">aistudio.google.com</a>
+              {$_('settings_trace.labels.key_hint_gemini')} <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="about-link">{$uiLocaleText("ui_text.t666a914b1e14")}</a>
             {:else if aiProviderVal === 'oai-compat'}
               {$_('settings_trace.labels.key_hint_oai_compat')}
             {/if}
@@ -381,7 +383,7 @@
           <select class="select sel-sm" style="width:auto" value={$smartLogVoiceLang}
                   on:change={e => smartLogVoiceLang.set(e.target.value)}>
             {#each VOICE_LANGS as opt}
-              <option value={opt.value}>{opt.label}</option>
+              <option value={opt.value}>{translateUiText(opt.label, $uiLocaleText)}</option>
             {/each}
           </select>
         </div>

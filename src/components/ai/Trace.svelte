@@ -1,4 +1,5 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
   import AttachImageButton from './AttachImageButton.svelte';
   import { closeOnBack } from '../../lib/back-stack.js';
   import { offNutritionStatus, needsFullLookup } from '../../lib/off-nutrition.js';
@@ -1098,7 +1099,7 @@
           const req = await SpeechRecognition.requestPermissions();
           if (req.speechRecognition !== 'granted') {
             recordingMode = false;
-            showError('Microphone permission denied — Smart Log voice needs mic access');
+            showError($uiLocaleText("ui_text.ta1206d24c38c"));
             return;
           }
         }
@@ -1119,7 +1120,7 @@
           if (transcript) {
             await _processTranscript(transcript);
           } else {
-            showError("Didn't catch that — try again");
+            showError($uiLocaleText("ui_text.t16ce87ea8e80"));
           }
         }).catch((e) => {
           console.warn('[trace-hold] native voice failed:', e?.message);
@@ -1128,7 +1129,7 @@
       } catch (e) {
         console.warn('[trace-hold] plugin unavailable:', e?.message);
         recordingMode = false;
-        showError('Voice plugin unavailable');
+        showError($uiLocaleText("ui_text.tc863b27bbe25"));
       }
     } else {
       // PWA: Web Speech API
@@ -1149,7 +1150,7 @@
           if (transcript) {
             await _processTranscript(transcript);
           } else {
-            showError("Didn't catch that — try again");
+            showError($uiLocaleText("ui_text.t16ce87ea8e80"));
           }
         };
         rec.onerror = (e) => {
@@ -1200,7 +1201,7 @@
 
   async function _processTranscript(text) {
     if (!text || !text.trim()) {
-      showError("Didn't catch that — try again");
+      showError($uiLocaleText("ui_text.t16ce87ea8e80"));
       return;
     }
     smartLogText = text;
@@ -1212,7 +1213,7 @@
       const parsed = await parseInput(text, names || ['Breakfast','Lunch','Dinner','Snacks']);
       if (!parsed.items || parsed.items.length === 0) {
         console.warn('[trace-hold] no items parsed from:', text);
-        showError(`Couldn't find any food in "${text}"`);
+        showError($uiLocaleText("ui_text.t30ea4fb114e0", { values: { value0: text } }));
         return;
       }
       const matches = await matchItems(parsed.items);
@@ -1751,7 +1752,7 @@ Diary logging streak: ${ctx.streakText || '(unknown)'}`
     // OpenAI-compatible endpoints (Ollama etc.) don't need an API key —
     // skip the key gate for that provider only.
     if (!aiEnvLocked && !key && provider !== 'oai-compat') {
-      showError('Add your API key in Settings → AI Assistant'); return;
+      showError($uiLocaleText("ui_text.t45c2d1f3242c")); return;
     }
 
     const image = attachedImage;
@@ -1930,7 +1931,7 @@ Diary logging streak: ${ctx.streakText || '(unknown)'}`
     const p = _pendingProposal;
     const kcal = Math.max(0, Math.round(Number(p.nutrition?.calories) || 0));
     if (!kcal) {
-      showError('Cannot log: estimated calories is 0.');
+      showError($uiLocaleText("ui_text.t662549e57d17"));
       return;
     }
     const optMacro = v => {
@@ -2076,9 +2077,9 @@ Diary logging streak: ${ctx.streakText || '(unknown)'}`
       style={fabPos ? `left:${fabPos.x + 30}px; top:${fabPos.y - 44}px; right:auto; transform:translateX(-50%);` : ''}
     >
       {#if cancelPreview}
-        ✕ Release to cancel
+        {$uiLocaleText("ui_text.t60bbd8032aa9")}
       {:else}
-        ● Listening… release to log
+        {$uiLocaleText("ui_text.t8b29a26039af")}
       {/if}
     </div>
   {/if}
@@ -2112,7 +2113,7 @@ Diary logging streak: ${ctx.streakText || '(unknown)'}`
           </div>
           <div>
             <div class="ai-header-name">{assistantName}</div>
-            <div class="ai-header-sub">Your AI Health & Nutrition Coach</div>
+            <div class="ai-header-sub">{$uiLocaleText("ui_text.tb9b6e47f7fdf")}</div>
           </div>
         </div>
         <div class="ai-header-actions">
@@ -2150,20 +2151,20 @@ Diary logging streak: ${ctx.streakText || '(unknown)'}`
             <div class="ai-welcome-avatar">
               <TraceFace size={48} />
             </div>
-            <p class="ai-welcome-name">Hi, I'm {assistantName}!</p>
-            <p class="ai-welcome-desc">Ask me anything — nutrition, sleep, activity, recovery, hydration, body composition. I have access to all your data from today.</p>
+            <p class="ai-welcome-name">{$uiLocaleText("ui_text.tb273bd12324e")} {assistantName}!</p>
+            <p class="ai-welcome-desc">{$uiLocaleText("ui_text.tbf20883b70ed")}</p>
             <div class="ai-quick-chips">
               <button class="ai-chip" on:click={() => quickAsk("How am I doing today?")}>
-                How am I doing today?
+                {$uiLocaleText("ui_text.tad4809f99555")}
               </button>
               <button class="ai-chip" on:click={() => quickAsk("What should I eat for my next meal?")}>
-                Meal suggestion
+                {$uiLocaleText("ui_text.t4dd73aaeefae")}
               </button>
               <button class="ai-chip" on:click={() => quickAsk("How was my sleep and recovery?")}>
-                Sleep & recovery
+                {$uiLocaleText("ui_text.t68d10f8912ac")}
               </button>
               <button class="ai-chip" on:click={() => quickAsk("Am I on track with my goals?")}>
-                Goal progress
+                {$uiLocaleText("ui_text.td6acb5050e77")}
               </button>
             </div>
           </div>
@@ -2186,7 +2187,7 @@ Diary logging streak: ${ctx.streakText || '(unknown)'}`
               {/if}
               <div class="ai-msg-body">
                 {#if msg.image}
-                  <img src={msg.image} alt="Attached" class="ai-msg-image" />
+                  <img src={msg.image} alt="{$uiLocaleText("ui_text.tac6d9b76a141")}" class="ai-msg-image" />
                 {/if}
                 <div class="ai-bubble">{msg.content}</div>
                 {#if msg.time}
@@ -2224,11 +2225,11 @@ Diary logging streak: ${ctx.streakText || '(unknown)'}`
                   </div>
                   <NutritionFactsBox
                     nutrition={_pendingProposal.nutrition}
-                    servingDescription={_pendingProposal.serving_grams ? `${_pendingProposal.serving_grams} g${_pendingProposal.serving_size ? ' (' + _pendingProposal.serving_size + ')' : ''}` : (_pendingProposal.serving_size || 'per serving')}
+                    servingDescription={_pendingProposal.serving_grams ? $uiLocaleText("ui_text.t0c89e45504ed", { values: { value0: _pendingProposal.serving_grams, value1: _pendingProposal.serving_size ? ' (' + _pendingProposal.serving_size + ')' : '' } }) : (_pendingProposal.serving_size || 'per serving')}
                     forceShowAll={true} />
                   <div class="proposal-meal-picker">
                     <label>
-                      Meal
+                      {$uiLocaleText("ui_text.tc3940d7d61c8")}
                       <select bind:value={_pendingProposal.meal}>
                         {#each (mealNames.get() || ['Breakfast','Lunch','Dinner','Snacks']) as mn, mi}
                           <option value={mi}>{mn}</option>
@@ -2238,17 +2239,17 @@ Diary logging streak: ${ctx.streakText || '(unknown)'}`
                   </div>
                   <div class="proposal-actions">
                     <button class="btn btn-secondary btn-sm" on:click={_discardProposal}>
-                      Discard
+                      {$uiLocaleText("meal_editor.draft_discard")}
                     </button>
                     <button class="btn btn-primary btn-sm" on:click={_commitProposal}>
                       <span class="material-symbols-rounded" style="font-size:16px">add</span>
-                      Add to Diary
+                      {$uiLocaleText("foods.detail.add_to_diary")}
                     </button>
                   </div>
                 {:else}
                   <div class="proposal-committed">
                     <span class="material-symbols-rounded" style="font-size:18px;color:var(--accent)">check_circle</span>
-                    Logged {_proposalCommittedKcal} kcal to {(mealNames.get() || ['Breakfast','Lunch','Dinner','Snacks'])[_pendingProposal.meal] || 'meal'}
+                    {$uiLocaleText("statistics_page.summary.logged")} {_proposalCommittedKcal} {$uiLocaleText("ui_text.t8f6c8bb72079")} {(mealNames.get() || ['Breakfast','Lunch','Dinner','Snacks'])[_pendingProposal.meal] || 'meal'}
                   </div>
                 {/if}
               </div>
@@ -2270,7 +2271,7 @@ Diary logging streak: ${ctx.streakText || '(unknown)'}`
                       {_pendingFoodProposal.name}{#if _pendingFoodProposal.brand} <span class="proposal-brand">— {_pendingFoodProposal.brand}</span>{/if}
                     </div>
                     <div class="proposal-serving">
-                      Per {_pendingFoodProposal.portion} {_pendingFoodProposal.unit}
+                      {$uiLocaleText("ui_text.t89ac4dc9eddf")} {_pendingFoodProposal.portion} {_pendingFoodProposal.unit}
                     </div>
                   </div>
                   <NutritionFactsBox
@@ -2290,25 +2291,25 @@ Diary logging streak: ${ctx.streakText || '(unknown)'}`
                   </div>
                   <div class="proposal-actions proposal-actions-wide">
                     <button class="btn btn-secondary btn-sm" on:click={_discardFoodProposal}>
-                      Discard
+                      {$uiLocaleText("meal_editor.draft_discard")}
                     </button>
                     <button class="btn btn-secondary btn-sm" on:click={_commitFoodCatalogOnly}>
                       <span class="material-symbols-rounded" style="font-size:16px">bookmark_add</span>
-                      Save to Foods
+                      {$uiLocaleText("ui_text.tb758f3312a85")}
                     </button>
                     <button class="btn btn-primary btn-sm" on:click={_commitFoodAndLog}
                       disabled={_foodProposalCommittedMealIdx == null}>
                       <span class="material-symbols-rounded" style="font-size:16px">add</span>
-                      Save & Add to Diary
+                      {$uiLocaleText("ui_text.t614f3eab57cf")}
                     </button>
                   </div>
                 {:else}
                   <div class="proposal-committed">
                     <span class="material-symbols-rounded" style="font-size:18px;color:var(--accent)">check_circle</span>
                     {#if _foodProposalCommittedKind === 'logged'}
-                      Saved {_pendingFoodProposal.name} to your foods + logged to {(mealNames.get() || ['Breakfast','Lunch','Dinner','Snacks'])[_foodProposalCommittedMealIdx] || 'meal'}
+                      {$uiLocaleText("settings_email.form.saved")} {_pendingFoodProposal.name} {$uiLocaleText("ui_text.tfc4911b834f8")} {(mealNames.get() || ['Breakfast','Lunch','Dinner','Snacks'])[_foodProposalCommittedMealIdx] || 'meal'}
                     {:else}
-                      Saved {_pendingFoodProposal.name} to your food catalog
+                      {$uiLocaleText("settings_email.form.saved")} {_pendingFoodProposal.name} {$uiLocaleText("ui_text.t3748cdd09b31")}
                     {/if}
                   </div>
                 {/if}
@@ -2342,7 +2343,7 @@ Diary logging streak: ${ctx.streakText || '(unknown)'}`
       <!-- Input bar -->
       {#if attachedImage}
         <div class="ai-image-preview">
-          <img src={attachedImage.preview} alt="Attached" />
+          <img src={attachedImage.preview} alt="{$uiLocaleText("ui_text.tac6d9b76a141")}" />
           <button class="ai-image-remove" on:click={_removeImage}>
             <span class="material-symbols-rounded" style="font-size:16px">close</span>
           </button>

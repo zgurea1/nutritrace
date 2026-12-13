@@ -1,4 +1,5 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
   import { closeOnBack } from '../lib/back-stack.js';
   import { onMount, tick } from 'svelte';
   import { slide } from 'svelte/transition';
@@ -843,24 +844,24 @@
     <button class="btn-icon" on:click={pop} aria-label={$_('common.back')} title={$_('common.back')}>
       <span class="material-symbols-rounded">arrow_back</span>
     </button>
-    <h2 class="editor-title">{_readOnly ? `Shared by ${food._shared_by}` : (food.id ? 'Edit Food' : 'Add Food')}</h2>
+    <h2 class="editor-title">{_readOnly ? $uiLocaleText("ui_text.t6667faf94bbf", { values: { value0: food._shared_by } }) : (food.id ? $uiLocaleText("ui_text.t1634b91e1a7f") : $uiLocaleText("diary.add_food"))}</h2>
     {#if food.id && !_readOnly}
       <button class="btn-icon fav-btn" class:on={!!food.favorite}
         on:click={() => { food.favorite = food.favorite ? 0 : 1; food = food; }}
-        aria-label={food.favorite ? 'Unfavorite' : 'Favorite'}
-        title={food.favorite ? 'Unfavorite' : 'Add to favorites'}>
+        aria-label={food.favorite ? $uiLocaleText("ui_text.t5e87a7bd5a63") : $uiLocaleText("ui_text.tea713ecd8537")}
+        title={food.favorite ? $uiLocaleText("ui_text.t5e87a7bd5a63") : $uiLocaleText("ui_text.t7f3c0782afd7")}>
         <span class="material-symbols-rounded">{food.favorite ? 'favorite' : 'favorite_border'}</span>
       </button>
     {/if}
     {#if _readOnly}
       <button class="btn btn-primary" style="height:36px;padding:0 14px;font-size:13px;white-space:nowrap"
         on:click={saveAsCopy} disabled={saving}>
-        {saving ? 'Copying…' : 'Save to My Catalog'}
+        {saving ? $uiLocaleText("ui_text.td250fad8b1a2") : $uiLocaleText("ui_text.t18fbe5ef503f")}
       </button>
     {:else}
       <button class="btn btn-primary" style="height:36px;padding:0 16px;font-size:13px"
         on:click={save} disabled={saving}>
-        {saving ? 'Saving…' : 'Save'}
+        {saving ? $uiLocaleText("settings_email.form.saving") : $uiLocaleText("settings_email.form.save")}
       </button>
     {/if}
   </header>
@@ -869,7 +870,7 @@
     <div class="readonly-banner">
       <span class="material-symbols-rounded">lock</span>
       <div>
-        <div class="readonly-title">Shared by {food._shared_by} — read only</div>
+        <div class="readonly-title">{$uiLocaleText("ui_text.t09e58975eb9b")} {food._shared_by} {$uiLocaleText("ui_text.t51d64190d60c")}</div>
         <div class="readonly-sub">{$_('food_editor.readonly_sub')}</div>
       </div>
     </div>
@@ -888,7 +889,7 @@
       <div class="editor-card-title">{$_('food_editor.card_photo')}</div>
       <div class="photo-preview-wrap">
         {#if food.imgUrl}
-          <img class="photo-preview-img" src={food.imgUrl} alt="Food" />
+          <img class="photo-preview-img" src={food.imgUrl} alt="{$uiLocaleText("ui_text.te4eb18069d65")}" />
           <button class="photo-remove-btn btn-icon" on:click={removePhoto} aria-label={$_('food_editor.photo_remove')} title={$_('food_editor.photo_remove')}>
             <span class="material-symbols-rounded" style="font-size:18px">close</span>
           </button>
@@ -901,11 +902,11 @@
       <div class="photo-btn-row">
         <button class="btn btn-ghost photo-action-btn" on:click={openCamera}>
           <span class="material-symbols-rounded">camera_alt</span>
-          Camera
+          {$uiLocaleText("recipe_ui.photo_camera")}
         </button>
         <button class="btn btn-ghost photo-action-btn" on:click={openGallery}>
           <span class="material-symbols-rounded">photo_library</span>
-          Upload
+          {$uiLocaleText("recipe_ui.upload")}
         </button>
         <button class="btn btn-ghost photo-action-btn" on:click={() => { showUrlInput = !showUrlInput; photoUrl = ''; }}>
           <span class="material-symbols-rounded">link</span>
@@ -914,9 +915,9 @@
       </div>
       {#if showUrlInput}
         <div class="photo-url-row">
-          <input class="input photo-url-input" placeholder="https://..." bind:value={photoUrl}
+          <input class="input photo-url-input" placeholder="{$uiLocaleText("ui_text.te98a62ef23bb")}" bind:value={photoUrl}
             on:keydown={e => e.key === 'Enter' && applyPhotoUrl()} />
-          <button class="btn btn-primary" on:click={applyPhotoUrl}>Get</button>
+          <button class="btn btn-primary" on:click={applyPhotoUrl}>{$uiLocaleText("ui_text.t5fb9c3aba7ad")}</button>
         </div>
       {/if}
       <input bind:this={fileInput} type="file" accept="image/*" style="display:none" on:change={onFileChange} />
@@ -937,7 +938,7 @@
           <div class="cam-footer">
             <button class="btn btn-primary cam-capture-btn" on:click={capturePhoto}>
               <span class="material-symbols-rounded">camera_alt</span>
-              Capture
+              {$uiLocaleText("ui_text.t1900b478a586")}
             </button>
           </div>
         </div>
@@ -978,7 +979,7 @@
     <div class="card editor-card">
       <div class="editor-card-title">{$_('food_editor.card_basic')}</div>
       <div class="form-group">
-        <label class="form-label">Name *</label>
+        <label class="form-label">{$uiLocaleText("settings_api_tokens.form.name")}</label>
         <input class="input" placeholder={$_('food_editor.name_placeholder')} bind:value={food.name} />
       </div>
       <div class="form-group">
@@ -995,9 +996,9 @@
           <label class="form-label">{$_('food_editor.field_unit')}</label>
           <UnitPicker bind:value={food.unit} />
         </div>
-        <button class="btn-icon link-btn" class:linked title={linked ? 'All fields scale proportionally' : 'Fields are independent'}
+        <button class="btn-icon link-btn" class:linked title={linked ? $uiLocaleText("ui_text.td5502a4ca3cf") : $uiLocaleText("ui_text.t14f66e9be519")}
           on:click={() => { linked = !linked; if (linked) takeSnapshot(); }}>
-          <span class="material-symbols-rounded" style="font-size:20px">{linked ? 'link' : 'link_off'}</span>
+          <span class="material-symbols-rounded" style="font-size:20px">{linked ? $uiLocaleText("ui_text.tb1b1bdb480c6") : 'link_off'}</span>
         </button>
       </div>
 
@@ -1013,15 +1014,15 @@
         <div class="basis-toggle">
           <button type="button" class="basis-opt" class:active={food.nutrition_basis === 'g'}
             on:click={() => food.nutrition_basis = food.nutrition_basis === 'g' ? null : 'g'}>
-            Per 100 g
+            {$uiLocaleText("ui_text.t96950f42745f")}
           </button>
           <button type="button" class="basis-opt" class:active={food.nutrition_basis === 'ml'}
             on:click={() => food.nutrition_basis = food.nutrition_basis === 'ml' ? null : 'ml'}>
-            Per 100 ml
+            {$uiLocaleText("ui_text.t7bf13e4e9424")}
           </button>
         </div>
         <div class="form-hint">
-          Defaults the unit picker when logging to the diary. Leave both off if unknown; math behaves like today's default.
+          {$uiLocaleText("ui_text.t4a90180951dc")}
         </div>
       </div>
 
@@ -1033,11 +1034,11 @@
         <div class="alt-units">
           {#each (food.alt_units || []) as row, i}
             <div class="alt-unit-row">
-              <input class="input alt-unit-abbr" placeholder="e.g. slice"
+              <input class="input alt-unit-abbr" placeholder="{$uiLocaleText("ui_text.t52b2351aef13")}"
                 bind:value={row.abbr} />
               <span class="alt-unit-eq">=</span>
               <input class="input alt-unit-grams" type="text" inputmode="decimal" use:decimalInput
-                placeholder="grams" bind:value={row.grams} />
+                placeholder="{$uiLocaleText("ui_text.t7c06c42706d5")}" bind:value={row.grams} />
               <span class="alt-unit-suffix">g</span>
               <button type="button" class="btn-icon alt-unit-del"
                 title={$_('food_editor.remove_serving_unit')} aria-label={$_('food_editor.remove_serving_unit')}
@@ -1049,11 +1050,11 @@
           <button type="button" class="btn-link alt-unit-add"
             on:click={() => food.alt_units = [...(food.alt_units || []), { abbr: '', grams: '' }]}>
             <span class="material-symbols-rounded" style="font-size:18px;vertical-align:middle">add</span>
-            Add serving unit
+            {$uiLocaleText("ui_text.t7cfa3cde1811")}
           </button>
         </div>
         <div class="form-hint">
-          Lets you log "1 slice", "1 cookie", "1 bottle" etc. with the right gram conversion.
+          {$uiLocaleText("ui_text.t86551d22d1f7")}
         </div>
       </div>
 
@@ -1062,16 +1063,16 @@
            that doesn't match the basis (g picked on a per-100-ml food).
            Issues #69. -->
       <div class="form-group">
-        <label class="form-label">Density (g/ml)</label>
+        <label class="form-label">{$uiLocaleText("ui_text.t5d626ee54c64")}</label>
         <div style="display:flex;align-items:center;gap:6px">
           <input class="input" type="text" inputmode="decimal" use:decimalInput
             placeholder={$_('food_editor.placeholder_optional')}
             value={food.density_g_ml ?? ''}
             on:input={e => food.density_g_ml = e.target.value === '' ? null : Number(e.target.value)} />
-          <span style="color:var(--text-3);font-size:13px">g/ml</span>
+          <span style="color:var(--text-3);font-size:13px">{$uiLocaleText("ui_text.t9aa76f7236ce")}</span>
         </div>
         <div class="form-hint">
-          Only used when the picked unit's system (mass vs volume) doesn't match the nutrition basis. Common values: water 1.00, milk 1.03, olive oil 0.91, honey 1.42.
+          {$uiLocaleText("ui_text.t90ce88c91897")}
         </div>
       </div>
       {/if}
@@ -1087,13 +1088,13 @@
         {#if duplicateOf}
           <div class="barcode-dup-warn">
             <span class="material-symbols-rounded" style="font-size:16px;color:var(--warning,#f59e0b)">warning</span>
-            <span>You already have a food with this barcode: <strong>{duplicateOf.name}</strong></span>
+            <span>{$uiLocaleText("ui_text.ta8b7535e7346")} <strong>{duplicateOf.name}</strong></span>
             <button type="button" class="btn-link" on:click={() => {
               clearFoodEditorState();
               editorState.foodStore = store;
               if (editorState.foodDiaryCtx) { /* preserve pick-mode context */ }
               push(`/foods/edit/${duplicateOf.id}`);
-            }}>Open existing →</button>
+            }}>{$uiLocaleText("ui_text.ta272e5cc3696")}</button>
           </div>
         {/if}
         {#if hasBarcode}
@@ -1101,14 +1102,14 @@
             <button class="btn btn-secondary" style="flex:1"
               on:click={shareOrViewOnOFF} disabled={contributing}>
               <span class="material-symbols-rounded" style="font-size:15px;vertical-align:middle;margin-right:4px">
-                {offProductExists ? 'open_in_new' : 'upload'}
+                {offProductExists ? 'open_in_new' : $uiLocaleText("ui_text.tff4085ad1573")}
               </span>
-              {contributing ? 'Uploading…' : offSuccess ? 'Submitted!' : offProductExists ? 'View on OFF' : 'Share to OFF'}
+              {contributing ? $uiLocaleText("ui_text.t5ce44dd77dae") : offSuccess ? $uiLocaleText("ui_text.tf6de864b7e19") : offProductExists ? $uiLocaleText("ui_text.tce4afcc2f73f") : $uiLocaleText("ui_text.t94ca5a9cf4a4")}
             </button>
             <button class="btn btn-secondary" style="flex:1"
               on:click={downloadFromOFF} disabled={downloading}>
               <span class="material-symbols-rounded" style="font-size:15px;vertical-align:middle;margin-right:4px">download</span>
-              {downloading ? 'Loading…' : downloadSuccess ? 'Updated!' : 'Refresh from OFF'}
+              {downloading ? $uiLocaleText("foods.loading_library") : downloadSuccess ? $uiLocaleText("ui_text.t0e5cf48d5c95") : $uiLocaleText("ui_text.t6e1941f74f4e")}
             </button>
           </div>
           {#if _offNotice}
@@ -1131,21 +1132,21 @@
               {#if offVerified === null}
                 <span class="off-verify-checking">
                   <span class="material-symbols-rounded" style="font-size:14px;vertical-align:middle">hourglass_top</span>
-                  Verifying on Open Food Facts…
+                  {$uiLocaleText("ui_text.t568759739e0d")}
                 </span>
               {:else if offVerified}
                 <span class="off-verify-ok">
                   <span class="material-symbols-rounded" style="font-size:14px;vertical-align:middle">check_circle</span>
-                  Confirmed live on Open Food Facts
+                  {$uiLocaleText("ui_text.t75b20e022817")}
                 </span>
               {:else}
                 <span class="off-verify-pending">
                   <span class="material-symbols-rounded" style="font-size:14px;vertical-align:middle">schedule</span>
-                  Submitted — may take a few minutes to appear
+                  {$uiLocaleText("ui_text.t8ffd1b4b4299")}
                 </span>
               {/if}
               <a class="off-verify-link" href="https://world.openfoodfacts.org/product/{food.barcode}" target="_blank" rel="noopener">
-                View on Open Food Facts <span class="material-symbols-rounded" style="font-size:12px;vertical-align:middle">open_in_new</span>
+                {$uiLocaleText("ui_text.t38fcf89f3905")} <span class="material-symbols-rounded" style="font-size:12px;vertical-align:middle">open_in_new</span>
               </a>
             </div>
           {/if}
@@ -1193,11 +1194,11 @@
         {#if $aiEffectivelyEnabled}
           <button class="scan-label-btn" on:click={scanLabel} disabled={scanningLabel}
             title={$_('food_editor.scan_label_title')}
-            aria-label="Scan nutrition label">
+            aria-label="{$uiLocaleText("ui_text.t53b9d6fd850a")}">
             <span class="material-symbols-rounded scan-icon" class:spin={scanningLabel}>
               {scanningLabel ? 'progress_activity' : 'document_scanner'}
             </span>
-            <span>{scanningLabel ? 'Scanning…' : 'Scan Label'}</span>
+            <span>{scanningLabel ? $uiLocaleText("ui_text.t38d96da6e8b2") : $uiLocaleText("ui_text.t6d1cd818546a")}</span>
           </button>
         {/if}
       </div>
@@ -1222,10 +1223,10 @@
           in:slide|local={{ duration: $disableAnimations ? 0 : 180 }}
           out:slide|local={{ duration: $disableAnimations ? 0 : 140 }}>
           <label class="form-label">
-            {_kjMode ? 'Energy' : n.label} ({_kjMode ? 'kJ' : n.unit})
+            {_kjMode ? $uiLocaleText("nutrient_labels.energy") : n.label} ({_kjMode ? 'kJ' : n.unit})
             {#if (n.id === 'sodium' || n.id === 'salt') && food._derived && food._derived[n.id]}
               <span class="material-symbols-rounded" style="font-size:14px;color:var(--text-3);vertical-align:middle;margin-left:2px"
-                title={n.id === 'sodium' ? 'Auto-calculated from salt (× 400 mg/g)' : 'Auto-calculated from sodium (÷ 400)'}>calculate</span>
+                title={n.id === 'sodium' ? $uiLocaleText("ui_text.t0a8c0d596336") : $uiLocaleText("ui_text.tb2bd2e9c48db")}>calculate</span>
             {/if}
           </label>
           {#if _kjMode}
@@ -1242,7 +1243,7 @@
       </div><!-- /.nutrition-fields -->
       <button class="btn btn-ghost w-full" style="margin-top:8px"
         on:click={() => showAllNutrients = !showAllNutrients}>
-        {showAllNutrients ? 'Show Less' : 'Show All Nutrients'}
+        {showAllNutrients ? $uiLocaleText("ui_text.t0264d7b0ccb8") : $uiLocaleText("settings_diary.show_all_nutrients")}
       </button>
     </div>
 

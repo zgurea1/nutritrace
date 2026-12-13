@@ -1,4 +1,6 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
+  import { translateUiText } from '../../lib/ui-text.js';
   import { onDestroy } from 'svelte';
   import { _ } from 'svelte-i18n';
   import Toggle from '../../components/settings/Toggle.svelte';
@@ -154,14 +156,14 @@
 <div class="section-body">
 
   <!-- Group: Theme & Color -->
-  <p class="settings-group-heading">Theme &amp; Color</p>
-  <p class="settings-group-sub">System theme and accent palette used across the app.</p>
+  <p class="settings-group-heading">{$uiLocaleText("ui_text.t574b2b771756")}</p>
+  <p class="settings-group-sub">{$uiLocaleText("ui_text.tb547520787cf")}</p>
   <div class="card settings-card">
     <div class="setting-row">
       <span class="setting-label">{$_('settings.appearance.theme')}</span>
       <div class="select-wrap" style="width:150px">
         <select class="select sel-sm" value={$appearance} on:change={e => applyAppearance(e.target.value)}>
-          {#each APPEARANCE_OPTS as o}<option value={o.value}>{o.label}</option>{/each}
+          {#each APPEARANCE_OPTS as o}<option value={o.value}>{translateUiText(o.label, $uiLocaleText)}</option>{/each}
         </select>
       </div>
     </div>
@@ -174,7 +176,7 @@
             class="accent-swatch"
             class:active={$accentColor === c.value}
             style="background:{isDark ? c.dark : c.light}"
-            title={c.label}
+            title={translateUiText(c.label, $uiLocaleText)}
             on:click={() => applyAccentColor(c.value)}
           >
             {#if $accentColor === c.value}
@@ -193,14 +195,14 @@
   </div>
 
   <!-- Group: Navigation -->
-  <p class="settings-group-heading">Navigation</p>
-  <p class="settings-group-sub">How you get around the app and where you land on open.</p>
+  <p class="settings-group-heading">{$uiLocaleText("ui_text.t3db65f8c2a7d")}</p>
+  <p class="settings-group-sub">{$uiLocaleText("ui_text.tb0c3006d1302")}</p>
   <div class="card settings-card">
     <div class="setting-row">
       <span class="setting-label">{$_('settings.appearance.navigation_style')}</span>
       <div class="select-wrap" style="width:150px">
         <select class="select sel-sm" bind:value={navStyle}>
-          {#each NAV_STYLE_OPTS as o}<option value={o.value}>{o.label}</option>{/each}
+          {#each NAV_STYLE_OPTS as o}<option value={o.value}>{translateUiText(o.label, $uiLocaleText)}</option>{/each}
         </select>
       </div>
     </div>
@@ -219,23 +221,23 @@
       <span class="setting-label">{$_('settings_main.start_page')}</span>
       <div class="select-wrap" style="width:150px">
         <select class="select sel-sm" bind:value={startPage}>
-          {#each START_PAGE_OPTS as o}<option value={o.value}>{o.label}</option>{/each}
+          {#each START_PAGE_OPTS as o}<option value={o.value}>{translateUiText(o.label, $uiLocaleText)}</option>{/each}
         </select>
       </div>
     </div>
     <div class="setting-divider"></div>
     <div class="setting-row">
       <div>
-        <span class="setting-label">Force Mobile Layout</span>
-        <div class="setting-desc">For users who prefer the compact phone-style layout on large screens. When on, the large-screen breakpoints (Diary right rail, Settings two-pane, week strip) are all disabled at every viewport width, and drag-to-copy meals is turned off. Keep this off to use the full large-screen experience.</div>
+        <span class="setting-label">{$uiLocaleText("ui_text.t17e6a6f5d6b5")}</span>
+        <div class="setting-desc">{$uiLocaleText("ui_text.t9c0c7842b761")}</div>
       </div>
       <Toggle checked={$forceMobileLayout} on:change={e => forceMobileLayout.set(e.detail)} />
     </div>
   </div>
 
   <!-- Group: Motion & Chrome -->
-  <p class="settings-group-heading">Motion &amp; Chrome</p>
-  <p class="settings-group-sub">Animation intensity and top-of-page banner treatment.</p>
+  <p class="settings-group-heading">{$uiLocaleText("ui_text.td5a89b69ddae")}</p>
+  <p class="settings-group-sub">{$uiLocaleText("ui_text.t7c6c7166fcd3")}</p>
   <div class="card settings-card">
     <div class="setting-row">
       <span class="setting-label">{$_('settings_main.reduce_motion')}</span>
@@ -285,7 +287,7 @@
 </div>
 
 <!-- Custom color picker sheet -->
-<Sheet bind:open={showColorSheet} title="Custom Color">
+<Sheet bind:open={showColorSheet} title="{$uiLocaleText("settings_main.custom_color")}">
   <div class="cp-body">
     <!-- Live preview -->
     <div class="cp-preview" style="background:{customColorHex}">
@@ -293,7 +295,7 @@
     </div>
     <!-- Hue slider -->
     <div class="cp-slider-group">
-      <label class="form-label">Hue</label>
+      <label class="form-label">{$uiLocaleText("ui_text.t4d7056f0e9be")}</label>
       <div class="cp-slider-wrap">
         <input type="range" class="cp-slider cp-hue" min="0" max="360"
           bind:value={cpHue} on:input={cpUpdateFromSliders} />
@@ -319,19 +321,19 @@
     </div>
     <!-- RGB inputs -->
     <div class="cp-slider-group">
-      <label class="form-label">RGB</label>
+      <label class="form-label">{$uiLocaleText("ui_text.t88b5990f3ff5")}</label>
       <div class="cp-rgb-row">
         <div class="cp-rgb-field">
           <input class="input cp-rgb-input" type="number" min="0" max="255" bind:value={cpR} on:input={cpUpdateFromRgb} />
-          <span class="cp-rgb-label">R</span>
+          <span class="cp-rgb-label">{$uiLocaleText("ui_text.t8c2574892063")}</span>
         </div>
         <div class="cp-rgb-field">
           <input class="input cp-rgb-input" type="number" min="0" max="255" bind:value={cpG} on:input={cpUpdateFromRgb} />
-          <span class="cp-rgb-label">G</span>
+          <span class="cp-rgb-label">{$uiLocaleText("ui_text.t333e0a1e2781")}</span>
         </div>
         <div class="cp-rgb-field">
           <input class="input cp-rgb-input" type="number" min="0" max="255" bind:value={cpB} on:input={cpUpdateFromRgb} />
-          <span class="cp-rgb-label">B</span>
+          <span class="cp-rgb-label">{$uiLocaleText("ui_text.tdf7e70e50215")}</span>
         </div>
       </div>
     </div>
@@ -340,7 +342,7 @@
       <label class="form-label">{$_('settings_color.hex_code')}</label>
       <div class="cp-hex-row">
         <span class="cp-hex-dot" style="background:{/^#[0-9a-fA-F]{6}$/.test(customHexInput) ? customHexInput : '#ccc'}"></span>
-        <input class="input" type="text" placeholder="#rrggbb" maxlength="7"
+        <input class="input" type="text" placeholder="{$uiLocaleText("ui_text.t2a795be948ce")}" maxlength="7"
           style="font-family:monospace;letter-spacing:0.05em;flex:1"
           bind:value={customHexInput}
           on:input={cpUpdateFromHex}

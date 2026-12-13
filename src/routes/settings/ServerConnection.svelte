@@ -1,4 +1,5 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
   import { closeOnBack } from '../../lib/back-stack.js';
   import { onMount, onDestroy, tick } from 'svelte';
   import { fade } from 'svelte/transition';
@@ -77,8 +78,8 @@
   let migrationSummary = null;  // { success, errors, totalSuccess, total } | null
 
   async function connectServer() {
-    if (!serverUrlInput.trim()) { showError('Enter a server URL'); return; }
-    if (!serverUsername.trim() || !serverPassword.trim()) { showError('Enter credentials'); return; }
+    if (!serverUrlInput.trim()) { showError($uiLocaleText("ui_text.t5f227a8a49b2")); return; }
+    if (!serverUsername.trim() || !serverPassword.trim()) { showError($uiLocaleText("ui_text.t392a7a9f58fc")); return; }
     const url = serverUrlInput.trim().replace(/\/$/, '');
     serverConnecting = true;
     try {
@@ -201,7 +202,7 @@
     DB.setSetting('setupComplete', true);
     serverMode = 'server';
     mergeStep = null;
-    showSuccess('Connected to server');
+    showSuccess($uiLocaleText("native_setup.errors.connected"));
     setTimeout(() => window.location.reload(), 600);
   }
 
@@ -245,7 +246,7 @@
     serverUsername = '';
     serverPassword = '';
 
-    showSuccess('Disconnected — using local storage');
+    showSuccess($uiLocaleText("ui_text.t04a731a45ade"));
     setTimeout(() => window.location.reload(), 600);
   }
 
@@ -299,7 +300,7 @@
           <span class="setting-label">{_serverReachable ? $_('sync.connected') : $_('sync.server_unavailable')}</span>
           <div class="setting-desc">{getServerUrl()}</div>
         </div>
-        <span class="material-symbols-rounded" style:color={_serverReachable ? 'var(--success, #22c55e)' : 'var(--danger)'} style="font-size:22px">
+        <span class="material-symbols-rounded" style:color={_serverReachable ? $uiLocaleText("ui_text.tb90f5065374b") : $uiLocaleText("ui_text.t2213a6c269f7")} style="font-size:22px">
           {_serverReachable ? 'cloud_done' : 'cloud_off'}
         </span>
       </div>
@@ -320,11 +321,11 @@
       <div style="padding:12px 16px;display:flex;flex-direction:column;gap:8px">
         <button class="btn btn-ghost w-full" on:click={logoutServer}>
           <span class="material-symbols-rounded" style="font-size:18px">logout</span>
-          Log Out
+          {$uiLocaleText("common.log_out")}
         </button>
         <button class="btn btn-ghost w-full" style="color:var(--danger)" on:click={disconnectServer}>
           <span class="material-symbols-rounded" style="font-size:18px">link_off</span>
-          Disconnect &amp; Use Locally
+          {$uiLocaleText("ui_text.t93329295b7b2")}
         </button>
       </div>
     {:else}
@@ -359,7 +360,7 @@
           </div>
         </div>
         <button class="btn btn-primary w-full" on:click={connectServer} disabled={serverConnecting}>
-          {serverConnecting ? 'Connecting…' : 'Connect to Server'}
+          {serverConnecting ? $uiLocaleText("wellness_page.connect.connecting") : $uiLocaleText("native_setup.connect_to_server")}
         </button>
       </div>
     {/if}
@@ -372,17 +373,17 @@
     <div class="merge-dialog">
       <h3 style="margin:0 0 6px;font-size:18px;color:var(--text-1)">{$_('settings_merge.title')}</h3>
       <p style="font-size:13px;color:var(--text-3);margin:0 0 12px;line-height:1.5">
-        You have data on this phone. How should it be handled when connecting?
+        {$uiLocaleText("ui_text.t15eefd502be5")}
       </p>
       {#if localCounts && localCounts.total > 0}
         <div class="merge-counts" style="margin:0 0 16px">
-          <div class="merge-counts-title">On this phone:</div>
+          <div class="merge-counts-title">{$uiLocaleText("ui_text.t1aa04cb66291")}</div>
           <div class="merge-counts-grid">
             {#if localCounts.foods    > 0}<div><strong>{localCounts.foods}</strong> {localCounts.foods === 1 ? 'food' : 'foods'}</div>{/if}
             {#if localCounts.meals    > 0}<div><strong>{localCounts.meals}</strong> {localCounts.meals === 1 ? 'meal' : 'meals'}</div>{/if}
             {#if localCounts.recipes  > 0}<div><strong>{localCounts.recipes}</strong> {localCounts.recipes === 1 ? 'recipe' : 'recipes'}</div>{/if}
-            {#if localCounts.diary    > 0}<div><strong>{localCounts.diary}</strong> diary {localCounts.diary === 1 ? 'day' : 'days'}</div>{/if}
-            {#if localCounts.settings > 0}<div><strong>{localCounts.settings}</strong> settings</div>{/if}
+            {#if localCounts.diary    > 0}<div><strong>{localCounts.diary}</strong> {$uiLocaleText("ui_text.t1d7fe146fad6")} {localCounts.diary === 1 ? $uiLocaleText("ui_text.t944c27e5b97a") : $uiLocaleText("statistics_page.summary.days_unit")}</div>{/if}
+            {#if localCounts.settings > 0}<div><strong>{localCounts.settings}</strong> {$uiLocaleText("ui_text.tcde0fb0dec14")}</div>{/if}
           </div>
         </div>
       {/if}
@@ -391,21 +392,21 @@
           <span class="material-symbols-rounded" style="font-size:22px;color:var(--accent)">cloud_upload</span>
           <div>
             <div class="merge-option-title">{$_('settings_merge.upload')}</div>
-            <div class="merge-option-desc">Send this phone's foods, diary, and settings to the server. Existing server data stays.</div>
+            <div class="merge-option-desc">{$uiLocaleText("ui_text.tb53abd7a1ae3")}</div>
           </div>
         </button>
         <button class="merge-option" on:click={() => _mergeAndConnect('download')}>
           <span class="material-symbols-rounded" style="font-size:22px;color:var(--accent)">cloud_download</span>
           <div>
             <div class="merge-option-title">{$_('settings_merge.download')}</div>
-            <div class="merge-option-desc">Replace this phone's data with everything from the server. Local data is discarded.</div>
+            <div class="merge-option-desc">{$uiLocaleText("ui_text.t8eccd51a0122")}</div>
           </div>
         </button>
         <button class="merge-option" on:click={() => _mergeAndConnect('merge')}>
           <span class="material-symbols-rounded" style="font-size:22px;color:var(--accent)">sync</span>
           <div>
             <div class="merge-option-title">{$_('settings_merge.merge')}</div>
-            <div class="merge-option-desc">Upload phone data to the server AND download server data. Nothing is lost, but duplicates are possible.</div>
+            <div class="merge-option-desc">{$uiLocaleText("ui_text.t3445a68441fc")}</div>
           </div>
         </button>
         <button class="btn btn-ghost w-full" style="color:var(--text-3);margin-top:4px" on:click={cancelMerge}>{$_('settings_merge.cancel')}</button>
@@ -416,7 +417,7 @@
   <div class="merge-overlay" use:portal transition:fade={{ duration: 150 }} use:closeOnBack={() => {}}>
     <div class="merge-dialog" style="text-align:center">
       <span class="material-symbols-rounded" style="font-size:36px;color:var(--accent);animation:spin 1.2s linear infinite">autorenew</span>
-      <p style="font-size:15px;color:var(--text-1);margin:12px 0 4px;font-weight:600">Syncing…</p>
+      <p style="font-size:15px;color:var(--text-1);margin:12px 0 4px;font-weight:600">{$uiLocaleText("settings_wellness.common.syncing")}</p>
       <p style="font-size:13px;color:var(--text-3);margin:0">{mergeProgress || 'Preparing…'}</p>
       {#if mergeProgressPct > 0}
         <div class="merge-progress-bar" style="margin-top:14px">
@@ -429,26 +430,26 @@
   <div class="merge-overlay" use:portal transition:fade={{ duration: 150 }} use:closeOnBack={() => {}}>
     <div class="merge-dialog">
       <h3 style="margin:0 0 6px;font-size:18px;color:var(--text-1)">
-        {migrationSummary.errors.length === 0 ? 'Upload complete' : 'Upload finished with issues'}
+        {migrationSummary.errors.length === 0 ? $uiLocaleText("ui_text.te5bc844545d9") : $uiLocaleText("ui_text.te2133e11a034")}
       </h3>
       <p style="font-size:13px;color:var(--text-3);margin:0 0 14px;line-height:1.5">
-        {migrationSummary.totalSuccess} of {migrationSummary.total} {migrationSummary.total === 1 ? 'item' : 'items'} uploaded successfully.
+        {migrationSummary.totalSuccess} {$uiLocaleText("ui_text.t28391d3bc64e")} {migrationSummary.total} {migrationSummary.total === 1 ? $uiLocaleText("diary.confirm.remove_fallback") : $uiLocaleText("settings_nutrition_import.stats_items")} {$uiLocaleText("ui_text.tb9f218554f37")}
       </p>
       <div class="merge-counts" style="margin:0 0 14px">
-        <div class="merge-counts-title">Uploaded to server:</div>
+        <div class="merge-counts-title">{$uiLocaleText("ui_text.t5f6d1bda4e63")}</div>
         <div class="merge-counts-grid">
           {#if migrationSummary.success.foods    > 0}<div><strong>{migrationSummary.success.foods}</strong> {migrationSummary.success.foods === 1 ? 'food' : 'foods'}</div>{/if}
           {#if migrationSummary.success.meals    > 0}<div><strong>{migrationSummary.success.meals}</strong> {migrationSummary.success.meals === 1 ? 'meal' : 'meals'}</div>{/if}
           {#if migrationSummary.success.recipes  > 0}<div><strong>{migrationSummary.success.recipes}</strong> {migrationSummary.success.recipes === 1 ? 'recipe' : 'recipes'}</div>{/if}
-          {#if migrationSummary.success.diary    > 0}<div><strong>{migrationSummary.success.diary}</strong> diary {migrationSummary.success.diary === 1 ? 'day' : 'days'}</div>{/if}
-          {#if migrationSummary.success.settings > 0}<div><strong>{migrationSummary.success.settings}</strong> settings</div>{/if}
+          {#if migrationSummary.success.diary    > 0}<div><strong>{migrationSummary.success.diary}</strong> {$uiLocaleText("ui_text.t1d7fe146fad6")} {migrationSummary.success.diary === 1 ? $uiLocaleText("ui_text.t944c27e5b97a") : $uiLocaleText("statistics_page.summary.days_unit")}</div>{/if}
+          {#if migrationSummary.success.settings > 0}<div><strong>{migrationSummary.success.settings}</strong> {$uiLocaleText("ui_text.tcde0fb0dec14")}</div>{/if}
         </div>
       </div>
       {#if migrationSummary.errors.length > 0}
         <div style="margin:0 0 14px">
           <div class="merge-counts-title" style="color:var(--danger,#e57373)">
-            {migrationSummary.errors.length} {migrationSummary.errors.length === 1 ? 'error' : 'errors'}
-            {#if migrationSummary.errors.length > 5}(showing first 5){/if}
+            {migrationSummary.errors.length} {migrationSummary.errors.length === 1 ? $uiLocaleText("ui_text.tca00fccfb408") : $uiLocaleText("ui_text.tbe4bd5677277")}
+            {#if migrationSummary.errors.length > 5}{$uiLocaleText("ui_text.td82b7cd560d3")}{/if}
           </div>
           <ul style="font-size:12px;color:var(--text-3);padding-left:18px;margin:6px 0 0;line-height:1.5">
             {#each migrationSummary.errors.slice(0, 5) as err}

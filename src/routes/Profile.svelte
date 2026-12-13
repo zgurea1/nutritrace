@@ -1,4 +1,6 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
+  import { translateUiText } from '../lib/ui-text.js';
   import { onMount } from 'svelte';
   import { pop, location } from 'svelte-spa-router';
 
@@ -47,7 +49,7 @@
       const ok = await biometric.authenticate('Enable biometric sign-in');
       if (!ok) {
         biometricLoginEnabled.set(false);
-        showError('Biometric verification was canceled or failed.');
+        showError($uiLocaleText("ui_text.t0d21b7571efb"));
         return;
       }
       // Stash the current JWT so the next sign-in can unlock with biometric.
@@ -239,7 +241,7 @@
     window.location.href = apiUrl(`/api/auth/oidc/login/${providerId}?link=1&return=${ret}`);
   }
   async function unlink(linkId) {
-    if (!confirm('Unlink this provider? You won\'t be able to sign in with it again until you re-link.')) return;
+    if (!confirm($uiLocaleText("ui_text.tfec5c43f917b"))) return;
     unlinking = linkId;
     try {
       const csrf = localStorage.getItem('nt:csrf');
@@ -319,7 +321,7 @@
     <div class="avatar-section">
       <button class="avatar-btn" on:click={pickAvatar} disabled={uploading} title={$_('profile.change_photo')}>
         {#if avatar_url}
-          <img class="avatar-img" src={resolveAssetUrl(avatar_url)} alt="avatar" />
+          <img class="avatar-img" src={resolveAssetUrl(avatar_url)} alt="{$uiLocaleText("ui_text.t87bbe879c7a5")}" />
         {:else}
           <span class="material-symbols-rounded avatar-placeholder">person</span>
         {/if}
@@ -385,7 +387,7 @@
                 <div class="oidc-link-info">
                   <span class="oidc-link-name">{l.display_name || 'OIDC'}</span>
                   {#if l.last_login_at}
-                    <span class="oidc-link-meta text-3 text-sm">last sign-in {new Date(l.last_login_at).toLocaleDateString()}</span>
+                    <span class="oidc-link-meta text-3 text-sm">{$uiLocaleText("ui_text.t366940a582df")} {new Date(l.last_login_at).toLocaleDateString()}</span>
                   {/if}
                 </div>
                 <button class="btn btn-ghost btn-sm" on:click={() => unlink(l.id)} disabled={unlinking === l.id}>
@@ -437,7 +439,7 @@
           {#if new_password}
             <div class="pw-strength" class:s-0={pwScore.score === 0} class:s-1={pwScore.score === 1} class:s-2={pwScore.score === 2} class:s-3={pwScore.score === 3} class:s-4={pwScore.score === 4}>
               <div class="pw-bar"><div class="pw-fill" style:width={`${(pwScore.score / 4) * 100}%`}></div></div>
-              <span class="pw-label">{pwScore.label}</span>
+              <span class="pw-label">{translateUiText(pwScore.label, $uiLocaleText)}</span>
             </div>
           {/if}
         </div>
@@ -472,9 +474,9 @@
           <span class="security-label">{$_('login.biometric.sign_in_button')}</span>
           <div class="security-desc">
             {#if _biometricSupported}
-              Use fingerprint or face unlock instead of typing your password each time. Your password is still required on the first sign-in. Sign-in sessions stay valid for up to a year by default — admins can change this in <strong>Settings → Users → Session Duration</strong>.
+              {$uiLocaleText("ui_text.tdda7c88bf97c")} <strong>{$uiLocaleText("ui_text.t132b420d7ead")}</strong>.
             {:else}
-              Set up a fingerprint or face unlock in <strong>Android Settings → Security</strong> first, then come back here.
+              {$uiLocaleText("ui_text.tbcb4357394fd")} <strong>{$uiLocaleText("ui_text.tfe2d4fff20bd")}</strong> {$uiLocaleText("ui_text.t9ad9a7d36f68")}
             {/if}
           </div>
         </div>

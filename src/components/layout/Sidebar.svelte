@@ -1,4 +1,6 @@
 <script>
+  import { _ as uiLocaleText } from 'svelte-i18n';
+  import { translateUiText } from '../../lib/ui-text.js';
   import { fly, fade } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
   import { location, push } from 'svelte-spa-router';
@@ -117,14 +119,14 @@
     class:sidebar-persistent={persistent}
     in:fly={{ x: -280, duration: persistent ? 0 : 280, easing: cubicOut }}
     out:fly={{ x: -280, duration: persistent ? 0 : 200 }}
-    aria-label="Navigation menu"
+    aria-label="{$uiLocaleText("ui_text.t3f9abc8733ba")}"
   >
     <!-- App branding -->
     <div class="sidebar-brand">
       <img class="brand-icon" src={iconUrl('/icons/logo.png')} alt="NutriTrace" />
       <div class="brand-text">
         <span class="brand-name">NutriTrace</span>
-        <span class="brand-tagline">Trace Every Bite — Personal Nutrition Tracker</span>
+        <span class="brand-tagline">{$uiLocaleText("ui_text.t438871dd90c5")}</span>
       </div>
     </div>
 
@@ -144,11 +146,11 @@
             <span class="material-symbols-rounded sidebar-icon">
               {item.icon}
               {#if item.path === '/settings' && ($updateAvailable.available || $pwaUpdateReady)}
-                <span class="nav-update-dot" aria-label="Update available"></span>
+                <span class="nav-update-dot" aria-label="{$uiLocaleText("ui_text.tff8b555d818f")}"></span>
               {/if}
             </span>
           {/if}
-          <span class="sidebar-label">{item.label}</span>
+          <span class="sidebar-label">{translateUiText(item.label, $uiLocaleText)}</span>
           {#if isTabActive(item.path)}
             <div class="active-indicator"></div>
           {/if}
