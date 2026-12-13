@@ -202,6 +202,16 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     await page.getByText('Limbă și formate', { exact: true }).waitFor();
     assert.equal(await page.locator('select').filter({ has: page.locator('option[value="ro"]') }).inputValue(), 'ro');
     await page.evaluate(() => { location.hash = '/foods'; });
+    await page.evaluate(() => { location.hash = '/foods/edit'; });
+    const units = page.locator('.unit-picker select');
+    await units.waitFor();
+    assert.equal(await page.locator('.unit-picker input').count(), 0);
+    assert.equal(await units.locator('option[value="l"]').textContent().then(s => s.trim()), 'litru (l)');
+    await units.selectOption('l');
+    assert.equal(await units.inputValue(), 'l');
+    await units.selectOption('g');
+    assert.equal(await units.inputValue(), 'g');
+    await page.evaluate(() => { location.hash = '/foods'; });
     await page.getByText('Rețete', { exact: true }).first().click();
     await page.getByText(peppers.name, { exact: true }).first().click();
     await page.getByRole('button', { name: 'Editează', exact: true }).waitFor();

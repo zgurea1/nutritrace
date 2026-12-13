@@ -113,7 +113,6 @@ test('no search box compares raw lowercase text any more', () => {
     '../src/lib/activity-picker.js',
     '../src/lib/quick-log.js',
     '../src/components/diary/AddActivitySheet.svelte',
-    '../src/components/ui/UnitPicker.svelte',
     '../src/components/ai/Trace.svelte',
     '../src/routes/MealEditor.svelte',
     '../src/routes/Statistics.svelte',
