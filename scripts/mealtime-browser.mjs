@@ -33,6 +33,17 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     }
     const { chromium } = await import(process.env.MEALTIME_PLAYWRIGHT_MODULE || 'playwright');
     browser = await chromium.launch({ headless: true, ...(process.env.MEALTIME_CHROME_BIN ? { executablePath: process.env.MEALTIME_CHROME_BIN } : {}) });
+    const publicContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
+    const recoveryPage = await publicContext.newPage();
+    for (const width of [390, 1440]) {
+      await recoveryPage.setViewportSize({ width, height: 844 });
+      for (const route of ['/forgot-password', '/reset-password?token=invalid-test-token', '/accept-invite?token=invalid-test-token']) {
+        await recoveryPage.goto(origin + '/#' + route);
+        await recoveryPage.locator('h1').waitFor();
+        assert.equal(await recoveryPage.locator('nav, .app-topbar, .sidebar').count(), 0, route + ' must be standalone at ' + width);
+      }
+    }
+    await publicContext.close();
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
     await context.addCookies([{ name: 'nt_token', value: token, url: origin, sameSite: 'Lax' }]);
     const page = await context.newPage();

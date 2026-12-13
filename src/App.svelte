@@ -238,8 +238,9 @@
     '*':                  Diary,
   };
 
+  const AUTH_BYPASS = ['/forgot-password', '/reset-password', '/accept-invite'];
   const NAV_HIDDEN = ['/wizard', '/foods/edit', '/meal-editor', '/profile'];
-  $: showNav       = !NAV_HIDDEN.some(p => $location.startsWith(p));
+  $: showNav       = !AUTH_BYPASS.includes($location) && !NAV_HIDDEN.some(p => $location.startsWith(p));
   $: _bottomNavVisible = showNav && ($navStyle === 'bottom' || $navStyle === 'both');
   const EDITOR_ROUTES = ['/foods/edit', '/meal-editor', '/profile', '/wizard'];
   $: _isEditorRoute = EDITOR_ROUTES.some(r => $location.startsWith(r));
@@ -778,7 +779,6 @@
     } catch { /* defaults stay: Trace waits for a key in Settings */ }
   }
 
-  const AUTH_BYPASS = ['/forgot-password', '/reset-password', '/accept-invite'];
   // The web app learns who is signed in from the server. Until it knows,
   // nothing renders: the app used to load first and fire its requests
   // signed out, before the sign-in screen replaced it. Android starts from
