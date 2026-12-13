@@ -216,6 +216,12 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     await page.getByRole('tab', { name: 'Mesele mele', exact: true }).click();
     assert.equal(await page.getByRole('tab', { name: 'Mesele mele', exact: true }).getAttribute('aria-selected'), 'true');
     await page.getByText('Rețete', { exact: true }).first().click();
+    const filterBounds = await page.locator('.recipe-meal-filters').boundingBox();
+    const searchBounds = await page.locator('.foods-search').boundingBox();
+    assert.ok(filterBounds.y >= searchBounds.y + searchBounds.height - 1);
+    const chipBounds = await page.locator('.recipe-meal-filters button').evaluateAll(buttons => buttons.map(button => { const r = button.getBoundingClientRect(); return { left: r.left, right: r.right }; }));
+    assert.ok(Math.abs((chipBounds[0].left + chipBounds.at(-1).right) / 2 - (filterBounds.x + filterBounds.width / 2)) < 2);
+
     await page.getByText(peppers.name, { exact: true }).first().click();
     await page.getByRole('button', { name: 'Editează', exact: true }).waitFor();
     await page.getByText('Mod de preparare', { exact: true }).waitFor();
@@ -304,11 +310,11 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     assert.equal((await savedCategory).status(), 200);
     await page.waitForURL('**/#/foods');
     assert.match(db.prepare('SELECT notes FROM meals WHERE id=?').get(personalId).notes, /nutritrace-recipe-category:v1 pranz/);
-    await page.locator('.foods-tabs .cat-chips button').nth(1).click();
+    await page.locator('.recipe-meal-filters button').nth(1).click();
     await page.getByText('Category browser recipe', { exact: true }).first().waitFor();
-    await page.locator('.foods-tabs .cat-chips button').nth(0).click();
+    await page.locator('.recipe-meal-filters button').nth(0).click();
     assert.equal(await page.getByText('Category browser recipe', { exact: true }).count(), 0);
-    await page.locator('.foods-tabs .cat-chips button').nth(1).click();
+    await page.locator('.recipe-meal-filters button').nth(1).click();
     await page.getByText('Category browser recipe', { exact: true }).first().click();
     assert.equal(await page.locator('#recipe-meal-category').inputValue(), 'pranz');
     assert.ok((await page.locator('textarea').evaluateAll(elements => elements.map(element => element.value))).includes('Personal recipe notes'));

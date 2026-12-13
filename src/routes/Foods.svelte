@@ -1998,15 +1998,7 @@
       activeTab = TABS.findIndex(tab => tab.value === event.detail.value);
       onTabChange();
     }} />
-    {#if activeTab === 2}
-      <div class="cat-chips" style="display:flex;gap:8px;padding:12px 0">
-        {#each ['Mic dejun', 'Prânz', 'Cină'] as category}
-          <button class="chip" class:accent={recipeMealFilter === category}
-            aria-pressed={recipeMealFilter === category}
-            on:click={() => recipeMealFilter = recipeMealFilter === category ? '' : category}>{$_(`recipe_categories.${({ 'Mic dejun': 'mic', 'Prânz': 'pranz', 'Cină': 'cina' })[category]}`, { default: category })}</button>
-        {/each}
-      </div>
-    {/if}
+
   </div>
 
   <div class="foods-search">
@@ -2024,6 +2016,16 @@
       </button>
     </div>
   </div>
+
+    {#if activeTab === 2}
+      <div class="cat-chips recipe-meal-filters">
+        {#each ['Mic dejun', 'Prânz', 'Cină'] as category}
+          <button class="chip" class:accent={recipeMealFilter === category}
+            aria-pressed={recipeMealFilter === category}
+            on:click={() => recipeMealFilter = recipeMealFilter === category ? '' : category}>{$_(`recipe_categories.${({ 'Mic dejun': 'mic', 'Prânz': 'pranz', 'Cină': 'cina' })[category]}`, { default: category })}</button>
+        {/each}
+      </div>
+    {/if}
 
   <!-- Mobile chip rows — horizontal scroll inside the sticky bar
        (sources) + below the sticky bar (categories). Both are
@@ -3138,6 +3140,13 @@
     top: calc(var(--page-top, var(--safe-top)) + 122px + var(--hamburger-row, 0px));
   }
   .foods-tabs { padding: 12px var(--page-px) 12px; }
+  .recipe-meal-filters {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px var(--page-px);
+  }
   .foods-search {
     display: flex;
     align-items: center;
