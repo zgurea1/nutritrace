@@ -1,3 +1,4 @@
+import { decodeRecipeCategory, encodeRecipeCategory } from './mealtime/recipe-category.js';
 /**
  * api-native.js — NtApi implementation for the Capacitor native app.
  *
@@ -40,12 +41,13 @@ function _foodToDb(food) {
 function _mealFromDb(row) {
   if (!row) return null;
   const { img_url, sync_status, ...rest } = row;
-  return { ...rest, imgUrl: resolveAssetUrl(img_url) || '' };
+  const decoded = decodeRecipeCategory(rest.notes);
+  return { ...rest, notes: decoded.notes, recipe_category: decoded.category, imgUrl: resolveAssetUrl(img_url) || '' };
 }
 
 function _mealToDb(meal) {
-  const { imgUrl, img_url, ...rest } = meal;
-  return { ...rest, img_url: imgUrl || img_url || null };
+  const { imgUrl, img_url, recipe_category, ...rest } = meal;
+  return { ...rest, notes: recipe_category !== undefined ? encodeRecipeCategory(rest.notes, recipe_category) : rest.notes, img_url: imgUrl || img_url || null };
 }
 
 // ── NtApi native implementation ────────────────────────────────────────────

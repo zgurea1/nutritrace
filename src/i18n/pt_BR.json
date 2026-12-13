@@ -370,5 +370,10 @@
   "recipe_tabs": {
     "foods": "Alimentos",
     "meals": "Minhas refeições"
+  },
+  "recipe_categories": {
+    "mic": "Café da manhã",
+    "pranz": "Almoço",
+    "cina": "Jantar"
   }
 }

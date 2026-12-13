@@ -1,4 +1,5 @@
 <script>
+  import { RECIPE_CATEGORIES } from '../lib/mealtime/recipe-category.js';
   import { translateUiText } from '../lib/ui-text.js';
   import { closeOnBack } from '../lib/back-stack.js';
   import { onMount, tick } from 'svelte';
@@ -30,7 +31,7 @@
 
   export let params = {};
 
-  let meal   = { name: '', notes: '', categories: [], items: [], imgUrl: '' };
+  let meal   = { name: '', notes: '', categories: [], items: [], imgUrl: '', recipe_category: '' };
   let store  = 'meals';
   let saving = false;
   let editingNotebook = false;
@@ -1126,6 +1127,17 @@
     </div>
 
     {#if notebook}<span class="chip accent">{$_(`recipe_categories.${notebook.sourceId.split('_')[0]}`, { default: notebook.category })}</span>{/if}
+    {#if isRecipe && !notebook}
+      <div class="card editor-card">
+        <label class="editor-card-title" for="recipe-meal-category">{$_('meal_editor.card_categories')}</label>
+        <select id="recipe-meal-category" class="input" bind:value={meal.recipe_category}>
+          <option value="">—</option>
+          {#each RECIPE_CATEGORIES as category}
+            <option value={category.value}>{$_(`recipe_categories.${category.value}`)}</option>
+          {/each}
+        </select>
+      </div>
+    {/if}
     <!-- Name -->
     <div class="card editor-card">
       <div class="editor-card-title">{$_("settings_api_tokens.form.name")}</div>

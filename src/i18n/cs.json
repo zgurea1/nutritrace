@@ -19,5 +19,10 @@
   "recipe_tabs": {
     "foods": "Potraviny",
     "meals": "Moje jídla"
+  },
+  "recipe_categories": {
+    "mic": "Snídaně",
+    "pranz": "Oběd",
+    "cina": "Večeře"
   }
 }

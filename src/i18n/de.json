@@ -2338,5 +2338,10 @@
   "recipe_tabs": {
     "foods": "Lebensmittel",
     "meals": "Meine Mahlzeiten"
+  },
+  "recipe_categories": {
+    "mic": "Frühstück",
+    "pranz": "Mittagessen",
+    "cina": "Abendessen"
   }
 }

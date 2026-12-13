@@ -1,4 +1,5 @@
 <script>
+  import { recipeCategory } from '../lib/mealtime/recipe-category.js';
   import { onMount, onDestroy, tick } from 'svelte';
   import { push, location } from 'svelte-spa-router';
   import { _, locale } from 'svelte-i18n';
@@ -814,7 +815,7 @@
     ? displayList.filter(f => _fuzzyMatch(f, search))
     : displayList;
   let recipeMealFilter = '';
-  $: mealFilteredRecipes = activeTab === 2 && recipeMealFilter ? filteredBySearch.filter(food => readRecipe(food.notes)?.recipe.category === recipeMealFilter) : filteredBySearch;
+  $: mealFilteredRecipes = activeTab === 2 && recipeMealFilter ? filteredBySearch.filter(food => recipeCategory(food) === recipeMealFilter) : filteredBySearch;
   $: filteredList = activeCategoryFilter
     ? mealFilteredRecipes.filter(f => (f.categories||[]).includes(activeCategoryFilter))
     : mealFilteredRecipes;

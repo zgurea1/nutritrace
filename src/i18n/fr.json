@@ -612,5 +612,10 @@
   "recipe_tabs": {
     "foods": "Aliments",
     "meals": "Mes repas"
+  },
+  "recipe_categories": {
+    "mic": "Petit-déjeuner",
+    "pranz": "Déjeuner",
+    "cina": "Dîner"
   }
 }

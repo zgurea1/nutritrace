@@ -290,6 +290,30 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     await foodSearch.fill('');
     await page.getByText('Autosearch local', { exact: true }).waitFor();
     assert.equal(await page.getByText('Autosearch external', { exact: true }).count(), 0);
+    // A personal recipe uses the same category filter as the private notebook.
+    const personalId = Number(db.prepare('INSERT INTO meals (user_id,name,is_recipe,items,nutrition,portion,unit,servings,notes) VALUES (?,?,1,?,?,100,?,1,?)')
+      .run(foodOwner, 'Category browser recipe', JSON.stringify([{ name: 'Ingredient', portion: 100, unit: 'g', nutrition: { calories: 100 } }]), '{"calories":100}', 'g', 'Personal recipe notes').lastInsertRowid);
+    await page.evaluate(() => { location.hash = '/foods'; });
+    await page.reload();
+    await page.locator('.foods-tabs [role="tab"]').nth(1).click();
+    await page.getByText('Category browser recipe', { exact: true }).first().click();
+    const categorySelect = page.locator('#recipe-meal-category');
+    await categorySelect.selectOption('pranz');
+    const savedCategory = page.waitForResponse(response => response.url().endsWith('/api/meals/' + personalId) && response.request().method() === 'PUT');
+    await page.locator('.editor-header .btn-primary').click();
+    assert.equal((await savedCategory).status(), 200);
+    await page.waitForURL('**/#/foods');
+    assert.match(db.prepare('SELECT notes FROM meals WHERE id=?').get(personalId).notes, /nutritrace-recipe-category:v1 pranz/);
+    await page.locator('.foods-tabs .cat-chips button').nth(1).click();
+    await page.getByText('Category browser recipe', { exact: true }).first().waitFor();
+    await page.locator('.foods-tabs .cat-chips button').nth(0).click();
+    assert.equal(await page.getByText('Category browser recipe', { exact: true }).count(), 0);
+    await page.locator('.foods-tabs .cat-chips button').nth(1).click();
+    await page.getByText('Category browser recipe', { exact: true }).first().click();
+    assert.equal(await page.locator('#recipe-meal-category').inputValue(), 'pranz');
+    assert.ok((await page.locator('textarea').evaluateAll(elements => elements.map(element => element.value))).includes('Personal recipe notes'));
+    await page.evaluate(() => { location.hash = '/foods'; });
+    await page.locator('.foods-tabs [role="tab"]').first().click();
     // Permission denied is deliberate: verify the scanner UI without real hardware.
     await page.evaluate(() => {
       localStorage.setItem('wl_scanEngine', 'quagga2');

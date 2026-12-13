@@ -944,5 +944,10 @@
   "recipe_tabs": {
     "foods": "Matvarer",
     "meals": "Mine måltider"
+  },
+  "recipe_categories": {
+    "mic": "Frokost",
+    "pranz": "Lunsj",
+    "cina": "Middag"
   }
 }

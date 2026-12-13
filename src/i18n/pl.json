@@ -52,5 +52,10 @@
   "recipe_tabs": {
     "foods": "Produkty spożywcze",
     "meals": "Moje posiłki"
+  },
+  "recipe_categories": {
+    "mic": "Śniadanie",
+    "pranz": "Obiad",
+    "cina": "Kolacja"
   }
 }

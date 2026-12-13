@@ -1,3 +1,4 @@
+import { decodeRecipeCategory, encodeRecipeCategory } from './mealtime/recipe-category.js';
 /**
  * api.js - External API calls (Open Food Facts)
  */
@@ -920,11 +921,12 @@ const _NtApiHttp = {
   _mealFromApi(row) {
     if (!row) return null;
     const { img_url, ...rest } = row;
-    return { ...rest, imgUrl: resolveAssetUrl(img_url) || '' };
+    const decoded = decodeRecipeCategory(rest.notes);
+    return { ...rest, notes: decoded.notes, recipe_category: decoded.category, imgUrl: resolveAssetUrl(img_url) || '' };
   },
   _mealToApi(meal) {
-    const { imgUrl, img_url, ...rest } = meal;
-    return { ...rest, img_url: imgUrl || img_url || null };
+    const { imgUrl, img_url, recipe_category, ...rest } = meal;
+    return { ...rest, notes: recipe_category !== undefined ? encodeRecipeCategory(rest.notes, recipe_category) : rest.notes, img_url: imgUrl || img_url || null };
   },
 
   // Meals & Recipes

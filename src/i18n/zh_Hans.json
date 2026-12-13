@@ -119,5 +119,10 @@
   "recipe_tabs": {
     "foods": "食物",
     "meals": "我的餐食"
+  },
+  "recipe_categories": {
+    "mic": "早餐",
+    "pranz": "午餐",
+    "cina": "晚餐"
   }
 }
