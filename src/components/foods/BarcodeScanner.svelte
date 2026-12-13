@@ -1,6 +1,6 @@
 <script>
   import { _ as uiLocaleText } from 'svelte-i18n';
-  import { translateUiText } from '../../lib/ui-text.js';
+  import { rearCameraId } from '../../lib/scanner-camera.js';
   import { closeOnBack } from '../../lib/back-stack.js';
   import { onMount, onDestroy, createEventDispatcher } from 'svelte';
   import { fly } from 'svelte/transition';
@@ -29,9 +29,8 @@
   let scannerDiv;
   let engine = null;
   let detected = false;
-  let selectedEngine = localStorage.getItem('wl_scanEngine') || 'zxing';
-  let selectedCamId  = localStorage.getItem('wl_scanCamId')  || '';
-  let cameras = [];
+  const selectedEngine = 'zxing';
+  let selectedCamId = '';
   let status = 'Requesting camera…';
   let torchVisible = false;
   let torchOn = false;
@@ -282,24 +281,6 @@
     } catch(e) {}
   }
 
-  async function onEngineChange(e) {
-    selectedEngine = e.target.value;
-    localStorage.setItem('wl_scanEngine', selectedEngine);
-    await stopEngine();
-    if (scannerDiv) scannerDiv.innerHTML = '';
-    torchVisible = false;
-    if (selectedCamId) setTimeout(() => startCamera(selectedCamId), 300);
-  }
-
-  async function onCamChange(e) {
-    selectedCamId = e.target.value;
-    localStorage.setItem('wl_scanCamId', selectedCamId);
-    await stopEngine();
-    if (scannerDiv) scannerDiv.innerHTML = '';
-    torchVisible = false;
-    setTimeout(() => startCamera(selectedCamId), 300);
-  }
-
   async function refresh() {
     if (!selectedCamId) return;
     await stopEngine();
@@ -336,19 +317,11 @@
       '#' + readerId + ' canvas{width:100%!important;height:100%!important;position:absolute!important;top:0!important;left:0!important;pointer-events:none!important}';
     document.head.appendChild(styleEl);
 
-    navigator.mediaDevices.getUserMedia({ video: true })
-      .then(ps => { ps.getTracks().forEach(t => t.stop()); return navigator.mediaDevices.enumerateDevices(); })
-      .then(devices => {
+    rearCameraId(navigator.mediaDevices)
+      .then(deviceId => {
         if (detected) return;
-        cameras = devices.filter(d => d.kind === 'videoinput').map((d, i) => ({
-          deviceId: d.deviceId, label: d.label || ('Camera ' + (i + 1))
-        }));
-        if (!cameras.length) { status = 'No camera found.'; return; }
-        const preferred = (selectedCamId && cameras.find(d => d.deviceId === selectedCamId))
-                       || cameras.find(d => /back|rear|environment/i.test(d.label))
-                       || cameras[0];
-        selectedCamId = preferred.deviceId;
-        localStorage.setItem('wl_scanCamId', selectedCamId);
+        if (!deviceId) { status = 'No camera found.'; return; }
+        selectedCamId = deviceId;
         startCamera(selectedCamId);
       })
       .catch(() => { status = 'Camera access denied.'; });
@@ -370,7 +343,7 @@
     scanning = true;
     nativeStatus = 'Requesting camera…';
     try {
-      const { BarcodeScanner } = await import('@capacitor-mlkit/barcode-scanning');
+      const { BarcodeScanner, LensFacing } = await import('@capacitor-mlkit/barcode-scanning');
       _nativeBarcodeScannerRef = BarcodeScanner;
 
       const perms = await BarcodeScanner.requestPermissions();
@@ -410,7 +383,7 @@
         dispatch('scan', { code });
       });
 
-      await BarcodeScanner.startScan();
+      await BarcodeScanner.startScan({ lensFacing: LensFacing.Back });
 
       // Auto-enable torch if the setting requests it
       if ($barcodeFlashlight) {
@@ -542,30 +515,6 @@
         </button>
       </div>
 
-      <!-- Engine + Camera selects -->
-      <div class="scanner-controls">
-        <div class="sc-field">
-          <label class="sc-label">{$_('barcode_scanner.library')}</label>
-          <select class="sc-select" bind:value={selectedEngine} on:change={onEngineChange}>
-            <option value="zxing">{$uiLocaleText("ui_text.td2658ff303e4")}</option>
-            <option value="html5qr">{$uiLocaleText("ui_text.t3fd0ea884129")}</option>
-            <option value="quagga2">{$uiLocaleText("ui_text.t7efad6300865")}</option>
-          </select>
-        </div>
-        <div class="sc-field">
-          <label class="sc-label">{$_('barcode_scanner.camera')}</label>
-          <select class="sc-select" bind:value={selectedCamId} on:change={onCamChange}>
-            {#if cameras.length === 0}
-              <option value="Loading…">{$uiLocaleText("foods.loading_library")}</option>
-            {:else}
-              {#each cameras as cam}
-                <option value={cam.deviceId}>{translateUiText(cam.label, $uiLocaleText)}</option>
-              {/each}
-            {/if}
-          </select>
-        </div>
-      </div>
-
       <!-- Viewport -->
       <div class="scanner-viewport">
         <div id={readerId} bind:this={scannerDiv} class="scanner-feed"></div>
@@ -651,26 +600,6 @@
     font-size: 17px;
     font-weight: 600;
     color: var(--text-1);
-  }
-
-  .scanner-controls {
-    display: flex;
-    gap: 10px;
-    padding: 10px 12px;
-    background: var(--surface-2);
-    border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
-  }
-  .sc-field { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 3px; }
-  .sc-label { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: .5px; }
-  .sc-select {
-    flex: 1;
-    padding: 6px 8px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--surface-1);
-    color: var(--text-1);
-    font-size: 13px;
   }
 
   .scanner-viewport {

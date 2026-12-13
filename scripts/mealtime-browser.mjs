@@ -287,6 +287,22 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     await foodSearch.fill('');
     await page.getByText('Autosearch local', { exact: true }).waitFor();
     assert.equal(await page.getByText('Autosearch external', { exact: true }).count(), 0);
+    // Permission denied is deliberate: verify the scanner UI without real hardware.
+    await page.evaluate(() => {
+      localStorage.setItem('wl_scanEngine', 'quagga2');
+      localStorage.setItem('wl_scanCamId', 'old-front-camera');
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        configurable: true, value: async constraints => {
+          window.__scanConstraints = constraints;
+          throw new DOMException('Test permission denied', 'NotAllowedError');
+        },
+      });
+    });
+    await page.locator('.btn-scan-inline').click();
+    await page.locator('.scanner-viewport').waitFor();
+    await page.waitForFunction(() => !!window.__scanConstraints);
+    assert.deepEqual(await page.evaluate(() => window.__scanConstraints), { video: { facingMode: { ideal: 'environment' } } });
+    assert.equal(await page.locator('.scanner-modal select, .scanner-controls').count(), 0);
     assert.deepEqual(errors, []);
     console.log('PASS Chromium 390px: private photo, full ingredients/preparation, no invented grams, repeat saves preserve declared nutrition, owner access, and independent gram/serving selection in a mixed recipe batch.');
   } finally {
