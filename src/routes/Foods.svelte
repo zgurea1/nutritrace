@@ -32,7 +32,7 @@
   import { resolveAssetUrl, isNative } from '../lib/platform.js';
   import { itemSourceRef } from '../lib/item-source.js';
   import { offCountryTagToFlag, offCountryTagToName } from '../lib/off-country-flag.js';
-  import { foodsShowThumbnails, foodsShowCategories, foodsShowLabels, foodsShowNotes, foodsSort, mealsSort, recipesSort, foodCategories, foodsShowYesterdayMeals, foodsYesterdayCollapsed, foodsSavedCollapsed, mealNames, usdaEnabled, usdaApiKey, offEnabled, offSearchCountry, offSearchLanguage, foodsDefaultSource, diaryDefaultField, catName as _catName, catDisplay as _catDisplay, pageBanners, bannerStyle, energyUnit } from '../stores/settings.js';
+  import { foodsShowThumbnails, foodsShowCategories, foodsShowLabels, foodsShowNotes, foodsSort, mealsSort, recipesSort, foodCategories, foodsShowYesterdayMeals, foodsYesterdayCollapsed, foodsSavedCollapsed, mealNames, usdaEnabled, usdaApiKey, offEnabled, offSearchCountry, offSearchLanguage, diaryDefaultField, catName as _catName, catDisplay as _catDisplay, pageBanners, bannerStyle, energyUnit } from '../stores/settings.js';
   import { mealIcon } from '../lib/mealIcon.js';
   import { focusDefaultField } from '../lib/default-field.js';
   import { pageScrollTop, restorePageScroll } from '../lib/scroll-anchor.js';
@@ -66,11 +66,7 @@
     // Re-poll sharing counts so the From Others filter appears for the new
     // tab's category if a peer just shared something.
     refreshSharingStatus();
-    // Non-foods tabs only support local + shared — silently reset if the
-    // current source isn't valid here (toast removed; common-sense reset).
-    if (activeTab !== 0 && searchSource !== 'local' && searchSource !== 'shared'
-        && !(activeTab === 2 && searchSource === 'cooktrace')) searchSource = 'local';
-    if (searchSource === 'shared' && !_tabHasShared) searchSource = 'local';
+
   }
 
   // Reset scroll so the new tab starts from the top.
@@ -94,12 +90,9 @@
   $: _hideSavedMealsList = _savedMealsHeaderVisible && $foodsSavedCollapsed;
 
   let search = '';
-  // Initial source chip. Reads the user's saved default (Settings → Foods →
-  // Default search source). Requested via #128 — power users who add new
-  // foods frequently prefer 'all' so it fans out to OFF/USDA/Mealie on
-  // every visit rather than starting on My Foods. Existing users default
-  // to 'local' (unchanged behaviour).
-  let searchSource = foodsDefaultSource.get() || 'local';
+  // Search all connected catalogues automatically; keep the saved list when empty.
+  let searchSource = 'local';
+  $: searchSource = search.trim() ? 'all' : 'local';
   const _mealieEnabled = DB.getSetting('mealieEnabled',  false);
   // CookTrace serves recipes, so its chip only makes sense on the Recipes
   // tab (activeTab === 2). Mirrors Mealie's Foods-tab-only gate: an
@@ -653,8 +646,7 @@
   // (Nutella, Cheerios); USDA is stronger on generic/verified nutrition
   // reference entries and reads naturally as the "fallback / dig deeper"
   // tier below the brand-name results.
-  // _allModeItems runs in 'all' mode (either the user tapped 'All' OR they
-  // entered multi mode via long-press, which flips searchSource to 'all').
+  // Non-empty queries automatically use the merged catalogue.
   // The _isSourceActive() gate short-circuits any sources the user has
   // filtered out via multi-select — pinned set empty = show everything
   // (regular all mode), pinned set populated = show only those sources.
@@ -1054,7 +1046,7 @@
   // Country change is rare in practice (setting lives in Settings) but keeping
   // the reactive means switching either one takes effect immediately without
   // needing to retype the query.
-  $: { search; searchSource; $offSearchCountry; $offSearchLanguage; onSearch(); }
+  $: { search; searchSource; activeTab; $offSearchCountry; $offSearchLanguage; onSearch(); }
 
   function _saveScrollState() {
     editorState.foodsScrollY   = pageScrollTop(_foodsBodyEl);
@@ -1775,7 +1767,8 @@
   let _railMq = null;
   let _railMqHandler = null;
   let _foodsViewportRail = false; // ≥1280px, gates the Sources/Categories rail portal
-  $: _foodsRailMode = _foodsViewportRail && !$forceMobileLayout;
+  $: _showCategoryRail = activeTab === 0 && !search.trim() && $foodsShowCategories && $foodCategories?.length > 0;
+  $: _foodsRailMode = _foodsViewportRail && !$forceMobileLayout && _showCategoryRail;
   let _onKeyGlobal = null;
   let _foodsBodyEl = null;
   // Same pattern as NT Diary's rail (see feedback_traceapps_fixed_positioning_in_scroll_wrapper):
@@ -1926,71 +1919,6 @@
      .foods-filter-rail (vertical list). Same event handlers +
      state either way — snippet-driven so behavior stays in one
      place while the layout adapts. -->
-{#snippet sourceChips()}
-  {#if availableSources.length > 1}
-    {#each availableSources as src}
-      {#if src.value === 'off'}
-        <div class="source-chip-wrap">
-          <button class="source-chip source-chip-split"
-                  class:active={activeChips.off}
-                  on:click={() => _onChipTap('off')}
-                  on:contextmenu|preventDefault={() => _toggleChipInMulti('off')}
-                  on:touchstart|passive={(e) => _startChipLongPress('off', e)}
-                  on:touchmove|passive={_maybeCancelChipLongPress}
-                  on:touchend={_cancelChipLongPress}
-                  on:touchcancel={_cancelChipLongPress}>
-            {src.label}
-            {#if offTiersFiltered}<span class="tier-active-dot" title="OFF tier filter active"></span>{/if}
-          </button>
-          <button class="source-chip-caret"
-                  class:active={activeChips.off}
-                  class:open={offDropdownOpen}
-                  bind:this={offCaretEl}
-                  on:click={openOffDropdown}
-                  aria-label="Filter OFF results by quality tier"
-                  aria-expanded={offDropdownOpen}>
-            <span class="material-symbols-rounded">expand_more</span>
-          </button>
-        </div>
-      {:else if src.value === 'usda'}
-        <div class="source-chip-wrap">
-          <button class="source-chip source-chip-split"
-                  class:active={activeChips.usda}
-                  on:click={() => _onChipTap('usda')}
-                  on:contextmenu|preventDefault={() => _toggleChipInMulti('usda')}
-                  on:touchstart|passive={(e) => _startChipLongPress('usda', e)}
-                  on:touchmove|passive={_maybeCancelChipLongPress}
-                  on:touchend={_cancelChipLongPress}
-                  on:touchcancel={_cancelChipLongPress}>
-            {src.label}
-            {#if usdaTiersFiltered}<span class="tier-active-dot" title="USDA tier filter active"></span>{/if}
-          </button>
-          <button class="source-chip-caret"
-                  class:active={activeChips.usda}
-                  class:open={usdaDropdownOpen}
-                  bind:this={usdaCaretEl}
-                  on:click={openUsdaDropdown}
-                  aria-label="Filter USDA results by data type"
-                  aria-expanded={usdaDropdownOpen}>
-            <span class="material-symbols-rounded">expand_more</span>
-          </button>
-        </div>
-      {:else}
-        <button class="source-chip"
-                class:active={activeChips[src.value]}
-                on:click={() => _onChipTap(src.value)}
-                on:contextmenu|preventDefault={() => _toggleChipInMulti(src.value)}
-                on:touchstart|passive={(e) => _startChipLongPress(src.value, e)}
-                on:touchmove|passive={_maybeCancelChipLongPress}
-                on:touchend={_cancelChipLongPress}
-                on:touchcancel={_cancelChipLongPress}>
-          {src.label}
-        </button>
-      {/if}
-    {/each}
-  {/if}
-{/snippet}
-
 {#snippet catChips()}
   {#if activeTab === 0 && searchSource === 'local' && $foodsShowCategories && $foodCategories && $foodCategories.length > 0}
     <button class="cat-chip" class:active={!activeCategoryFilter}
@@ -2093,11 +2021,7 @@
        (sources) + below the sticky bar (categories). Both are
        CSS-hidden on desktop (≥1280px) since the .foods-filter-rail
        shows the same chips vertically. -->
-  <div class="foods-mobile-chips">
-    <div class="source-chip-row">
-      {@render sourceChips()}
-    </div>
-  </div>
+
   </div>
 
   <div class="foods-mobile-chips">
@@ -2111,34 +2035,20 @@
        1280px (or when force-mobile-layout is on) this collapses to
        a single main column and the .foods-mobile-chips above take
        over the filter surface. -->
-  <div class="foods-body" bind:this={_foodsBodyEl}>
+  <div class="foods-body" class:no-filter-rail={!_showCategoryRail} bind:this={_foodsBodyEl}>
     {#if _foodsRailMode}
     <aside
       use:portal
       class="foods-filter-rail"
       style="--foods-rail-top:{_railTopPx}px; --foods-rail-left:{_railLeftPx}px; --foods-rail-width:{_railWidthPx}px"
     >
-      {#if availableSources.length > 1}
-        <!-- Sources heading + chips only make sense when there's
-             more than one source to pick from. Meals/Recipes with
-             just Local (no shared users) hide the section entirely
-             — no dead heading with a single chip beneath. -->
-        <p class="foods-filter-heading">Sources</p>
-        <div class="foods-rail-chips foods-rail-sources">
-          {@render sourceChips()}
-        </div>
-      {/if}
       {#if activeTab === 0 && searchSource === 'local' && $foodsShowCategories && $foodCategories && $foodCategories.length > 0}
         <p class="foods-filter-heading">Categories</p>
         <div class="foods-rail-chips foods-rail-cats">
           {@render catChips()}
         </div>
       {/if}
-      {#if availableSources.length <= 1 && !(activeTab === 0 && searchSource === 'local' && $foodsShowCategories && $foodCategories && $foodCategories.length > 0)}
-        <!-- Rail would be empty otherwise — leave a low-key hint so
-             the column doesn't render as a mysteriously-empty box. -->
-        <p class="foods-filter-empty">No filters available for this tab.</p>
-      {/if}
+
     </aside>
     {/if}
 
@@ -2256,7 +2166,7 @@
                 <div class="food-info">
                   <span class="food-name">
                     {#if source === 'local' && item.favorite}<span class="material-symbols-rounded fav-mark" title="Favorite">favorite</span>{/if}
-                    {item.name}
+                    {recipeName(item)}
                     <!-- OFF origin-country flag — shown on any OFF item
                          with origin data, regardless of whether the user
                          is on single-OFF mode or multi-source mode. -->
@@ -2313,35 +2223,7 @@
             </li>
           {/each}
         </ul>
-        <!-- ALL-mode per-source counts + infinite-scroll sentinel. Counts
-             turn silent 0s into visible signals (e.g. "OFF · 0" tells the
-             user OFF didn't return anything, not that ALL is broken).
-             Sentinel fires loadMoreAll() when it scrolls into view. #96. -->
-        {#if _sourcesOffline || _allModeItems.length > 0 || _allOffTotal > 0 || _allUsdaTotal > 0 || _allMealieTotal > 0 || _allCooktraceTotal > 0 || _allCtPantryTotal > 0}
-          {@const _localCount = (_ownList || []).filter(f => search.trim() ? _fuzzyMatch(f, search) : false).length}
-          {@const _sharedCount = _tabHasShared ? (_groupList || []).filter(f => search.trim() ? _fuzzyMatch(f, search) : false).length : 0}
-          <div class="all-source-counts">
-            <span class="asc-chip"><span class="asc-dot asc-local"></span>Local · {_localCount}</span>
-            {#if _tabHasShared}
-              <span class="asc-chip"><span class="asc-dot asc-shared"></span>Shared · {_sharedCount}</span>
-            {/if}
-            {#if _mealieEnabled && activeTab === 0}
-              <span class="asc-chip"><span class="asc-dot asc-mealie"></span>Mealie · {#if _sourcesOffline}{$_('foods.offline.source')}{:else}{mealieResults.length}{#if _allMealieTotal > mealieResults.length} of {_allMealieTotal.toLocaleString()}{/if}{/if}</span>
-            {/if}
-            {#if _cooktraceEnabled && activeTab === 2}
-              <span class="asc-chip"><span class="asc-dot asc-cooktrace"></span>CookTrace · {#if _sourcesOffline}{$_('foods.offline.source')}{:else}{cooktraceResults.length}{#if _allCooktraceTotal > cooktraceResults.length} of {_allCooktraceTotal.toLocaleString()}{/if}{/if}</span>
-            {/if}
-            {#if _cooktraceEnabled && activeTab === 0}
-              <span class="asc-chip"><span class="asc-dot asc-cooktrace"></span>CookTrace · {#if _sourcesOffline}{$_('foods.offline.source')}{:else}{ctPantryResults.length}{#if _allCtPantryTotal > ctPantryResults.length} of {_allCtPantryTotal.toLocaleString()}{/if}{/if}</span>
-            {/if}
-            {#if $offEnabled}
-              <span class="asc-chip"><span class="asc-dot asc-off"></span>OFF · {#if _sourcesOffline}{$_('foods.offline.source')}{:else}{offResults.length}{#if _allOffTotal > offResults.length} of {_allOffTotal.toLocaleString()}{/if}{/if}</span>
-            {/if}
-            {#if $usdaEnabled}
-              <span class="asc-chip"><span class="asc-dot asc-usda"></span>USDA · {#if _sourcesOffline}{$_('foods.offline.source')}{:else}{usdaResults.length}{#if _allUsdaTotal > usdaResults.length} of {_allUsdaTotal.toLocaleString()}{/if}{/if}</span>
-            {/if}
-          </div>
-        {/if}
+        <!-- Continue loading external pages after local results. -->
         {#if _allLoadingMore}
           <div class="loading-row" style="margin-top:8px">
             <span class="material-symbols-rounded spin">refresh</span>
@@ -4047,5 +3929,12 @@
       align-items: start;
     }
     :global(html.wide-content) :global(.food-item) { min-width: 0; }
+  }
+  @media (min-width: 1280px) {
+    :global(html:not(.force-mobile-layout)) .foods-body.no-filter-rail { grid-template-columns: minmax(0, 1fr); }
+    :global(html:not(.force-mobile-layout)) .foods-body.no-filter-rail .foods-main { grid-column: 1; }
+  }
+  @media (min-width: 1440px) {
+    :global(html:not(.force-mobile-layout)) .foods-body.no-filter-rail { grid-template-columns: minmax(0, 1fr) 420px; }
   }
 </style>

@@ -243,6 +243,40 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     await page.locator('.recipe-reading-photo').evaluate(image => image.decode());
     await delay(400); // Finish the existing route transition before visual capture.
     await page.screenshot({ path: '.local/qa/mealtime-russian-390.png', fullPage: true });
+    // Automatic food search: local matches remain usable while the external
+    // provider is pending, and provider rows are appended without source chips.
+    const foodOwner = db.prepare('SELECT user_id FROM meals WHERE id=?').get(realRecipeId).user_id;
+    db.prepare('INSERT INTO foods (user_id,name,nutrition) VALUES (?,?,?)').run(foodOwner, 'Autosearch local', '{"calories":100}');
+    let releaseExternal;
+    const externalGate = new Promise(resolve => { releaseExternal = resolve; });
+    let requestedExternal;
+    const externalRequest = new Promise(resolve => { requestedExternal = resolve; });
+    await page.route('**/api/proxy?**', async route => {
+      requestedExternal();
+      await externalGate;
+      await route.fulfill({ json: { count: 1, products: [{ code: '1234567890123', product_name: 'Autosearch external', nutriments: { 'energy-kcal_100g': 200 } }] } });
+    });
+    await page.evaluate(() => { location.hash = '/foods?pick=1&meal=0&date=2026-11-25'; });
+    await page.locator('.foods-tabs button').first().click();
+    const foodSearch = page.locator('input[type="search"]').first();
+    await foodSearch.fill('Autosearch');
+    await page.getByText('Autosearch local', { exact: true }).waitFor();
+    await Promise.race([externalRequest, delay(5000).then(() => { throw Error('Automatic external search was not requested'); })]);
+    assert.equal(await page.getByText('Autosearch external', { exact: true }).count(), 0);
+    assert.equal(await page.locator('button.source-chip, button.source-chip-caret').count(), 0);
+    releaseExternal();
+    await page.getByText('Autosearch external', { exact: true }).waitFor();
+    const names = await page.locator('.food-list .food-name').allTextContents();
+    assert.ok(names.findIndex(name => name.includes('Autosearch local')) < names.findIndex(name => name.includes('Autosearch external')));
+    await delay(200);
+    await page.screenshot({ path: '.local/qa/automatic-food-search-390.png', fullPage: true });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    assert.equal(await page.locator('button.source-chip, button.source-chip-caret').count(), 0);
+    assert.equal(await page.locator('.foods-filter-rail').count(), 0);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await foodSearch.fill('');
+    await page.getByText('Autosearch local', { exact: true }).waitFor();
+    assert.equal(await page.getByText('Autosearch external', { exact: true }).count(), 0);
     assert.deepEqual(errors, []);
     console.log('PASS Chromium 390px: private photo, full ingredients/preparation, no invented grams, repeat saves preserve declared nutrition, owner access, and independent gram/serving selection in a mixed recipe batch.');
   } finally {
