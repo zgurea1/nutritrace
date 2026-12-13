@@ -94,7 +94,7 @@ test('reset, invite, test and sharing emails all take their address from it', ()
   const auth = read('../server/routes/auth.js');
   assert.doesNotMatch(auth, /x-forwarded-host/);
   assert.equal(auth.match(/const baseUrl = linkBase\(req\);/g)?.length, 2, 'reset and invite');
-  assert.match(auth, /if \(baseUrl\) await sendPasswordReset\(/, 'no reset email without a trusted address');
+  assert.match(auth, /if \(baseUrl\)\s*(?:\{\s*)?await sendPasswordReset\(/, 'no reset email without a trusted address');
   assert.doesNotMatch(read('../server/routes/app-config.js'), /x-forwarded-host/);
   const index = read('../server/index.js');
   assert.match(index, /router\.use\(authenticate\);[^\n]*\n\/\/ Remember the address an admin uses[\s\S]{0,300}rememberAdminOrigin\(req\)/);

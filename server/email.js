@@ -15,15 +15,20 @@ export function seedSmtpFromEnv() {
   const upsert = db.prepare(
     'INSERT INTO app_config (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
   );
+  // Compose supplies empty credentials and default port/TLS even when SMTP
+  // is configured in Settings. Those defaults must not erase/lock DB config.
+  const managed = ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'SMTP_FROM']
+    .some(key => String(process.env[key] || '').trim());
   let locked = false;
   for (const [envKey, dbKey] of Object.entries(map)) {
-    if (process.env[envKey] != null) {
+    if (managed && process.env[envKey] != null) {
       upsert.run(dbKey, process.env[envKey]);
       locked = true;
     }
   }
   // Store lock flag so clients can disable the UI fields
-  if (locked) upsert.run('smtp_env_locked', 'true');
+  upsert.run('smtp_env_locked', locked ? 'true' : 'false');
+  logger.info('[email] smtp.config', { configured: isEmailConfigured(), source: locked ? 'environment' : 'settings' });
 }
 
 export function isSmtpEnvLocked() {
@@ -60,6 +65,9 @@ function createTransport(overrides) {
     host:   cfg.smtp_host,
     port:   parseInt(cfg.smtp_port || '587'),
     secure: cfg.smtp_secure === 'true',
+    connectionTimeout: 15000,
+    greetingTimeout: 15000,
+    socketTimeout: 30000,
     auth:   cfg.smtp_user ? { user: cfg.smtp_user, pass: cfg.smtp_pass || '' } : undefined,
   });
 }
@@ -68,7 +76,21 @@ export async function sendMail({ to, subject, html, text }) {
   const cfg = getSmtpConfig();
   const from = cfg.smtp_from || cfg.smtp_user || 'NutriTrace <noreply@nutritrace.app>';
   const transport = createTransport();
-  await transport.sendMail({ from, to, subject, html, text });
+  try {
+    const result = await transport.sendMail({ from, to, subject, html, text });
+    if (result.rejected?.length) {
+      const error = new Error('SMTP recipient rejected');
+      error.code = 'EENVELOPE';
+      throw error;
+    }
+    logger.info('[email] smtp.accepted');
+  } catch (error) {
+    // SMTP response/message strings may contain addresses or credentials.
+    const code = /^[A-Z0-9_]{1,32}$/.test(error?.code || '') ? error.code : 'UNKNOWN';
+    const responseCode = Number.isInteger(error?.responseCode) ? error.responseCode : null;
+    logger.error('[email] smtp.failed', { code, responseCode });
+    throw error;
+  }
 }
 
 /** Send a real branded test email to prove end-to-end delivery, not just

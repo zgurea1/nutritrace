@@ -4,7 +4,7 @@ import { localizeImage } from '../lib/image-localizer.js';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import db from '../db.js';
-import { wrap } from '../logger.js';
+import { wrap, logger } from '../logger.js';
 import { signToken, sessionMaxAge, userMgmtActive, requireAuth, requireAdmin } from '../middleware/auth.js';
 import { listProviders as oidcListProviders, publicProvider as oidcPublicProvider, isPasswordLoginEnabled, listUserLinks } from '../lib/oidc.js';
 import { sendPasswordReset, sendInvite, isEmailConfigured } from '../email.js';
@@ -440,11 +440,17 @@ router.post('/forgot-password', rateLimitLogin, wrap(async (req, res) => {
     if (elapsed < 400) await new Promise(r => setTimeout(r, 400 - elapsed));
     res.json({ ok: true });
   };
-  if (!email) return respondOk();
-  if (!isEmailConfigured()) return respondOk();
+  if (typeof email !== 'string' || !email.trim()) return respondOk();
+  if (!isEmailConfigured()) {
+    logger.warn('[auth] password_reset.skipped: smtp_not_configured');
+    return respondOk();
+  }
 
   const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email.trim().toLowerCase());
-  if (!user) return respondOk();
+  if (!user) {
+    logger.info('[auth] password_reset.skipped: account_email_not_found');
+    return respondOk();
+  }
 
   // Invalidate any existing tokens for this user
   db.prepare('UPDATE password_reset_tokens SET used = 1 WHERE user_id = ?').run(user.id);
@@ -455,10 +461,16 @@ router.post('/forgot-password', rateLimitLogin, wrap(async (req, res) => {
 
   const baseUrl = linkBase(req);
   try {
-    if (baseUrl) await sendPasswordReset(user.email, `${baseUrl}/#/reset-password?token=${token}`);
+    if (baseUrl) {
+      await sendPasswordReset(user.email, `${baseUrl}/#/reset-password?token=${token}`);
+      logger.info('[auth] password_reset.sent_to_smtp');
+    } else {
+      logger.warn('[auth] password_reset.skipped: public_url_not_configured');
+    }
   } catch (e) {
     // Don't surface email-send errors to the client — it would leak existence.
-    // The token is still issued; the admin can investigate the email backend.
+    // The SMTP module logs safe diagnostics without recipient/token/password.
+    logger.error('[auth] password_reset.delivery_failed');
   }
   return respondOk();
 }));
