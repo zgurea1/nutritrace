@@ -1,7 +1,7 @@
 <script>
   import { _ as uiLocaleText } from 'svelte-i18n';
   import { push } from 'svelte-spa-router';
-  import { _ } from 'svelte-i18n';
+  import { _, locale } from 'svelte-i18n';
   import { apiUrl, resolveAssetUrl, iconUrl } from '../lib/platform.js';
 
   let email   = '';
@@ -18,7 +18,7 @@
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: email.trim(), locale: $locale }),
       });
       const data = await res.json();
       if (!res.ok) { error = data.error || $_('common.errors.failed'); return; }

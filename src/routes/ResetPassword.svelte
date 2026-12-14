@@ -19,18 +19,27 @@
   let error    = '';
   let done     = false;
 
-  onMount(async () => {
-    const params = new URLSearchParams($querystring);
-    token = params.get('token') || '';
+  let validationError = false;
+  async function checkToken() {
+    token = new URLSearchParams($querystring).get('token') || '';
+    tokenValid = false;
+    validationError = false;
+    validating = true;
     if (!token) { validating = false; return; }
     try {
-      const res  = await fetch(apiUrl(`/api/auth/validate-token?token=${token}&type=reset`), { credentials: 'include' });
+      const res = await fetch(apiUrl(`/api/auth/validate-token?token=${encodeURIComponent(token)}&type=reset`), { credentials: 'include' });
+      if (res.status === 400) return;
+      if (!res.ok) { validationError = true; return; }
       const data = await res.json();
-      if (res.ok) { tokenValid = true; username = data.username || ''; }
+      tokenValid = data.ok === true;
+      username = data.username || '';
+    } catch {
+      validationError = true;
     } finally {
       validating = false;
     }
-  });
+  }
+  onMount(checkToken);
 
   async function submit() {
     if (!password) { error = $_('reset_password.errors.required'); return; }
@@ -69,6 +78,12 @@
 
     {#if validating}
       <p class="text-3" style="text-align:center;font-size:14px">{$_('reset_password.verifying')}</p>
+
+    {:else if validationError}
+      <div style="text-align:center;display:flex;flex-direction:column;gap:16px" role="alert">
+        <p>{$_('common.errors.cant_reach_server')}</p>
+        <button class="btn btn-secondary w-full" on:click={checkToken}>{$_('sync.retry')}</button>
+      </div>
 
     {:else if !tokenValid}
       <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px">

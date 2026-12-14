@@ -462,7 +462,7 @@ router.post('/forgot-password', rateLimitLogin, wrap(async (req, res) => {
   const baseUrl = linkBase(req);
   try {
     if (baseUrl) {
-      await sendPasswordReset(user.email, `${baseUrl}/#/reset-password?token=${token}`);
+      await sendPasswordReset(user.email, `${baseUrl}/#/reset-password?token=${token}`, req.body.locale);
       logger.info('[auth] password_reset.sent_to_smtp');
     } else {
       logger.warn('[auth] password_reset.skipped: public_url_not_configured');

@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { passwordResetEmail } from './lib/password-reset-email.js';
 import nodemailer from 'nodemailer';
 import db from './db.js';
 import { logger } from './logger.js';
@@ -72,12 +74,12 @@ function createTransport(overrides) {
   });
 }
 
-export async function sendMail({ to, subject, html, text }) {
+export async function sendMail({ to, subject, html, text, attachments }) {
   const cfg = getSmtpConfig();
   const from = cfg.smtp_from || cfg.smtp_user || 'NutriTrace <noreply@nutritrace.app>';
   const transport = createTransport();
   try {
-    const result = await transport.sendMail({ from, to, subject, html, text });
+    const result = await transport.sendMail({ from, to, subject, html, text, attachments });
     if (result.rejected?.length) {
       const error = new Error('SMTP recipient rejected');
       error.code = 'EENVELOPE';
@@ -270,30 +272,10 @@ function fallbackUrl(url) {
 
 // ── Templates ──────────────────────────────────────────────────────────────
 
-export async function sendPasswordReset(email, resetUrl) {
-  const origin = new URL(resetUrl).origin;
-  const body = `
-    ${greeting(null)}
-    <p class="nt-heading" style="margin:0 0 10px;font-size:20px;font-weight:700;color:#FFFFFF;line-height:1.3;">
-      Password Reset Requested
-    </p>
-    <p class="nt-body-txt" style="margin:0 0 28px;font-size:15px;color:#8A93A8;line-height:1.7;">
-      We received a request to reset the password for your NutriTrace account.
-      Click the button below to choose a new password.
-    </p>
-    ${ctaButton(resetUrl, 'Reset My Password')}
-    <p class="nt-expiry" style="margin:24px 0 0;font-size:13px;color:#5A6278;text-align:center;line-height:1.6;">
-      This link expires in <strong style="color:#8A93A8;">1 hour</strong>.
-      If you didn&rsquo;t request this, you can safely ignore this email.
-    </p>
-    ${fallbackUrl(resetUrl)}`;
-
-  await sendMail({
-    to: email,
-    subject: 'Reset your NutriTrace password',
-    html: emailWrapper(origin, body, null, 'Reset your NutriTrace password — this link expires in 1 hour.'),
-    text: `Reset your NutriTrace password:\n${resetUrl}\n\nThis link expires in 1 hour. If you didn't request this, ignore this email.`,
-  });
+export async function sendPasswordReset(email, resetUrl, locale='en') {
+  const content = passwordResetEmail(resetUrl, locale);
+  const logo = [new URL('./dist/icons/logo-email.png', import.meta.url), new URL('../public/icons/logo-email.png', import.meta.url)].find(file => existsSync(file));
+  await sendMail({ to: email, ...content, attachments: logo ? [{ filename: 'nutritrace.png', content: readFileSync(logo), contentType: 'image/png', cid: 'nutritrace-reset-logo' }] : undefined });
 }
 
 export async function sendInvite(email, inviteUrl, inviterName) {

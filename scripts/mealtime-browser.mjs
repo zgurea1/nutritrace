@@ -43,6 +43,17 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
         assert.equal(await recoveryPage.locator('nav, .app-topbar, .sidebar').count(), 0, route + ' must be standalone at ' + width);
       }
     }
+    let validationAttempt = 0;
+    await recoveryPage.route('**/api/auth/validate-token?**', route => {
+      validationAttempt++;
+      return validationAttempt === 1 ? route.fulfill({ status: 503, contentType: 'text/html', body: '<h1>Unavailable</h1>' }) : route.fulfill({ json: { ok: true, username: 'reset-test' } });
+    });
+    await recoveryPage.goto(origin + '/#/reset-password?token=browser-test-token');
+    await recoveryPage.getByRole('alert').waitFor();
+    assert.equal(await recoveryPage.getByText('Invalid or expired reset link', { exact: true }).count(), 0);
+    await recoveryPage.getByRole('button', { name: 'Retry', exact: true }).click();
+    await recoveryPage.locator('input[type="password"]').first().waitFor();
+    assert.equal(validationAttempt, 2);
     await publicContext.close();
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
     await context.addCookies([{ name: 'nt_token', value: token, url: origin, sameSite: 'Lax' }]);
