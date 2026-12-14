@@ -8,9 +8,9 @@
 <div class="section-body">
   <div class="card settings-card">
     <div class="about-hero">
-      <img src={iconUrl('/icons/logo.png')} alt="NutriTrace" class="about-icon" />
+      <img src={iconUrl('/icons/logo.png')} alt="Meal Time" class="about-icon" />
       <div>
-        <div class="about-name">NutriTrace</div>
+
         <div class="about-version text-3 text-sm">
           {APP_VERSION}
           <span class="platform-tag">{isNative ? $uiLocaleText("ui_text.t6d612a86bee4") : $uiLocaleText("ui_text.t4f1cae7caf49")}</span>
@@ -71,10 +71,7 @@
     display: flex; align-items: center; gap: 12px;
     padding: 8px 0;
   }
-  .about-icon {
-    width: 48px; height: 48px;
-    border-radius: 10px;
-  }
+  .about-icon { width: 160px; max-width: 55%; height: auto; padding: 8px; border-radius: 10px; background: #f6faf5; }
   .about-name { font-weight: 700; font-size: 16px; color: var(--text-1); }
   .about-version { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
   .platform-tag {

@@ -83,7 +83,7 @@ async function _pushGotify(userId, title, message, priority) {
   const res = await _send(`${serviceBase(url) ?? url}/message?token=${encodeURIComponent(token)}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title: `NutriTrace — ${title}`, message, priority }),
+    body: JSON.stringify({ title: `Meal Time — ${title}`, message, priority }),
   });
   if (!res.ok) throw new Error(`Gotify ${res.status}`);
   logger.debug(`[push] gotify: "${title}" → user ${userId}`);
@@ -97,7 +97,7 @@ async function _pushNtfy(userId, title, message, priority) {
   const token = _getUserSetting(userId, 'ntfyToken');
   if (!topic) return;
 
-  const headers = { 'Title': _encodeHeaderValue(`NutriTrace — ${title}`), 'Priority': String(Math.min(5, priority)) };
+  const headers = { 'Title': _encodeHeaderValue(`Meal Time — ${title}`), 'Priority': String(Math.min(5, priority)) };
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
   const res = await _send(`${serviceBase(url) ?? url}/${encodeURIComponent(topic)}`, {
@@ -116,7 +116,7 @@ async function _pushApprise(userId, title, message, priority) {
   const tag = _getUserSetting(userId, 'appriseTag');
   if (!url) return;
 
-  const body = { title: `NutriTrace — ${title}`, body: message, type: priority >= 7 ? 'warning' : 'info' };
+  const body = { title: `Meal Time — ${title}`, body: message, type: priority >= 7 ? 'warning' : 'info' };
   if (tag) body.tag = tag;
 
   const res = await _send(`${serviceBase(url) ?? url}/notify`, {

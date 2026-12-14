@@ -679,7 +679,7 @@
     {/if}
   {/if}
 
-  <p class="settings-group-label">NutriTrace</p>
+  <p class="settings-group-label">Meal Time</p>
   <button class="section-toggle" class:hidden={!sectionVisible(settingsQuery, 'support')} class:active={currentSection === 'support'} aria-current={currentSection === 'support' ? $uiLocaleText("ui_text.t3660315a9af3") : undefined} on:click={() => toggleSection('support')}>
     <span class="material-symbols-rounded si">volunteer_activism</span>
     <span>{$_('settings.support.section')}</span>

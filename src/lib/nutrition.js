@@ -70,7 +70,7 @@ export function dvPercent(nut, value) {
 }
 
 /** True if the given nutriment id was auto-derived on the saved object
- *  (e.g. sodium derived from salt). NutriTrace doesn't currently set
+ *  (e.g. sodium derived from salt). Meal Time doesn't currently set
  *  the `_derived` flag, so this always returns false — kept for parity
  *  with CookTrace's NutritionFactsBox so the component can be ported
  *  byte-for-byte without divergence. */
@@ -92,7 +92,7 @@ export function energyUnitSuffix(unit) {
 // Sodium ↔ salt regulatory conversion. NaCl is sodium (23) + chloride (35.5)
 // = 58.5; sodium is 23/58.5 ≈ 39.3% of salt by mass. The EU labeling standard
 // uses the rounded factor 2.5 (or its inverse 0.4), which matches what's
-// printed on packaging. NutriTrace stores sodium in mg and salt in g, so the
+// printed on packaging. Meal Time stores sodium in mg and salt in g, so the
 // effective factor is 400 (sodium_mg = salt_g × 400; salt_g = sodium_mg / 400).
 //
 // Derived values are flagged via `nutrition._derived` so the UI can render a

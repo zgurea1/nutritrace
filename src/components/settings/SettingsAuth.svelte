@@ -31,7 +31,7 @@
   //   here, mirror the change to LiftTrace's copy in the same commit.
   //   See `feedback_traceapps_brand.md` for the cohesion principle.
   //
-  //   NutriTrace-specific: this code lives in SettingsAuth.svelte (own
+  //   Meal Time-specific: this code lives in SettingsAuth.svelte (own
   //   top-level Settings section). LiftTrace still has it inside
   //   SettingsUserManagement.svelte. When syncing, copy the PRESETS /
   //   editor template across; the surrounding Svelte structure differs.

@@ -1,4 +1,4 @@
-// Tool results on their way to a provider. The same file in NutriTrace and
+// Tool results on their way to a provider. The same file in Meal Time and
 // LiftTrace: change one, change both.
 //
 // The app echoes each tool's name on its `role: 'tool'` messages, because

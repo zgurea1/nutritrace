@@ -42,12 +42,12 @@
       if (isNative) {
         const { Share } = await import('@capacitor/share');
         await Share.share({
-          title: 'NutriTrace diagnostic logs',
+          title: 'Meal Time diagnostic logs',
           text: _logsText,
-          dialogTitle: 'Share NutriTrace logs',
+          dialogTitle: 'Share Meal Time logs',
         });
       } else if (typeof navigator !== 'undefined' && navigator.share) {
-        await navigator.share({ title: 'NutriTrace diagnostic logs', text: _logsText });
+        await navigator.share({ title: 'Meal Time diagnostic logs', text: _logsText });
       } else {
         await _copyLogs();
       }
@@ -82,9 +82,9 @@
       await _shareFileViaCache({
         srcPath: f.path,
         cacheBasename: 'nutritrace-log',
-        title: 'NutriTrace diagnostic logs',
-        text: 'NutriTrace log file',
-        dialogTitle: 'Share NutriTrace log file',
+        title: 'Meal Time diagnostic logs',
+        text: 'Meal Time log file',
+        dialogTitle: 'Share Meal Time log file',
       });
     } catch (e) {
       // User cancelled or share unsupported — silent.
@@ -99,9 +99,9 @@
       await _shareFileViaCache({
         srcPath: f.path,
         cacheBasename: 'nutritrace-crash',
-        title: 'NutriTrace crash report',
-        text: 'NutriTrace crash report',
-        dialogTitle: 'Share NutriTrace crash report',
+        title: 'Meal Time crash report',
+        text: 'Meal Time crash report',
+        dialogTitle: 'Share Meal Time crash report',
       });
     } catch (e) {
       // User cancelled — silent.

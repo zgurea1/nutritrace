@@ -154,3 +154,12 @@ Password-reset mail now has a compact, responsive light card, solid green CTA, r
 The previous staging address returns503 while the new domain serves the same instance and logo successfully. Reset-token validation now distinguishes authoritative400 invalid-token responses from network/proxy/server/HTML failures, showing a retry action for the latter instead of incorrectly claiming expiry. Existing expired/used token protections are retained. Newly requested reset links should use the canonical domain; previous emails are not rewritten.
 
 Verified: production build, i18n audit,23 SMTP/public-origin/email-escaping regressions, two reset-template regressions, Romanian catalogue checks, and19 MealTime/browser regressions. Chromium exercises503 HTML followed by successful retry to a reset form without entering a password. The email preview was inspected at390px; real Gmail rendering after this revision is not yet verified.
+
+
+## 14 December 2026 — Meal Time branding
+
+Replaced the displayed NutriTrace name with Meal Time across all locale catalogues, auth/setup/about/sidebar, diagnostics, notifications and transactional emails. Owner-approved artwork is copied read-only from the previous Meal Time mobile assets into `public/brand/mealtime-original.png`; wordmarks preserve its aspect ratio and use a pale backing for dark-theme readability. PWA/favicon and Android launcher/splash artwork use the same original leaf mark; Android visible app names and Capacitor appName updated. Reset email uses the original wordmark as a CID attachment. Branding-specific icon cache suffix invalidates the previous logo URLs.
+
+Compatibility: storage/database filenames, cookie/cache keys, package IDs, OAuth/deep-link schemes, API protocol identifiers and upstream source/license links deliberately retain their established technical values; these are not application display names. No migration or original Meal Time changes. Android artwork is prepared in source; installing an updated native binary is required to change launcher branding. Existing installed PWAs can require reinstallation for the OS-managed home icon/name.
+
+Validation: Vite/PWA build, i18n catalogue check, 2 reset-template tests, 23 SMTP/email/public-origin tests and 19 MealTime browser/import/access/diary tests passed. Visually inspected 390px reset-email preview with embedded owner wordmark. Android binary/device runtime and all email clients are not tested. Upstream copyright/license notices remain intact.

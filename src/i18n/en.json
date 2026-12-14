@@ -427,7 +427,7 @@
     "no_signin_methods": "No sign-in methods available. Ask your administrator.",
     "biometric": {
       "sign_in_button": "Sign In with Biometric",
-      "prompt": "Sign in to NutriTrace",
+      "prompt": "Sign in to Meal Time",
       "no_saved": "No saved sign-in. Please use your password once first.",
       "expired": "Your saved sign-in expired. Use your password to sign in.",
       "failed": "Biometric sign-in failed. Use your password instead."
@@ -437,9 +437,9 @@
     },
     "cookie_warning": {
       "http_title": "Signing in won't work on this address",
-      "http_body": "This page uses plain HTTP, but the server only sends its sign-in cookie over HTTPS, so your browser throws it away and signing in sends you back to the sign-in page. Open NutriTrace over HTTPS, or, on a trusted home network, set INSECURE_COOKIES=1 on the server and restart it.",
+      "http_body": "This page uses plain HTTP, but the server only sends its sign-in cookie over HTTPS, so your browser throws it away and signing in sends you back to the sign-in page. Open Meal Time over HTTPS, or, on a trusted home network, set INSECURE_COOKIES=1 on the server and restart it.",
       "dropped_title": "Your browser didn't keep you signed in",
-      "dropped_body": "Your password was right, but the browser didn't keep the sign-in cookie. Check that cookies are allowed for this site, and if NutriTrace is behind a reverse proxy, that the proxy passes cookies through.",
+      "dropped_body": "Your password was right, but the browser didn't keep the sign-in cookie. Check that cookies are allowed for this site, and if Meal Time is behind a reverse proxy, that the proxy passes cookies through.",
       "fix_link": "How to fix it"
     },
     "recovery": {
@@ -482,11 +482,11 @@
     }
   },
   "native_setup": {
-    "subtitle": "Trace Every Bite",
+    "subtitle": "Simpler meals. Better days.",
     "use_locally": "Use Locally",
     "use_locally_desc": "All data stays on this device. Works offline, no server needed. You can connect to a server later in Settings.",
     "connect_to_server": "Connect to Server",
-    "connect_to_server_desc": "Sync with your NutriTrace server. Your data is available on all devices and the web app.",
+    "connect_to_server_desc": "Sync with your Meal Time server. Your data is available on all devices and the web app.",
     "server_url": "Server URL",
     "server_url_placeholder": "https://nutritrace.example.com",
     "server_url_hint": "After you enter your server, sign-in options (password or SSO) will be shown based on what your server supports.",
@@ -556,7 +556,7 @@
       "finish": "Finish"
     },
     "welcome": {
-      "title": "Welcome to NutriTrace",
+      "title": "Welcome to Meal Time",
       "desc": "Your personal nutrition tracker. Let's get you set up in about a minute."
     },
     "name": {
@@ -566,9 +566,9 @@
     },
     "usermgmt": {
       "create_account_title": "Create Your Account",
-      "create_account_desc": "Set up your admin account to secure your NutriTrace instance. You can invite other users later from Settings.",
+      "create_account_desc": "Set up your admin account to secure your Meal Time instance. You can invite other users later from Settings.",
       "multi_user_title": "Multi-User Support",
-      "multi_user_desc": "NutriTrace can run in single-user mode (default) or multi-user mode with separate logins and password resets. You can always enable this later in Settings.",
+      "multi_user_desc": "Meal Time can run in single-user mode (default) or multi-user mode with separate logins and password resets. You can always enable this later in Settings.",
       "enable_toggle": "Enable user accounts",
       "enable_toggle_hint": "Each user gets their own food diary, settings, and profile",
       "admin_section": "Admin Account",
@@ -631,10 +631,10 @@
     },
     "updates": {
       "title": "Check For Updates",
-      "desc": "Your server can tell you when a new NutriTrace is out.",
+      "desc": "Your server can tell you when a new Meal Time is out.",
       "toggle": "Check for updates automatically",
       "toggle_sub": "It's how you hear about new features, fixes and security updates",
-      "note": "Your server asks GitHub every few hours whether a newer NutriTrace is out. Nothing about you or your data is sent. You can change this any time in Settings, Updates."
+      "note": "Your server asks GitHub every few hours whether a newer Meal Time is out. Nothing about you or your data is sent. You can change this any time in Settings, Updates."
     },
     "summary": {
       "title": "Your Daily Goals",
@@ -1165,14 +1165,14 @@
     "translations_from": "Translations powered by"
   },
   "settings_support": {
-    "lead": "NutriTrace is free and always will be. Support is optional and never unlocks anything.",
+    "lead": "Meal Time is free and always will be. Support is optional and never unlocks anything.",
     "other_ways": "Other Ways to Help",
     "star": "Star on GitHub",
     "star_desc": "Stars are how self-hosted projects get found.",
     "report_bug": "Report a Bug",
     "report_bug_desc": "A clear report fixes it for everyone who hits the same thing.",
     "translate": "Help Translate",
-    "translate_desc": "Make NutriTrace usable in your language, on Weblate."
+    "translate_desc": "Make Meal Time usable in your language, on Weblate."
   },
   "settings_merge": {
     "title": "Sync Options",
@@ -1526,8 +1526,8 @@
       "workout_history_desc": "Show recorded workouts with GPS route maps in the Movement tab. Requires a GPS-enabled device.",
       "custom_days_ph": "days",
       "custom_days_title": "Custom Number of Days (Max {max})",
-      "authorize_desc": "Authorize NutriTrace to read your {provider} data.",
-      "authorize_desc_fitbit": "Authorize NutriTrace to read your Fitbit data via Google Health.",
+      "authorize_desc": "Authorize Meal Time to read your {provider} data.",
+      "authorize_desc_fitbit": "Authorize Meal Time to read your Fitbit data via Google Health.",
       "server_only_desc": "Requires a server connection for OAuth authentication. In local mode, use Health Connect below to read {provider} data directly from your Android device.",
       "sync_range_desc": "How far back the manual Sync button fetches.",
       "sync_range_desc_fitbit": "How far back the manual Sync button fetches. Auto-sync always covers today only.",
@@ -1545,7 +1545,7 @@
       "legacy_desc": "Steps, activity, sleep stages, heart rate, HRV, SpO2. Legacy Fitbit Web API is being retired, new connections should use Google Health below.",
       "retired_desc": "The legacy Fitbit Web API is being retired. To sync Fitbit data, connect via Google Health below, which uses the same underlying data via Google's Fitness API.",
       "relink_label": "Re-link required by May 31, 2026",
-      "authorize_desc": "Authorize NutriTrace to read your Fitbit data via Google Health.",
+      "authorize_desc": "Authorize Meal Time to read your Fitbit data via Google Health.",
       "setup_desc": "Fitbit setup now uses Google Cloud Console (legacy dev.fitbit.com no longer accepts new app registrations). Create an OAuth 2.0 client of type Web server and paste the Client ID + Secret here.",
       "setup_link": "Setup guide →",
       "client_id_ph": "From Google Cloud Console → APIs & Services → Credentials",
@@ -1555,11 +1555,11 @@
     "garmin_deep": {
       "server_only": "Requires a server connection for OAuth authentication. In local mode, use Health Connect below to read Garmin data directly from your Android device.",
       "metrics_desc": "Steps, sleep, heart rate, HRV, SpO2, Body Battery, stress. Requires the Garmin Health API partnership.",
-      "authorize_desc": "Authorize NutriTrace to read your Garmin data."
+      "authorize_desc": "Authorize Meal Time to read your Garmin data."
     },
     "withings_deep": {
       "server_only": "Requires a server connection for OAuth authentication. In local mode, use Health Connect below to read Withings data directly from your Android device.",
-      "authorize_desc": "Authorize NutriTrace to read your Withings data."
+      "authorize_desc": "Authorize Meal Time to read your Withings data."
     },
     "fitbit": {
       "title": "Fitbit",
@@ -1573,7 +1573,7 @@
       "long_range_warn": "⚠ Long ranges may take several minutes and approach Fitbit API rate limits.",
       "relink_required": "Re-link required by May 31, 2026",
       "relink_button": "Re-link Fitbit",
-      "authorize_desc": "Authorize NutriTrace to read your Fitbit data via Google Health.",
+      "authorize_desc": "Authorize Meal Time to read your Fitbit data via Google Health.",
       "setup_guide_link": "Setup guide →",
       "client_id_placeholder": "From Google Cloud Console → APIs & Services → Credentials",
       "redirect_help": "Add this exact URI to your Google Cloud OAuth client's Authorized redirect URIs list",
@@ -1590,7 +1590,7 @@
       "enable_desc": "Steps, sleep, heart rate, HRV, SpO2, Body Battery, stress. Requires the Garmin Health API partnership.",
       "apply_link": "Apply for access →",
       "long_range_warn": "⚠ Garmin's API caps reliable historical data near 6 months…",
-      "authorize_desc": "Authorize NutriTrace to read your Garmin data.",
+      "authorize_desc": "Authorize Meal Time to read your Garmin data.",
       "creds_desc": "OAuth 1.0a credentials from your approved Garmin Health API app. Redirect URI must match exactly.",
       "creds_link": "Get API credentials →",
       "consumer_key": "Consumer Key",
@@ -1609,7 +1609,7 @@
       "enable_desc": "Body composition from scales (weight, fat %, muscle, bone mass, and more).",
       "dashboard_link": "Developer dashboard →",
       "long_range_warn": "⚠ Long ranges may take several minutes and approach Withings API rate limits.",
-      "authorize_desc": "Authorize NutriTrace to read your Withings data.",
+      "authorize_desc": "Authorize Meal Time to read your Withings data.",
       "creds_desc": "Create a Withings developer account…",
       "client_id_placeholder": "e.g. abc123def456",
       "redirect_help": "Add this exact URI to your Withings app's redirect URL list",
@@ -1626,8 +1626,8 @@
       "not_installed": "Health Connect is not installed. Install it from the Play Store.",
       "not_supported": "Health Connect is not supported on this device.",
       "not_supported_short": "Not supported on this device",
-      "perms_not_granted": "Permissions not granted. Try opening Health Connect app → App permissions → NutriTrace and enable manually.",
-      "perm_denied": "Permissions not granted. Try opening Health Connect app → App permissions → NutriTrace and enable manually.",
+      "perms_not_granted": "Permissions not granted. Try opening Health Connect app → App permissions → Meal Time and enable manually.",
+      "perm_denied": "Permissions not granted. Try opening Health Connect app → App permissions → Meal Time and enable manually.",
       "enabled_success": "Health Connect enabled ({count} data types)",
       "enabled_toast": "Health Connect enabled ({n} data types)",
       "enable_label": "Enable Health Connect",
@@ -1637,7 +1637,7 @@
       "status_unsupported": "Not supported on this device",
       "mode_scheduled": "Scheduled",
       "bg_sync_label": "Background Sync",
-      "bg_sync_desc": "Runs hourly in the background even when NutriTrace is closed, so today's wearable data is already on the server when you open NutriTrace elsewhere. If syncs stop running, check Android Settings → Apps → NutriTrace → Battery and set it to Unrestricted. Some launchers (Samsung, Xiaomi, OnePlus) also need NutriTrace added to the \"never sleeping apps\" or auto-start whitelist.",
+      "bg_sync_desc": "Runs hourly in the background even when Meal Time is closed, so today's wearable data is already on the server when you open Meal Time elsewhere. If syncs stop running, check Android Settings → Apps → Meal Time → Battery and set it to Unrestricted. Some launchers (Samsung, Xiaomi, OnePlus) also need Meal Time added to the \"never sleeping apps\" or auto-start whitelist.",
       "synced_count": "Synced {count} Health Connect metric(s) for {date}",
       "sync_failed": "Health Connect sync failed: "
     },
@@ -1666,7 +1666,7 @@
       "user_mgmt_required": "User Management Is Required",
       "user_mgmt_required_desc": "Single Sign-On is scoped to user accounts, so User Management has to be enabled first. Set it up in Settings → User Management, then come back here.",
       "admin_only": "Admin Only",
-      "admin_only_desc": "Only admins can configure identity providers. If you need this access, ask the admin of this NutriTrace instance to promote your account."
+      "admin_only_desc": "Only admins can configure identity providers. If you need this access, ask the admin of this Meal Time instance to promote your account."
     },
     "providers": {
       "section_title": "OIDC Providers (Single Sign-On)",
@@ -1696,7 +1696,7 @@
       "client_secret_edit": "Client Secret (Leave Blank to Keep Existing)",
       "redirect_uris": "Redirect URIs *",
       "add_redirect": "+ Add Redirect URI",
-      "redirect_note": "Must match exactly what your IdP has configured. The path is /api/auth/oidc/callback/<provider-id> under your NutriTrace base URL.",
+      "redirect_note": "Must match exactly what your IdP has configured. The path is /api/auth/oidc/callback/<provider-id> under your Meal Time base URL.",
       "remove_title": "Remove",
       "scope": "Scope",
       "token_auth": "Token Endpoint Auth Method",
@@ -1704,16 +1704,16 @@
       "token_auth_basic": "client_secret_basic",
       "token_auth_none": "none (PKCE-only public client)",
       "auto_link": "Auto-Link Existing Users (Verified Email)",
-      "auto_link_desc": "When the IdP says email_verified=true and the email matches an existing NutriTrace user, link them silently on first SSO sign-in. Recommended ON for any IdP you trust to verify emails.",
+      "auto_link_desc": "When the IdP says email_verified=true and the email matches an existing Meal Time user, link them silently on first SSO sign-in. Recommended ON for any IdP you trust to verify emails.",
       "auto_register": "Auto-Register New Users",
-      "auto_register_desc": "Allow anyone with an account at this IdP to create a brand-new NutriTrace account on first sign-in. OFF = admin must invite first. Leave OFF for shared IdPs (Google, work SSO) unless you actually want blanket onboarding.",
+      "auto_register_desc": "Allow anyone with an account at this IdP to create a brand-new Meal Time account on first sign-in. OFF = admin must invite first. Leave OFF for shared IdPs (Google, work SSO) unless you actually want blanket onboarding.",
       "provider_active": "Provider Active",
       "provider_active_desc": "Inactive providers won't show on the Login page.",
       "admin_group_claim": "Admin Group Claim (Optional)",
       "admin_group_claim_ph": "groups",
       "admin_group_claim_desc": "Name of the claim that lists user groups. Common: groups.",
       "admin_group_value": "Admin Group Value (Optional)",
-      "admin_group_value_ph": "NutriTraceAdmins",
+      "admin_group_value_ph": "MealTimeAdmins",
       "admin_group_value_desc": "If a user's groups claim contains this value, they're set to admin on each login.",
       "logo_url": "Logo URL (Optional)",
       "logo_url_ph": "https://…/authentik.png",
@@ -1813,7 +1813,7 @@
       "change_pass_title": "Change Password",
       "pass_saved_hint": "Password saved. Tap Change to replace it.",
       "from": "From Address",
-      "from_ph": "NutriTrace <noreply@example.com>",
+      "from_ph": "Meal Time <noreply@example.com>",
       "saved": "Saved",
       "saving": "Saving…",
       "save": "Save"
@@ -1880,7 +1880,7 @@
     }
   },
   "settings_webhooks": {
-    "intro": "Outgoing webhooks notify another service the instant something happens in NutriTrace: a food logged, water logged, a body stat logged, or a nutrition goal reached. Each webhook fires a signed HTTP POST to a URL you provide.",
+    "intro": "Outgoing webhooks notify another service the instant something happens in Meal Time: a food logged, water logged, a body stat logged, or a nutrition goal reached. Each webhook fires a signed HTTP POST to a URL you provide.",
     "disabled_notice": "Webhooks are not enabled on this server. A webhook can still be created, but it won't fire until WEBHOOKS_ENABLED=1 is set.",
     "just_created": {
       "title": "Webhook created:",
@@ -2068,7 +2068,7 @@
       "delete_local": "Delete \"{name}\"? This cannot be undone."
     },
     "share": {
-      "title": "NutriTrace Backup",
+      "title": "Meal Time Backup",
       "dialog_title": "Share backup"
     },
     "progress": {
@@ -2255,7 +2255,7 @@
       "no_integrations": "No integrations enabled",
       "no_integrations_desc": "Enable Fitbit or Withings in <strong>Settings → Wellness</strong> to start syncing health data.",
       "no_device": "No Device Connected",
-      "no_device_native_desc": "Connect to your NutriTrace server in <strong>Settings → Server Connection</strong> and link a wellness device to see your data here.",
+      "no_device_native_desc": "Connect to your Meal Time server in <strong>Settings → Server Connection</strong> and link a wellness device to see your data here.",
       "no_device_desc": "Connect a wellness device in <strong>Settings → Wellness</strong> to start tracking your health data."
     },
     "chip": {
@@ -2270,7 +2270,7 @@
     },
     "connect": {
       "fitbit_title": "Connect Fitbit",
-      "fitbit_desc": "Authorize NutriTrace to read your Fitbit data via Google Health. You'll be redirected to Google to approve access, then brought back here.",
+      "fitbit_desc": "Authorize Meal Time to read your Fitbit data via Google Health. You'll be redirected to Google to approve access, then brought back here.",
       "fitbit_button": "Connect Fitbit",
       "connecting": "Connecting…"
     },
@@ -2321,7 +2321,7 @@
     "verifying": "Verifying invite…",
     "invalid_link": "This invite link is invalid or has expired. Ask your admin for a new one.",
     "success": "Account created! Redirecting…",
-    "intro": "You've been invited to NutriTrace. Choose a username and password to get started.",
+    "intro": "You've been invited to Meal Time. Choose a username and password to get started.",
     "intro_with_email": "You were invited as <strong>{email}</strong>. Choose a username and password to get started.",
     "username_label": "Username *",
     "username_placeholder": "Choose a username",
@@ -2515,7 +2515,7 @@
     "teb355944b92d": "Main navigation",
     "tff8b555d818f": "Update available",
     "t3f9abc8733ba": "Navigation menu",
-    "t438871dd90c5": "Trace Every Bite — Personal Nutrition Tracker",
+    "t438871dd90c5": "Simpler meals. Better days. — Personal Nutrition Tracker",
     "t0303e1824670": "Not connected",
     "tcac769df2c90": "docs/federation.md",
     "tada19fce1d0b": "MCP on this server:",
@@ -2530,7 +2530,7 @@
     "tde9ac18b6336": "Full server backup (SQLite + uploads) with optional scheduled runs. Admin only.",
     "td3d78bda3635": "On-device backup zip saved to Documents/nutritrace-backups. Manual or scheduled.",
     "t63cacc403ee5": "Irreversible actions. Wipe logged data or reset every setting to defaults.",
-    "t028669e862cb": "Pull data in: bulk-add foods by barcode list, or restore a NutriTrace JSON export.",
+    "t028669e862cb": "Pull data in: bulk-add foods by barcode list, or restore a Meal Time JSON export.",
     "tc11d8e64a225": "Portable JSON snapshot or CSV of your diary or activity log.",
     "t48ebf4b0807c": "How notifications reach you: on-device pop-ups and optional third-party push service.",
     "t0b9c200800ca": "Recurring reminders at set times of day: water, meals, weigh-in, bedtime.",
@@ -2551,7 +2551,7 @@
     "td5c2a18af44a": "Confirm button enables once the username matches exactly.",
     "tefed8e605a54": "Mirror wellness weight to Body Stats",
     "t6301a2151fbd": "Also write scale readings from Health Connect into that day's Body Stats weight so the Weight goal on Goals and the Body Stats widget on Diary reflect your scale. Manual Body Stats entries are never overwritten. Withings applies this by default independently of this toggle.",
-    "te049c35ec9e5": "Fitbit data now flows through Google's new Health API.\n                NutriTrace is removing the legacy Fitbit Web API code path\n                on",
+    "te049c35ec9e5": "Fitbit data now flows through Google's new Health API.\n                Meal Time is removing the legacy Fitbit Web API code path\n                on",
     "tff12f34a6d23": "May 31, 2026",
     "t9bcc2eca5781": "(about four months before Google's\n                own cutoff in September) to keep things current.\n                Your existing connection still works until then, but\n                re-link via Google Cloud now to avoid an interruption.\n                No data is lost — your charts and history stay intact.",
     "tf2ecf8ed07e2": "✓ Synced",
@@ -2820,7 +2820,7 @@
     "tde4a6d475ac6": "total this week.",
     "t30dcee57882e": "Loading route…",
     "t405088641f31": "You're All Set!",
-    "tf9975a8c12e0": "Welcome to NutriTrace. Loading your diary…",
+    "tf9975a8c12e0": "Welcome to Meal Time. Loading your diary…",
     "tec5d490e7422": "Passwords don't match",
     "teb54e8845602": "I'll do this later",
     "t11f027b779db": "kg, cm, °C",
@@ -2847,14 +2847,14 @@
     "t6f4ca36d2686": "Total Daily Energy Expenditure · Mifflin-St Jeor + activity level",
     "t97ffddafc94f": "% of TDEE)",
     "tea30d1c554b8": "/day",
-    "tbc61014ee7e5": "Trace Every Bite — Personal Nutrition Tracker. NutriTrace is a self-hosted nutrition,\n      wellness, and fitness tracker built for privacy. Your data lives on your server, not\n      in the cloud. Features food diary, wellness integrations (Fitbit, Garmin, Withings,\n      Health Connect), AI assistant, workout GPS maps, goal tracking, and more.",
+    "tbc61014ee7e5": "Simpler meals. Better days. — Personal Nutrition Tracker. Meal Time is a self-hosted nutrition,\n      wellness, and fitness tracker built for privacy. Your data lives on your server, not\n      in the cloud. Features food diary, wellness integrations (Fitbit, Garmin, Withings,\n      Health Connect), AI assistant, workout GPS maps, goal tracking, and more.",
     "td257f12fc6a7": "Self-hosted — your data, your server",
     "t2ba85acea934": "Native Android app with offline support, plus a PWA for any browser",
     "te5a0412bf425": "No tracking, no ads, no third-party analytics",
     "t4e122e39a5c2": "TraceApps",
     "t46a6fb369db4": "Weblate",
     "t42d4a5b96466": "Disclaimer.",
-    "t35ad934b153b": "NutriTrace is not medical, health, or nutrition-professional\n      software. It does not provide medical advice, diagnosis, treatment, or personalized nutrition\n      prescriptions. Food entries, calorie and macro tracking, Trace AI suggestions, Smart Log\n      parsing, Scan Label output, Goal Insights, Adaptive TDEE recommendations, wellness scores\n      (readiness, stress, sleep quality), and any analytical output are for informational and\n      self-tracking purposes only. Nutrition decisions can interact with medical conditions\n      (diabetes, eating disorders, food allergies, pregnancy, breastfeeding, pediatric needs,\n      kidney or liver disease, metabolic disorders) in ways this app cannot assess. Consult a\n      qualified healthcare professional, registered dietitian, or licensed nutritionist before\n      starting a new eating plan, calorie target, or making significant dietary changes. Trace\n      AI answers can be incorrect or incomplete; treat them as a starting point, not a substitute\n      for human judgment or professional advice. Food nutrition data from Open Food Facts is\n      community-curated and may contain inaccuracies. Use at your own risk.",
+    "t35ad934b153b": "Meal Time is not medical, health, or nutrition-professional\n      software. It does not provide medical advice, diagnosis, treatment, or personalized nutrition\n      prescriptions. Food entries, calorie and macro tracking, Trace AI suggestions, Smart Log\n      parsing, Scan Label output, Goal Insights, Adaptive TDEE recommendations, wellness scores\n      (readiness, stress, sleep quality), and any analytical output are for informational and\n      self-tracking purposes only. Nutrition decisions can interact with medical conditions\n      (diabetes, eating disorders, food allergies, pregnancy, breastfeeding, pediatric needs,\n      kidney or liver disease, metabolic disorders) in ways this app cannot assess. Consult a\n      qualified healthcare professional, registered dietitian, or licensed nutritionist before\n      starting a new eating plan, calorie target, or making significant dietary changes. Trace\n      AI answers can be incorrect or incomplete; treat them as a starting point, not a substitute\n      for human judgment or professional advice. Food nutrition data from Open Food Facts is\n      community-curated and may contain inaccuracies. Use at your own risk.",
     "t574b2b771756": "Theme & Color",
     "tb547520787cf": "System theme and accent palette used across the app.",
     "t3db65f8c2a7d": "Navigation",
@@ -2884,14 +2884,14 @@
     "tcdb317f966b7": "Mint on CookTrace: Settings, API Tokens, New Token, tick",
     "t7b682157d70e": ". Copy the token immediately: it is shown once.",
     "t49a9559bb3c3": "Import All Recipes",
-    "t5b1b937bdffd": "One-tap onboarding shortcut. Pulls every CookTrace recipe into your NutriTrace catalog and stamps each one with its CookTrace source so future edits sync via the recipe's own refresh banner. Safe to re-run: existing imports update in place instead of duplicating.",
+    "t5b1b937bdffd": "One-tap onboarding shortcut. Pulls every CookTrace recipe into your Meal Time catalog and stamps each one with its CookTrace source so future edits sync via the recipe's own refresh banner. Safe to re-run: existing imports update in place instead of duplicating.",
     "t87ba0f15465c": "Import All",
     "tf636f90bbb79": "Last run:",
     "t21f75337a28c": "imported,",
     "t07c7ca8b5e6f": "updated,",
     "t92f08a55fb69": "skipped.",
     "te38c5bed3fa2": "Import Pantry Items",
-    "t957350f27bf7": "Bring your CookTrace pantry into NutriTrace's Foods library. Individual items and variants come across; generic parents (like \"Flour\" with a Bread-flour variant) are skipped because their variants already carry the real nutrition. Needs the",
+    "t957350f27bf7": "Bring your CookTrace pantry into Meal Time's Foods library. Individual items and variants come across; generic parents (like \"Flour\" with a Bread-flour variant) are skipped because their variants already carry the real nutrition. Needs the",
     "tbdb17b37197e": "scope on your CookTrace token.",
     "t2abf872aecfd": "Import Pantry",
     "ta53167b111c4": "already in your library (matched by barcode), left as-is.",
@@ -3307,9 +3307,9 @@
     "t0839305f553b": " enables verbose console output.",
     "t32aec48af03a": " · crash report available",
     "t548c9627233b": "Copy failed. Select the text manually.",
-    "tb3f4f379f0a6": "NutriTrace diagnostic logs",
+    "tb3f4f379f0a6": "Meal Time diagnostic logs",
     "t2c0c50c8267d": "No log file yet — turn on Verbose logs and reproduce the issue first",
-    "t6484422eefa5": "NutriTrace crash report",
+    "t6484422eefa5": "Meal Time crash report",
     "tbafda194dde3": "Calories (kcal)",
     "tb2bd05779d3f": "Kilojoules (kJ)",
     "tb90f5065374b": "var(--success, #22c55e)",

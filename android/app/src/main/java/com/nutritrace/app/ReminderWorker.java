@@ -550,7 +550,7 @@ public class ReminderWorker extends Worker {
             NotificationManager nm = ctx.getSystemService(NotificationManager.class);
             if (nm != null && nm.getNotificationChannel(CHANNEL_ID) == null) {
                 NotificationChannel channel = new NotificationChannel(
-                    CHANNEL_ID, "NutriTrace Reminders",
+                    CHANNEL_ID, "Meal Time Reminders",
                     NotificationManager.IMPORTANCE_DEFAULT);
                 channel.setDescription("Meal, water, and weigh-in reminders");
                 nm.createNotificationChannel(channel);

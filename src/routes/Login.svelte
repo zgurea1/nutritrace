@@ -193,8 +193,8 @@
 <div class="login-page">
   <div class="login-card card">
     <div class="login-logo">
-      <img src={iconUrl('/icons/logo.png')} alt="NutriTrace" class="logo-img" />
-      <h1 class="login-title">NutriTrace</h1>
+      <img src={iconUrl('/icons/logo.png')} alt="Meal Time" class="logo-img" />
+
       <p class="text-3 text-sm">{$_('login.subtitle')}</p>
     </div>
 
@@ -306,12 +306,7 @@
     margin-bottom: 8px;
     text-align: center;
   }
-  .logo-img {
-    width: 72px;
-    height: 72px;
-    border-radius: 16px;
-    object-fit: cover;
-  }
+  .logo-img { width: 220px; max-width: 100%; height: auto; padding: 10px; border-radius: 12px; background: #f6faf5; object-fit: contain; }
   .login-title {
     font-size: 1.5rem;
     font-weight: 700;

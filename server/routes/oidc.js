@@ -196,7 +196,7 @@ async function handleCallback(req, res) {
     // Native (Capacitor) flow — Bearer token cannot be set as a cookie that
     // crosses back into the WebView. Hand the token off to the app via a
     // custom-scheme deep link; the in-app browser closes when the URL fires
-    // and Android routes the launch intent to NutriTrace's appUrlOpen
+    // and Android routes the launch intent to Meal Time's appUrlOpen
     // listener (see src/App.svelte). id_token_hint + provider_id ride
     // along so the app can persist them locally for RP-initiated logout
     // later — the cookie-based path used by PWA doesn't reach the WebView's

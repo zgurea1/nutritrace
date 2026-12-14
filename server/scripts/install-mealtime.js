@@ -8,7 +8,7 @@ const { values } = parseArgs({ options: { file: { type: 'string' }, 'owner-email
 let db;
 try {
   if (!values.file || !values['owner-email']) throw Error('Usage: node server/scripts/install-mealtime.js --file /private/notebook.zip --owner-email OWNER_EMAIL [--apply]');
-  if (!process.env.DB_PATH || !fs.existsSync(process.env.DB_PATH)) throw Error('DB_PATH must point to the existing NutriTrace database');
+  if (!process.env.DB_PATH || !fs.existsSync(process.env.DB_PATH)) throw Error('DB_PATH must point to the existing Meal Time database');
   if (!process.env.UPLOADS_PATH) throw Error('UPLOADS_PATH must point to the existing private uploads volume');
   ({ default: db } = await import('../db.js'));
   const { libraryOwnerId, pinLibraryOwner, libraryFile, ensureLibrary } = await import('../lib/mealtime/library.js');

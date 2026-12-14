@@ -130,7 +130,7 @@
     set('appriseUrl', _appriseUrl); set('appriseTag', _appriseTag);
     try {
       const { sendPush } = await import('../../lib/notifications.js');
-      await sendPush(_notifPushService, 'NutriTrace', 'Test notification, push service connected', 5);
+      await sendPush(_notifPushService, 'Meal Time', 'Test notification, push service connected', 5);
       _pushTestResult = 'ok';
       showSuccess($_('settings_notifications.toast.test_sent'));
     } catch (e) {

@@ -3,11 +3,11 @@
     "use_locally": "本地使用",
     "use_locally_desc": "所有数据都保留在此设备上。不需要服务器。您可以稍后在“设置”中连接到服务器。",
     "connect_to_server": "连接到服务器",
-    "connect_to_server_desc": "与您的 NutriTrace 服务器同步。您的数据在所有设备和 web 应用程序上都可用。"
+    "connect_to_server_desc": "与您的 Meal Time 服务器同步。您的数据在所有设备和 web 应用程序上都可用。"
   },
   "wizard": {
     "welcome": {
-      "title": "欢迎使用 NutriTrace",
+      "title": "欢迎使用 Meal Time",
       "desc": "您的个人营养追踪器。我们大约一分钟后为您进行设置。"
     },
     "nav": {

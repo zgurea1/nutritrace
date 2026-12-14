@@ -24,7 +24,7 @@ const NUTRITION_SCHEMA = (() => {
   return {
     type: 'object',
     description:
-      'Estimated nutrition values keyed by NutriTrace nutriment ID. All numeric. ' +
+      'Estimated nutrition values keyed by Meal Time nutriment ID. All numeric. ' +
       '`calories` is required. ESTIMATE EVERY KEY YOU CAN — fiber, sugars, sodium, ' +
       'saturated fat, cholesterol, vitamins, minerals — anything the food contains ' +
       'in non-trivial amounts. Omit a key only when the value would genuinely be ~0 ' +

@@ -2,7 +2,7 @@
 // address a user chose. The same file in all four Trace apps.
 //
 // Features made for services on the home network (push, Mealie, CookTrace,
-// NutriTrace, Navidrome) allow it for everyone and don't ask here.
+// Meal Time, Navidrome) allow it for everyone and don't ask here.
 // Features made for the public web ask ownerOrOptIn(): an admin may; other
 // accounts only when the owner sets that feature's ALLOW_PRIVATE_* variable.
 // A single-user install has no sign-in, so every visitor would count as

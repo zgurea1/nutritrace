@@ -25,7 +25,7 @@ export const GOOGLE_AUTH_URL    = 'https://accounts.google.com/o/oauth2/v2/auth'
 export const GOOGLE_TOKEN_URL   = 'https://oauth2.googleapis.com/token';
 export const GOOGLE_REVOKE_URL  = 'https://oauth2.googleapis.com/revoke';
 
-// Read-only scopes — covers everything NutriTrace surfaces today. Google's
+// Read-only scopes — covers everything Meal Time surfaces today. Google's
 // OAuth screen lets the user consent to a subset; we ask for the full set.
 export const GOOGLE_HEALTH_SCOPES = [
   'openid',
@@ -168,7 +168,7 @@ function _dateMatches(googleDate, dateStr) {
 
 // ── Generic dailyRollUp helper ────────────────────────────────────────────
 //
-// Most NutriTrace metrics use a one-day rollup. This helper performs the
+// Most Meal Time metrics use a one-day rollup. This helper performs the
 // POST and returns the first (and only) rollupDataPoint, or null if the
 // response was empty. valueExtractor: function(point) -> { value, ... }
 // or null if the field couldn't be extracted.

@@ -1,6 +1,6 @@
 /**
  * local-backup-scheduler.js — fire scheduled local backups while the
- * NutriTrace app is open in local Android mode.
+ * Meal Time app is open in local Android mode.
  *
  * Local mode has no server-side scheduler (there's no server), and a
  * background WorkManager job would need native Java + a JS bridge. For

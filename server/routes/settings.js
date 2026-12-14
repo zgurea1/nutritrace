@@ -137,14 +137,14 @@ async function _pushTestHandler(req, res) {
       if (!url || !token) return res.status(400).json({ error: 'Gotify URL and token required — save settings first' });
       resp = await _sendPush(`${serviceBase(url) ?? url}/message?token=${encodeURIComponent(token)}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: title || 'NutriTrace', message: message || 'Test notification — connected!', priority: priority || 5 }),
+        body: JSON.stringify({ title: title || 'Meal Time', message: message || 'Test notification — connected!', priority: priority || 5 }),
       });
     } else if (svc === 'ntfy') {
       const url = _s('ntfyUrl') || 'https://ntfy.sh';
       const topic = _s('ntfyTopic');
       const token = _s('ntfyToken');
       if (!topic) return res.status(400).json({ error: 'ntfy topic required' });
-      const headers = { 'Title': title || 'NutriTrace', 'Priority': String(Math.min(5, priority || 5)) };
+      const headers = { 'Title': title || 'Meal Time', 'Priority': String(Math.min(5, priority || 5)) };
       if (token) headers['Authorization'] = `Bearer ${token}`;
       resp = await _sendPush(`${serviceBase(url) ?? url}/${encodeURIComponent(topic)}`, {
         method: 'POST', headers, body: message || 'Test notification — connected!',
@@ -153,7 +153,7 @@ async function _pushTestHandler(req, res) {
       const url = _s('appriseUrl');
       const tag = _s('appriseTag');
       if (!url) return res.status(400).json({ error: 'Apprise URL required' });
-      const body = { title: title || 'NutriTrace', body: message || 'Test notification — connected!', type: 'info' };
+      const body = { title: title || 'Meal Time', body: message || 'Test notification — connected!', type: 'info' };
       if (tag) body.tag = tag;
       resp = await _sendPush(`${serviceBase(url) ?? url}/notify`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),

@@ -422,7 +422,7 @@
     "no_signin_methods": "Nu există metode de autentificare disponibile. Contactează administratorul.",
     "biometric": {
       "sign_in_button": "Autentificare biometrică",
-      "prompt": "Autentifică-te în NutriTrace",
+      "prompt": "Autentifică-te în Meal Time",
       "no_saved": "Autentifică-te mai întâi folosind parola.",
       "expired": "Autentificarea salvată a expirat. Folosește parola.",
       "failed": "Autentificarea biometrică a eșuat. Folosește parola."
@@ -432,9 +432,9 @@
     },
     "cookie_warning": {
       "http_title": "Autentificarea nu funcționează pe această adresă",
-      "http_body": "Această pagină folosește HTTP simplu, dar serverul trimite doar cookie-ul de autentificare prin HTTPS, deci browserul îl șterge și autentificarea te duce înapoi la pagină de autentificare. Deschide NutriTrace prin HTTPS sau, pe o rețea casnică de încredere, setează INSECURE_COOKIES=1 pe server și reporni-l.",
+      "http_body": "Această pagină folosește HTTP simplu, dar serverul trimite doar cookie-ul de autentificare prin HTTPS, deci browserul îl șterge și autentificarea te duce înapoi la pagină de autentificare. Deschide Meal Time prin HTTPS sau, pe o rețea casnică de încredere, setează INSECURE_COOKIES=1 pe server și reporni-l.",
       "dropped_title": "Browserul nu te-a menținut autentificat",
-      "dropped_body": "Parola ta a fost corectă, dar browserul nu a menținut cookie-ul de autentificare. Verifică dacă site-ului sunt permise cookie-urile și dacă NutriTrace este în spatele unui proxy invers, dacă proxy-ul trimit cookie-urile.",
+      "dropped_body": "Parola ta a fost corectă, dar browserul nu a menținut cookie-ul de autentificare. Verifică dacă site-ului sunt permise cookie-urile și dacă Meal Time este în spatele unui proxy invers, dacă proxy-ul trimit cookie-urile.",
       "fix_link": "Cum să o rezolvi"
     },
     "recovery": {
@@ -494,7 +494,7 @@
     "use_locally": "Utilizează Local",
     "use_locally_desc": "Toate datele rămân pe acest dispozitiv. Funcționează în mod offline, fără a avea nevoie de un server. Poți să te conectezi la un server mai târziu în Setări.",
     "connect_to_server": "Conectare la Server",
-    "connect_to_server_desc": "Sincronizează cu serverul tău NutriTrace. Datele tale sunt disponibile pe toate dispozitivele și aplicația web.",
+    "connect_to_server_desc": "Sincronizează cu serverul tău Meal Time. Datele tale sunt disponibile pe toate dispozitivele și aplicația web.",
     "server_url": "URL server",
     "server_url_placeholder": "https://nutritrace.example.com",
     "server_url_hint": "După ce introduci URL-ul serverului tău, opțiunile de autentificare (parolă sau SSO) vor fi afișate în funcție de ce sprijin serverul tău.",
@@ -549,9 +549,9 @@
       "nickname_placeholder": "Opțional",
       "full_name_placeholder": "Opțional",
       "create_account_title": "Creează contul tău",
-      "create_account_desc": "Configurează contul de administrator pentru a proteja instanța ta de NutriTrace. Poți invita alți utilizatori mai târziu din Setări.",
+      "create_account_desc": "Configurează contul de administrator pentru a proteja instanța ta de Meal Time. Poți invita alți utilizatori mai târziu din Setări.",
       "multi_user_title": "Sprijin pentru mai multe utilizatori",
-      "multi_user_desc": "NutriTrace poate funcționa în mod unic utilizator (implicit) sau în mod multi-utilizator cu autentificare și resetare parolă separată. Poți activa acestă opțiune în orice moment mai târziu în Setări.",
+      "multi_user_desc": "Meal Time poate funcționa în mod unic utilizator (implicit) sau în mod multi-utilizator cu autentificare și resetare parolă separată. Poți activa acestă opțiune în orice moment mai târziu în Setări.",
       "enable_toggle": "Activează conturi de utilizatori",
       "enable_toggle_hint": "Fiecare utilizator primește un jurnal alimentar, setări și profil propriu",
       "admin_section": "Cont de administrator",
@@ -576,7 +576,7 @@
       "finish": "Finalizează"
     },
     "welcome": {
-      "title": "Bun venit la NutriTrace",
+      "title": "Bun venit la Meal Time",
       "desc": "Tracker personal de nutriție. Te vom ajuta să te configurezi în câteva minute."
     },
     "name": {
@@ -626,10 +626,10 @@
     },
     "updates": {
       "title": "Verifică actualizările",
-      "desc": "Serverul tău poate să-ți spună când apare o nouă versiune NutriTrace.",
+      "desc": "Serverul tău poate să-ți spună când apare o nouă versiune Meal Time.",
       "toggle": "Verifică actualizările automat",
       "toggle_sub": "Este modul în care primești informații despre noi funcții, corecții și actualizări de securitate",
-      "note": "Serverul tău întreabă GitHub la fiecare câteva ore dacă există o versiune mai nouă a NutriTrace. Nicio informație despre tine sau datele tale nu este trimisă. Poți schimba această opțiune oricând în Setări, Actualizări."
+      "note": "Serverul tău întreabă GitHub la fiecare câteva ore dacă există o versiune mai nouă a Meal Time. Nicio informație despre tine sau datele tale nu este trimisă. Poți schimba această opțiune oricând în Setări, Actualizări."
     },
     "summary": {
       "title": "Obiectivele zilnice",
@@ -1344,8 +1344,8 @@
       "workout_history_desc": "Arată lucrările înregistrate cu hărți de drum GPS în tabul Movement. Se cere un dispozitiv cu GPS.",
       "custom_days_ph": "zile",
       "custom_days_title": "Număr personalizat de zile (Max {max})",
-      "authorize_desc": "Autorizează NutriTrace să citească {provider} datele.",
-      "authorize_desc_fitbit": "Autorizează NutriTrace să citească datele Fitbit prin Google Health.",
+      "authorize_desc": "Autorizează Meal Time să citească {provider} datele.",
+      "authorize_desc_fitbit": "Autorizează Meal Time să citească datele Fitbit prin Google Health.",
       "server_only_desc": "Se cere o conexiune cu server pentru autentificare OAuth. În mod local, folosește Health Connect mai jos pentru a citi {provider} date direct din dispozitivul Android.",
       "sync_range_desc": "Cât înapoi se încarcă butonul de sincronizare manual.",
       "sync_range_desc_fitbit": "Cât înapoi se încarcă butonul de sincronizare manual. Sincronizarea automată acoperă întotdeauna doar astăzi.",
@@ -1368,7 +1368,7 @@
       "legacy_desc": "Pași, activitate, stadiile de somn, frecvența cardiacă, HRV, SpO2. API-ul web vechi Fitbit este închis. Conexiunile noi trebuie să folosească Google Health mai jos.",
       "retired_desc": "API-ul vechi Fitbit este închis. Pentru sincronizare Fitbit, conectează-te prin Google Health mai jos, care folosește aceeași bază de date prin API-ul Fitness al Google.",
       "relink_label": "Reconectare necesară până la 31 mai 2026",
-      "authorize_desc": "Autorizează NutriTrace să citească datele Fitbit prin Google Health.",
+      "authorize_desc": "Autorizează Meal Time să citească datele Fitbit prin Google Health.",
       "setup_desc": "Configurarea Fitbit folosește acum Google Cloud Console (dev.fitbit.com vechi nu mai acceptă înregistrări noi de aplicații). Creează un client OAuth 2.0 de tip server web și copiază ID-ul client + secretul aici.",
       "setup_link": "Guidaj de configurare →",
       "client_id_ph": "Din Google Cloud Console → API-uri & Servicii → Credențiale",
@@ -1378,11 +1378,11 @@
     "garmin_deep": {
       "server_only": "În necesită o conexiune cu server pentru autentificarea OAuth. În mod local, folosește Health Connect de mai jos pentru a citi datele de la Garmin direct din dispozitivul Android.",
       "metrics_desc": "Pași, somn, frecvență cardiacă, HRV, SpO2, Batteryă corporală, stres. În necesită parteneriatul cu API-ul de sănătate al Garmin.",
-      "authorize_desc": "Autorizează NutriTrace să citească datele tale de la Garmin."
+      "authorize_desc": "Autorizează Meal Time să citească datele tale de la Garmin."
     },
     "withings_deep": {
       "server_only": "În necesită o conexiune cu server pentru autentificarea OAuth. În mod local, folosește Health Connect de mai jos pentru a citi datele de la Withings direct din dispozitivul Android.",
-      "authorize_desc": "Autorizează Nutri Trace să citească datele tale de la Withings."
+      "authorize_desc": "Autorizează Meal Time să citească datele tale de la Withings."
     },
     "fitbit": {
       "title": "Fitbit",
@@ -1396,7 +1396,7 @@
       "long_range_warn": "⚠ Intervale lungi pot dura câteva minute și se apropie de limitele de rată ale API-ului Fitbit.",
       "relink_required": "Reconectare necesară până la 31 mai 2026",
       "relink_button": "Relegăt Fitbit",
-      "authorize_desc": "Autorizează NutriTrace să citească datele Fitbit prin Google Health.",
+      "authorize_desc": "Autorizează Meal Time să citească datele Fitbit prin Google Health.",
       "setup_guide_link": "Guidaj de configurare →",
       "client_id_placeholder": "Din Google Cloud Console → API-uri & Servicii → Credențiale",
       "redirect_help": "Adaugă acest URI exact în lista de adrese de redirectionare autorizate a clientului Google Cloud OAuth",
@@ -1413,7 +1413,7 @@
       "enable_desc": "Pași, somn, frecvență cardiacă, HRV, SpO2, Batteryă corporală, stres. În necesită parteneriatul cu API-ul de sănătate al Garmin.",
       "apply_link": "Solicită acces →",
       "long_range_warn": "⚠ API-ul Garmin limitează datele istorice în jur de 6 luni…",
-      "authorize_desc": "Autorizează NutriTrace să citească datele tale de la Garmin.",
+      "authorize_desc": "Autorizează Meal Time să citească datele tale de la Garmin.",
       "creds_desc": "Datele OAuth 1.0a din aplicația ta aprobată pentru Garmin Health API. URI-ul de redirectare trebuie să fie identic.",
       "creds_link": "Obține credențialele API →",
       "consumer_key": "Cheia consumator",
@@ -1432,7 +1432,7 @@
       "enable_desc": "Compoziția corporală din scări (greutate, % grăsime, mușchi, masă osifică și altele).",
       "dashboard_link": "Panoul de dezvoltator →",
       "long_range_warn": "⚠ Intervale lungi pot dura câteva minute și se apropie de limitele de viteză ale API-ului Withings.",
-      "authorize_desc": "Autorizează Nutri Trace să citească datele tale de la Withings.",
+      "authorize_desc": "Autorizează Meal Time să citească datele tale de la Withings.",
       "creds_desc": "Crează un cont de dezvoltator Withings…",
       "client_id_placeholder": "de exemplu abc123def456",
       "redirect_help": "Adaugă acest URI exact în lista de URL-uri de redirectare a aplicației Withings",
@@ -1449,8 +1449,8 @@
       "not_installed": "Health Connect nu este instalat. Instalează-l din Play Store.",
       "not_supported": "Health Connect nu este suportat pe acest dispozitiv.",
       "not_supported_short": "Nu este suportat pe acest dispozitiv",
-      "perms_not_granted": "Permisiunile nu au fost acordate. Încearcă deschiderea aplicației Health Connect → Permisiuni aplicații → NutriTrace și activează manual.",
-      "perm_denied": "Permisiunile nu au fost acordate. Încearcă deschiderea aplicației Health Connect → Permisiuni aplicații → NutriTrace și activează manual.",
+      "perms_not_granted": "Permisiunile nu au fost acordate. Încearcă deschiderea aplicației Health Connect → Permisiuni aplicații → Meal Time și activează manual.",
+      "perm_denied": "Permisiunile nu au fost acordate. Încearcă deschiderea aplicației Health Connect → Permisiuni aplicații → Meal Time și activează manual.",
       "enabled_success": "Health Connect activat ({count} tipuri de date)",
       "enabled_toast": "Health Connect activat ({n} tipuri de date)",
       "enable_label": "Activează Health Connect",
@@ -1460,7 +1460,7 @@
       "status_unsupported": "Nu este suportat pe acest dispozitiv",
       "mode_scheduled": "Programat",
       "bg_sync_label": "Sincronizare în fundal",
-      "bg_sync_desc": "Rulează orar în fundal chiar dacă ai închis NutriTrace, așa că datele de la echipamentele portabile sunt deja pe server atunci când deschizi NutriTrace altundeva. Dacă sincronizarea se oprește, verifică setările Android → Aplicații → NutriTrace → Baterie și setează la Neîntrerupt. Unele launcher (Samsung, Xiaomi, OnePlus) necesită ca NutriTrace să fie adăugat în „aplicații care nu doar dorm” sau în lista de pornire automată.",
+      "bg_sync_desc": "Rulează orar în fundal chiar dacă ai închis Meal Time, așa că datele de la echipamentele portabile sunt deja pe server atunci când deschizi Meal Time altundeva. Dacă sincronizarea se oprește, verifică setările Android → Aplicații → Meal Time → Baterie și setează la Neîntrerupt. Unele launcher (Samsung, Xiaomi, OnePlus) necesită ca Meal Time să fie adăugat în „aplicații care nu doar dorm” sau în lista de pornire automată.",
       "synced_count": "Sincronizat {count} Metricele Health Connect pentru {date}",
       "sync_failed": "Sincronizarea Health Connect a eșuat: "
     },
@@ -1503,23 +1503,23 @@
       "client_secret_edit": "Client Secret (Lăsa gol pentru a păstra valoarea existentă)",
       "redirect_uris": "Redirect URIs *",
       "add_redirect": "+ Adaugă Redirect URI",
-      "redirect_note": "Must match exactly what your IdP has configured. The path is /api/auth/oidc/callback/<provider-id> under your Nutri Trace base URL.",
+      "redirect_note": "Must match exactly what your IdP has configured. The path is /api/auth/oidc/callback/<provider-id> under your Meal Time base URL.",
       "scope": "Scope",
       "token_auth": "Token Endpoint Auth Method",
       "token_auth_post": "client_secret_post (default)",
       "token_auth_basic": "client_secret_basic",
       "token_auth_none": "none (PKCE-only public client)",
       "auto_link": "Auto-Link Existing Users (Verified Email)",
-      "auto_link_desc": "When the IdP says email_verified=true and the email matches an existing NutriTrace user, link them silently on first SSO sign-in. Recommended ON for any IdP you trust to verify emails.",
+      "auto_link_desc": "When the IdP says email_verified=true and the email matches an existing Meal Time user, link them silently on first SSO sign-in. Recommended ON for any IdP you trust to verify emails.",
       "auto_register": "Auto-Register New Users",
-      "auto_register_desc": "Allow anyone with an account at this IdP to create a brand-new NutriTrace account on first sign-in. OFF = admin must invite first. Leave OFF for shared IdPs (Google, work SSO) unless you actually want blanket onboarding.",
+      "auto_register_desc": "Allow anyone with an account at this IdP to create a brand-new Meal Time account on first sign-in. OFF = admin must invite first. Leave OFF for shared IdPs (Google, work SSO) unless you actually want blanket onboarding.",
       "provider_active": "Provider Active",
       "provider_active_desc": "Inactive providers won't show on the Login page.",
       "admin_group_claim": "Admin Group Claim (Optional)",
       "admin_group_claim_ph": "groups",
       "admin_group_claim_desc": "Name of the claim that lists user groups. Common: groups.",
       "admin_group_value": "Admin Group Value (Optional)",
-      "admin_group_value_ph": "NutriTraceAdmins",
+      "admin_group_value_ph": "MealTimeAdmins",
       "admin_group_value_desc": "Dacă grupurile utilizatorului conțin această valoare, sunt setate la admin la fiecare autentificare.",
       "logo_url": "URL logo (opțional)",
       "logo_url_ph": "https://…/authentik.png",
@@ -1543,7 +1543,7 @@
       "user_mgmt_required": "Este necesară gestionarea utilizatorilor",
       "user_mgmt_required_desc": "Single Sign-On este limitat la conturile de utilizatori, deci trebuie activată mai întâi Gestionarea utilizatorilor. Configurează-o în Setări → Gestionarea utilizatorilor, apoi reveni aici.",
       "admin_only": "Doar administratori",
-      "admin_only_desc": "Doar administratorii pot configura furnizorii de identitate. Dacă ai nevoie de acest acces, cere administratorului acestei instanțe de NutriTrace să promoveze contul tău."
+      "admin_only_desc": "Doar administratorii pot configura furnizorii de identitate. Dacă ai nevoie de acest acces, cere administratorului acestei instanțe de Meal Time să promoveze contul tău."
     },
     "password_login": {
       "label": "Permite autentificare cu parolă",
@@ -1620,7 +1620,7 @@
       "change_pass_title": "Schimba Parolă",
       "pass_saved_hint": "Parola salvată. Apasă Schimbă pentru a o înlocui.",
       "from": "Adresă de trimis",
-      "from_ph": "NutriTrace <noreply@example.com>"
+      "from_ph": "Meal Time <noreply@example.com>"
     },
     "test_dialog": {
       "cancel": "Anulează",
@@ -1732,7 +1732,7 @@
       "delete_title": "Șterge acest webhook?",
       "delete_msg": "Aceasta nu poate fi anulată. Destinația va opri imediat primirea de evenimente."
     },
-    "intro": "Webhook-urile ieșitoare îți notifică un alt serviciu în momentul în care se întâmplă ceva în NutriTrace: o alimentă înregistrată, apă înregistrată, un stat corporal înregistrat sau un obiectiv nutrițional atins. Fiecare webhook trimite o cerere HTTP POST semnată către un URL pe care îl oferi.",
+    "intro": "Webhook-urile ieșitoare îți notifică un alt serviciu în momentul în care se întâmplă ceva în Meal Time: o alimentă înregistrată, apă înregistrată, un stat corporal înregistrat sau un obiectiv nutrițional atins. Fiecare webhook trimite o cerere HTTP POST semnată către un URL pe care îl oferi.",
     "disabled_notice": "Webhook-urile nu sunt activate pe acest server. Un webhook poate fi creat, dar nu va fi declanșat până când este setat WEBHOOKS_ENABLED=1.",
     "just_created": {
       "title": "Webhook creat:",
@@ -1912,7 +1912,7 @@
       "delete_local": "Șterge \"{name}\"? Aceasta nu poate fi anulată."
     },
     "share": {
-      "title": "NutriTrace Backup",
+      "title": "Meal Time Backup",
       "dialog_title": "Partajează backup"
     },
     "progress": {
@@ -2055,12 +2055,12 @@
       "no_integrations": "Nici o integrare activată",
       "no_integrations_desc": "Activează Fitbit sau Withings în <strong>Setări → Sănătate</strong> pentru a începe sincronizarea datelor de sănătate.",
       "no_device": "Nici un dispozitiv conectat",
-      "no_device_native_desc": "Conectează-te la serverul NutriTrace în <strong>Setări → Conexiune server</strong> și leagă un dispozitiv de sănătate pentru a vedea datele aici.",
+      "no_device_native_desc": "Conectează-te la serverul Meal Time în <strong>Setări → Conexiune server</strong> și leagă un dispozitiv de sănătate pentru a vedea datele aici.",
       "no_device_desc": "Leagă un dispozitiv de sănătate în <strong>Setări → Sănătate</strong> pentru a începe urmărirea datelor tale de sănătate."
     },
     "connect": {
       "fitbit_title": "Conectează Fitbit",
-      "fitbit_desc": "Autorizează NutriTrace să citească datele din Fitbit prin Google Health. Te va redirecționa la Google pentru a aproba accesul, apoi te va întoarce aici.",
+      "fitbit_desc": "Autorizează Meal Time să citească datele din Fitbit prin Google Health. Te va redirecționa la Google pentru a aproba accesul, apoi te va întoarce aici.",
       "fitbit_button": "Conectează Fitbit",
       "connecting": "Se conectează…"
     },
@@ -2255,14 +2255,14 @@
     "translations_from": "Traduceri alimentate de"
   },
   "settings_support": {
-    "lead": "NutriTrace este gratuit și va rămâne așa. Sprijinul este opțional și niciodată nu deschide ceva.",
+    "lead": "Meal Time este gratuit și va rămâne așa. Sprijinul este opțional și niciodată nu deschide ceva.",
     "other_ways": "Alte moduri de a te ajuta",
     "star": "Steauă pe GitHub",
     "star_desc": "Stelele sunt modul în care proiectele self-hosted sunt găsite.",
     "report_bug": "Raportează un defect",
     "report_bug_desc": "Un raport clar îl rezolvă pentru toată lumea care întâmpină același lucru.",
     "translate": "Ajută la traducere",
-    "translate_desc": "Fă ca NutriTrace să fie utilizabil în limba ta, pe Weblate."
+    "translate_desc": "Fă ca Meal Time să fie utilizabil în limba ta, pe Weblate."
   },
   "settings_color": {
     "saturation": "Saturare",
@@ -2392,7 +2392,7 @@
     "verifying": "Se verifică invitația…",
     "invalid_link": "Linkul de invitație este invalid sau a expirat. Solicită unul nou de la administrator.",
     "success": "Cont creat! Se redirecționează…",
-    "intro": "Te-ai fost invitat la NutriTrace. Alege un nume de utilizator și o parolă pentru a începe.",
+    "intro": "Te-ai fost invitat la Meal Time. Alege un nume de utilizator și o parolă pentru a începe.",
     "intro_with_email": "Ai fost invitat ca <strong>{email}</strong>. Alege un nume de utilizator și o parolă pentru a începe.",
     "username_label": "Nume de Utilizator *",
     "username_placeholder": "Alege un nume de utilizator",
@@ -2515,7 +2515,7 @@
     "teb355944b92d": "Navigare principală",
     "tff8b555d818f": "Actualizare disponibilă",
     "t3f9abc8733ba": "Meniu de navigare",
-    "t438871dd90c5": "Trace Every Bite — Tracker personal de nutriție",
+    "t438871dd90c5": "Mese mai simple. Zile mai bune. — Tracker personal de nutriție",
     "t0303e1824670": "fără conexiune",
     "tcac769df2c90": "docs/federation.md",
     "tada19fce1d0b": "MCP pe acest server:",
@@ -2530,7 +2530,7 @@
     "tde9ac18b6336": "Backup complet server (SQLite + încărcări) cu rulare planificată opțională. Doar pentru admin.",
     "td3d78bda3635": "Backup zip pe dispozitiv salvat în Documents/nutritrace-backups. Manual sau planificat.",
     "t63cacc403ee5": "Acțiuni ireversibile. Șterge datele logate sau resetează toate setările la valoarea implicită.",
-    "t028669e862cb": "Înlocuiește datele: adaugă în masă alimente prin listă de coduri de bare, sau restabilește un export JSON din NutriTrace.",
+    "t028669e862cb": "Înlocuiește datele: adaugă în masă alimente prin listă de coduri de bare, sau restabilește un export JSON din Meal Time.",
     "tc11d8e64a225": "Snapshot JSON portabil sau CSV al jurnalului sau a istoricului de activitate.",
     "t48ebf4b0807c": "Cum primești notificări: pop-up-uri pe dispozitiv și o opțiune pentru un serviciu de push extern.",
     "t0b9c200800ca": "Amintiri repetitive la ore definite: apă, mese, grevă, somn.",
@@ -2551,7 +2551,7 @@
     "td5c2a18af44a": "Butonul de confirmare devine activat atunci când numele de utilizator se potrivește exact.",
     "tefed8e605a54": "Sincronizează starea de sănătate cu greutatea din Body Stats",
     "t6301a2151fbd": "În plus, scrie citirile de balanță din Health Connect în greutatea zilnică din Body Stats, astfel încât obiectivul de greutate din Obiective și widgetul Body Stats din Jurnal să reflecte greutatea ta din balanță. Intrările manuale în Body Stats nu sunt suprascrise. Withings le aplică implicit, independent de acest comutator.",
-    "te049c35ec9e5": "Datele din Fitbit vor trece acum prin noua API Health a Google. NutriTrace îndepărtă în mod automat calea de API web vechi a Fitbit pe",
+    "te049c35ec9e5": "Datele din Fitbit vor trece acum prin noua API Health a Google. Meal Time îndepărtă în mod automat calea de API web vechi a Fitbit pe",
     "tff12f34a6d23": "31 mai 2026",
     "t9bcc2eca5781": "(aproximativ câte patru luni înainte de limita Google din septembrie) pentru a păstra informațiile actualizate. Conexiunea ta existentă funcționează până atunci, dar re-îlăsă prin Google Cloud acum pentru a evita o interrupție. Nu se pierd datele — graficele și istoricul rămân integri.",
     "tf2ecf8ed07e2": "✓ Sincronizat",
@@ -2820,7 +2820,7 @@
     "tde4a6d475ac6": "total în această săptămână.",
     "t30dcee57882e": "Încărcare rută…",
     "t405088641f31": "Ai tot ce ai nevoie!",
-    "tf9975a8c12e0": "Bun venit la NutriTrace. Se încarcă jurnalul tău…",
+    "tf9975a8c12e0": "Bun venit la Meal Time. Se încarcă jurnalul tău…",
     "tec5d490e7422": "Parola nu se potrivește",
     "teb54e8845602": "O să o fac mai târziu",
     "t11f027b779db": "kg, cm, °C",
@@ -2847,14 +2847,14 @@
     "t6f4ca36d2686": "Cheltuieli zilnice totale de energie · Mifflin-St Jeor + nivelul de activitate",
     "t97ffddafc94f": "% din TDEE)",
     "tea30d1c554b8": "/zi",
-    "tbc61014ee7e5": "Trace Every Bite — Tracker personal de nutriție. NutriTrace este un tracker de nutriție, binefiind și fitness, construit pentru privacitate. Datele tale sunt pe serverul tău, nu în cloud. Include jurnal de alimente, integrații pentru sănătate (Fitbit, Garmin, Withings, Health Connect), asistent AI, hărți GPS pentru exerciții, urmărire de obiective și mai multe.",
+    "tbc61014ee7e5": "Mese mai simple. Zile mai bune. — Tracker personal de nutriție. Meal Time este un tracker de nutriție, binefiind și fitness, construit pentru privacitate. Datele tale sunt pe serverul tău, nu în cloud. Include jurnal de alimente, integrații pentru sănătate (Fitbit, Garmin, Withings, Health Connect), asistent AI, hărți GPS pentru exerciții, urmărire de obiective și mai multe.",
     "td257f12fc6a7": "Self-hosted — datele tale, serverul tău",
     "t2ba85acea934": "Aplicație nativă Android cu suport offline, plus o PWA pentru orice browser",
     "te5a0412bf425": "Fără urmărire, fără reclame, fără analitici de terțe părți",
     "t4e122e39a5c2": "TraceApps",
     "t46a6fb369db4": "Weblate",
     "t42d4a5b96466": "Declarație de neresponsabilitate.",
-    "t35ad934b153b": "NutriTrace nu este software medical, de sănătate sau nutriție profesional. Nu oferă sfaturi medicale, diagnostice, tratamente sau prescrieri personalizate de nutriție. Introducerea alimentelor, urmărirea calorii și a macroelementelor, sugestiile de la Trace AI, parsarea automată a jurnalului, ieșirea cu scanarea etichetei, analiza obiectivelor, recomandările adaptive ale TDEE, scorurile de sănătate (readiness, stres, calitatea somnului) și orice rezultat analitic sunt doar pentru scopuri informative și de urmărire personală. Deciziile privind nutriția pot interacționa cu afecțiuni medicale (diabet, afecțiuni ale mesei, alergii la alimente, sarcină, alăptare, nevoi pediatrice, boalile renale sau hepatice, disfuncții metabolice) în moduri pe care aplicația nu le poate evalua. Consultă un specialist medical, un dietetician sau un nutriționist licențiat înainte de a începe un nou plan de alimentație, un obiectiv de calorii sau de a face schimbări semnificative în dieta ta. Răspunsurile de la Trace AI pot fi greșite sau incomplete; tratează-le ca un punct de pornire, nu ca înlocuire a judecății umane sau a sfatului profesional. Datele de nutriție ale alimentelor din Open Food Facts sunt curate de comunitate și pot conține inexactități. Folosește la risc propriu.",
+    "t35ad934b153b": "Meal Time nu este software medical, de sănătate sau nutriție profesional. Nu oferă sfaturi medicale, diagnostice, tratamente sau prescrieri personalizate de nutriție. Introducerea alimentelor, urmărirea calorii și a macroelementelor, sugestiile de la Trace AI, parsarea automată a jurnalului, ieșirea cu scanarea etichetei, analiza obiectivelor, recomandările adaptive ale TDEE, scorurile de sănătate (readiness, stres, calitatea somnului) și orice rezultat analitic sunt doar pentru scopuri informative și de urmărire personală. Deciziile privind nutriția pot interacționa cu afecțiuni medicale (diabet, afecțiuni ale mesei, alergii la alimente, sarcină, alăptare, nevoi pediatrice, boalile renale sau hepatice, disfuncții metabolice) în moduri pe care aplicația nu le poate evalua. Consultă un specialist medical, un dietetician sau un nutriționist licențiat înainte de a începe un nou plan de alimentație, un obiectiv de calorii sau de a face schimbări semnificative în dieta ta. Răspunsurile de la Trace AI pot fi greșite sau incomplete; tratează-le ca un punct de pornire, nu ca înlocuire a judecății umane sau a sfatului profesional. Datele de nutriție ale alimentelor din Open Food Facts sunt curate de comunitate și pot conține inexactități. Folosește la risc propriu.",
     "t574b2b771756": "Temă și culoare",
     "tb547520787cf": "Temă sistem și paleta de accent utilizată în întreaga aplicație.",
     "t3db65f8c2a7d": "Navigare",
@@ -2884,14 +2884,14 @@
     "tcdb317f966b7": "Mint pe CookTrace: Setări, API Tokens, Token Nou, marcaj",
     "t7b682157d70e": ". Copiază tokenul imediat: este afișat o singură dată.",
     "t49a9559bb3c3": "Importă toate recițele",
-    "t5b1b937bdffd": "Scurtă cheie de onboarding. Extrage toate recițele din CookTrace în catalogul tău din NutriTrace și adaugă sursa CookTrace pentru fiecare, astfel încât modificările viitoare se sincronizează prin bannerul de actualizare al reciței. Poți reexecuta în siguranță: importurile existente sunt actualizate în loc de a fi duplicate.",
+    "t5b1b937bdffd": "Scurtă cheie de onboarding. Extrage toate recițele din CookTrace în catalogul tău din Meal Time și adaugă sursa CookTrace pentru fiecare, astfel încât modificările viitoare se sincronizează prin bannerul de actualizare al reciței. Poți reexecuta în siguranță: importurile existente sunt actualizate în loc de a fi duplicate.",
     "t87ba0f15465c": "Importă toate",
     "tf636f90bbb79": "Ultima execuție:",
     "t21f75337a28c": "importat,",
     "t07c7ca8b5e6f": "actualizat,",
     "t92f08a55fb69": "skipat.",
     "te38c5bed3fa2": "Importă elemente din pantry",
-    "t957350f27bf7": "Adaugă pantry-ul din CookTrace în biblioteca alimentelor din NutriTrace. Elementele individuale și variantele sunt prezentate; păstrarea variantelor generice (de exemplu, \"Făină\" cu variantă de făină de pâine) este ignorată deoarece variantele lor conțin deja nutrienții reale. Se necesită",
+    "t957350f27bf7": "Adaugă pantry-ul din CookTrace în biblioteca alimentelor din Meal Time. Elementele individuale și variantele sunt prezentate; păstrarea variantelor generice (de exemplu, \"Făină\" cu variantă de făină de pâine) este ignorată deoarece variantele lor conțin deja nutrienții reale. Se necesită",
     "tbdb17b37197e": "domeniul pe tokenul tău din CookTrace.",
     "t2abf872aecfd": "Importă pantry",
     "ta53167b111c4": "deja în biblioteca ta (identificat prin cod de bare), păstrat fără schimbări.",
@@ -3307,9 +3307,9 @@
     "t0839305f553b": " activează afișarea detaliată a ieșirii consolei.",
     "t32aec48af03a": " · raport de crash disponibil",
     "t548c9627233b": "Copierea a eșuat. Selectează textul manual.",
-    "tb3f4f379f0a6": "Jurnalele de diagnosticare NutriTrace",
+    "tb3f4f379f0a6": "Jurnalele de diagnosticare Meal Time",
     "t2c0c50c8267d": "Fără fișier de log încă — activează jurnalele Verbose și repetă problema înainte",
-    "t6484422eefa5": "Raportul de crash NutriTrace",
+    "t6484422eefa5": "Raportul de crash Meal Time",
     "tbafda194dde3": "Calorii (kcal)",
     "tb2bd05779d3f": "Kilojoule (kJ)",
     "tb90f5065374b": "var(--success, #22c55e)",

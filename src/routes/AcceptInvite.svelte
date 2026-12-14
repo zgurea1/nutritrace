@@ -66,7 +66,7 @@
 <div class="login-page">
   <div class="login-card card">
     <div class="login-logo">
-      <img src={iconUrl('/icons/logo.png')} alt="NutriTrace" class="logo-img" />
+      <img src={iconUrl('/icons/logo.png')} alt="Meal Time" class="logo-img" />
       <h1 class="login-title">{$_('accept_invite.title')}</h1>
     </div>
 
@@ -155,7 +155,7 @@
     display: flex; flex-direction: column; align-items: center;
     gap: 6px; margin-bottom: 4px; text-align: center;
   }
-  .logo-img { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; }
+  .logo-img { width: 220px; max-width: 100%; height: auto; padding: 10px; border-radius: 12px; background: #f6faf5; object-fit: contain; }
   .login-title { font-size: 1.4rem; font-weight: 700; margin: 0; }
   .error-msg { color: var(--danger); font-size: 13px; margin: 0; }
 

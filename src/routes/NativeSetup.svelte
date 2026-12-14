@@ -160,8 +160,8 @@
   <div class="setup-inner">
     <!-- Logo / branding -->
     <div class="setup-brand">
-      <img src={iconUrl('/icons/icon-192.png')} alt="NutriTrace" class="setup-logo" />
-      <h1 class="setup-title">NutriTrace</h1>
+      <img src={iconUrl('/icons/logo.png')} alt="Meal Time" class="setup-logo" />
+
       <p class="setup-subtitle">{$_('native_setup.subtitle')}</p>
     </div>
 
@@ -316,11 +316,7 @@
     align-items: center;
     gap: 8px;
   }
-  .setup-logo {
-    width: 80px;
-    height: 80px;
-    border-radius: 20px;
-  }
+  .setup-logo { width: 220px; max-width: 100%; height: auto; padding: 10px; border-radius: 12px; background: #f6faf5; }
   .setup-title {
     font-size: 28px;
     font-weight: 700;

@@ -76,7 +76,7 @@ function createTransport(overrides) {
 
 export async function sendMail({ to, subject, html, text, attachments }) {
   const cfg = getSmtpConfig();
-  const from = cfg.smtp_from || cfg.smtp_user || 'NutriTrace <noreply@nutritrace.app>';
+  const from = cfg.smtp_from || cfg.smtp_user || 'Meal Time <noreply@nutritrace.app>';
   const transport = createTransport();
   try {
     const result = await transport.sendMail({ from, to, subject, html, text, attachments });
@@ -102,7 +102,7 @@ export async function sendMail({ to, subject, html, text, attachments }) {
  *  email was actually sent to so the UI can show it. */
 export async function testSmtp({ overrides, to, origin, recipientName } = {}) {
   const cfg = _mergedCfg(overrides);
-  const from = cfg.smtp_from || cfg.smtp_user || 'NutriTrace <noreply@nutritrace.app>';
+  const from = cfg.smtp_from || cfg.smtp_user || 'Meal Time <noreply@nutritrace.app>';
   const recipient = to || cfg.smtp_from || cfg.smtp_user;
   if (!recipient) throw new Error('No recipient. Fill in a From address (or make sure your account has an email set).');
   const transport = createTransport(overrides);
@@ -110,9 +110,9 @@ export async function testSmtp({ overrides, to, origin, recipientName } = {}) {
   await transport.sendMail({
     from,
     to: recipient,
-    subject: 'NutriTrace SMTP Test',
-    html: emailWrapper(origin || '', body, null, 'SMTP test from your NutriTrace instance'),
-    text: `Hi${recipientName ? ' ' + recipientName : ''},\n\nThis is a test email from your NutriTrace instance. If you're reading this, your SMTP settings work end-to-end. Password resets, invites, and other transactional emails will be delivered through this config.\n\nSafe to delete this email.`,
+    subject: 'Meal Time SMTP Test',
+    html: emailWrapper(origin || '', body, null, 'SMTP test from your Meal Time instance'),
+    text: `Hi${recipientName ? ' ' + recipientName : ''},\n\nThis is a test email from your Meal Time instance. If you're reading this, your SMTP settings work end-to-end. Password resets, invites, and other transactional emails will be delivered through this config.\n\nSafe to delete this email.`,
   });
   return { to: recipient };
 }
@@ -127,7 +127,7 @@ function _testEmailBody(name) {
       SMTP Test Successful
     </p>
     <p class="nt-body-txt" style="margin:0 0 16px;font-size:15px;color:#8A93A8;line-height:1.7;">
-      This is a test email from your <strong style="color:#FFFFFF;">NutriTrace</strong> instance. If you&rsquo;re reading this,
+      This is a test email from your <strong style="color:#FFFFFF;">Meal Time</strong> instance. If you&rsquo;re reading this,
       your SMTP settings work end-to-end.
     </p>
     <p class="nt-body-txt" style="margin:0 0 24px;font-size:15px;color:#8A93A8;line-height:1.7;">
@@ -202,13 +202,13 @@ ${preheader}
         <!-- Header -->
         <tr>
           <td class="nt-header" align="center" style="background-color:#0D1610;padding:36px 40px 30px;border-radius:16px 16px 0 0;border:1px solid #163324;border-bottom:none;">
-            <img src="${logoUrl}" alt="NutriTrace" width="60" height="60"
-              style="display:block;margin:0 auto 18px;border-radius:14px;" />
+            <img src="${logoUrl}" alt="Meal Time" width="220"
+              style="display:block;width:220px;max-width:100%;height:auto;margin:0 auto 18px;background:#f6faf5;padding:10px;border-radius:14px;" />
             <div style="font-family:${_FONT};font-size:26px;font-weight:700;color:#FFFFFF;letter-spacing:-0.4px;line-height:1;">
-              NutriTrace
+              Meal Time
             </div>
             <div style="font-family:${_FONT};font-size:11px;font-weight:600;color:#00C47A;letter-spacing:0.22em;text-transform:uppercase;margin-top:8px;">
-              Trace Every Bite
+              Mese mai simple. Zile mai bune.
             </div>
           </td>
         </tr>
@@ -230,7 +230,7 @@ ${preheader}
           <td class="nt-footer" style="background-color:#0D0F14;padding:22px 40px 28px;border-radius:0 0 16px 16px;border:1px solid #1A1F2E;border-top:1px solid #252D3D;">
             ${footerNote ? `<p class="nt-muted" style="margin:0 0 10px;font-family:${_FONT};font-size:12px;color:#4A5268;text-align:center;line-height:1.6;">${footerNote}</p>` : ''}
             <p class="nt-muted" style="margin:0;font-family:${_FONT};font-size:11px;color:#323850;text-align:center;">
-              &copy; ${year} NutriTrace &nbsp;&middot;&nbsp; Self-hosted &nbsp;&middot;&nbsp; Your data, your rules
+              &copy; ${year} Meal Time &nbsp;&middot;&nbsp; Self-hosted &nbsp;&middot;&nbsp; Your data, your rules
             </p>
           </td>
         </tr>
@@ -275,7 +275,7 @@ function fallbackUrl(url) {
 export async function sendPasswordReset(email, resetUrl, locale='en') {
   const content = passwordResetEmail(resetUrl, locale);
   const logo = [new URL('./dist/icons/logo-email.png', import.meta.url), new URL('../public/icons/logo-email.png', import.meta.url)].find(file => existsSync(file));
-  await sendMail({ to: email, ...content, attachments: logo ? [{ filename: 'nutritrace.png', content: readFileSync(logo), contentType: 'image/png', cid: 'nutritrace-reset-logo' }] : undefined });
+  await sendMail({ to: email, ...content, attachments: logo ? [{ filename: 'mealtime.png', content: readFileSync(logo), contentType: 'image/png', cid: 'mealtime-reset-logo' }] : undefined });
 }
 
 export async function sendInvite(email, inviteUrl, inviterName) {
@@ -290,7 +290,7 @@ export async function sendInvite(email, inviteUrl, inviterName) {
       You&rsquo;re Invited
     </p>
     <p class="nt-body-txt" style="margin:0 0 16px;font-size:15px;color:#8A93A8;line-height:1.7;">
-      ${sender} <strong style="color:#FFFFFF;">NutriTrace</strong> &mdash; a personal nutrition
+      ${sender} <strong style="color:#FFFFFF;">Meal Time</strong> &mdash; a personal nutrition
       tracker built for privacy, where your data lives on your own server and nowhere else.
     </p>
     <p class="nt-body-txt" style="margin:0 0 32px;font-size:15px;color:#8A93A8;line-height:1.7;">
@@ -305,9 +305,9 @@ export async function sendInvite(email, inviteUrl, inviterName) {
 
   await sendMail({
     to: email,
-    subject: `You've been invited to NutriTrace`,
-    html: emailWrapper(origin, body, null, `${_escapeHtml(inviterName || 'Someone')} invited you to NutriTrace — accept within 7 days.`),
-    text: `${inviterName ? inviterName + ' has invited you' : "You've been invited"} to join NutriTrace.\n\nAccept your invitation:\n${inviteUrl}\n\nThis invite expires in 7 days.`,
+    subject: `You've been invited to Meal Time`,
+    html: emailWrapper(origin, body, null, `${_escapeHtml(inviterName || 'Someone')} invited you to Meal Time — accept within 7 days.`),
+    text: `${inviterName ? inviterName + ' has invited you' : "You've been invited"} to join Meal Time.\n\nAccept your invitation:\n${inviteUrl}\n\nThis invite expires in 7 days.`,
   });
 }
 
@@ -328,7 +328,7 @@ export async function sendFoodShared(email, foodName, sharerName, viewUrl) {
     </p>
     <p class="nt-body-txt" style="margin:0 0 16px;font-size:15px;color:#8A93A8;line-height:1.7;">
       <strong style="color:#FFFFFF;">${safeFood}</strong> just landed in your "From Others" tab
-      on <strong style="color:#FFFFFF;">NutriTrace</strong>. Open it to view the nutrition,
+      on <strong style="color:#FFFFFF;">Meal Time</strong>. Open it to view the nutrition,
       log it to your diary, or copy it into your own library.
     </p>
     ${ctaButton(viewUrl, 'View Food')}
@@ -337,8 +337,8 @@ export async function sendFoodShared(email, foodName, sharerName, viewUrl) {
   await sendMail({
     to: email,
     subject: 'Someone shared a food with you',
-    html: emailWrapper(origin, body, null, `${safeSharer} shared "${safeFood}" with you on NutriTrace.`),
-    text: `${sharerText} shared "${foodText}" with you on NutriTrace.\n\nOpen it: ${viewUrl}`,
+    html: emailWrapper(origin, body, null, `${safeSharer} shared "${safeFood}" with you on Meal Time.`),
+    text: `${sharerText} shared "${foodText}" with you on Meal Time.\n\nOpen it: ${viewUrl}`,
   });
 }
 
@@ -359,7 +359,7 @@ export async function sendMealShared(email, mealName, sharerName, viewUrl) {
     </p>
     <p class="nt-body-txt" style="margin:0 0 16px;font-size:15px;color:#8A93A8;line-height:1.7;">
       <strong style="color:#FFFFFF;">${safeMeal}</strong> just landed in your "From Others" tab
-      on <strong style="color:#FFFFFF;">NutriTrace</strong>. Open it to view the ingredients
+      on <strong style="color:#FFFFFF;">Meal Time</strong>. Open it to view the ingredients
       and nutrition, log it to your diary, or copy it into your own library.
     </p>
     ${ctaButton(viewUrl, 'View Meal')}
@@ -368,8 +368,8 @@ export async function sendMealShared(email, mealName, sharerName, viewUrl) {
   await sendMail({
     to: email,
     subject: 'Someone shared a meal with you',
-    html: emailWrapper(origin, body, null, `${safeSharer} shared "${safeMeal}" with you on NutriTrace.`),
-    text: `${sharerText} shared "${mealText}" with you on NutriTrace.\n\nOpen it: ${viewUrl}`,
+    html: emailWrapper(origin, body, null, `${safeSharer} shared "${safeMeal}" with you on Meal Time.`),
+    text: `${sharerText} shared "${mealText}" with you on Meal Time.\n\nOpen it: ${viewUrl}`,
   });
 }
 
@@ -574,8 +574,8 @@ export async function sendWeeklySummaryEmail(userId, origin) {
 
     await sendMail({
       to: toEmail,
-      subject: `NutriTrace Weekly Summary — ${weekRange}`,
-      html: emailWrapper(origin, body, 'To stop receiving these emails, turn off Weekly Summary in Settings &rarr; Notifications.', `Your NutriTrace week: ${_dispAvgCal != null ? _dispAvgCal + ' avg ' + _eUnit : ''}${avgSteps ? ', ' + avgSteps + ' avg steps' : ''}`),
+      subject: `Meal Time Weekly Summary — ${weekRange}`,
+      html: emailWrapper(origin, body, 'To stop receiving these emails, turn off Weekly Summary in Settings &rarr; Notifications.', `Your Meal Time week: ${_dispAvgCal != null ? _dispAvgCal + ' avg ' + _eUnit : ''}${avgSteps ? ', ' + avgSteps + ' avg steps' : ''}`),
       text: `Weekly Summary (${weekRange})\n\n` +
         (_dispAvgCal != null ? `Avg ${_isKj ? 'energy' : 'calories'}: ${_dispAvgCal} ${_eUnit}\n` : '') +
         (avgProt  ? `Avg protein: ${avgProt}g\n` : '') +

@@ -8,7 +8,7 @@ test('Romanian reset email preserves its trusted URL and uses an embedded logo',
   assert.match(mail.html,/<html lang="ro">/);
   assert.ok(mail.html.includes('href="'+url+'"'));
   assert.ok(mail.text.includes(url));
-  assert.match(mail.html,/src="cid:nutritrace-reset-logo"/);
+  assert.match(mail.html,/src="cid:mealtime-reset-logo"/);
   assert.doesNotMatch(mail.html,/<img[^>]+src="https?:/);
 });
 test('Reset template escapes link attributes, rejects non-web URLs and falls back safely', () => {

@@ -1,6 +1,6 @@
 /**
  * Adds a correlation ID to browser/WebView requests sent to the configured
- * NutriTrace server. In verbose diagnostic mode, app and server logs can then
+ * Meal Time server. In verbose diagnostic mode, app and server logs can then
  * be matched by request_id without logging query strings or request bodies.
  */
 

@@ -45,9 +45,9 @@ export async function sendWebhookRequest(url, envelope, signature, deliveryId, e
       signal: controller.signal,
       headers: {
         'Content-Type': 'application/json',
-        'X-NutriTrace-Signature': `sha256=${signature}`,
-        'X-NutriTrace-Event': event,
-        'X-NutriTrace-Delivery': deliveryId,
+        'X-Meal Time-Signature': `sha256=${signature}`,
+        'X-Meal Time-Event': event,
+        'X-Meal Time-Delivery': deliveryId,
       },
       body: envelope,
     });

@@ -579,7 +579,7 @@
 
     // Env-lock state for AI / SMTP / OIDC. Fetched globally so the Trace
     // FAB knows about env-set AI_ENABLED without waiting for Settings to
-    // load. Mirrors NutriTrace #36. Signed out it would only be refused;
+    // load. Mirrors Meal Time #36. Signed out it would only be refused;
     // signing in loads it (see _wasNeedsLogin below).
     if (!($userMgmtActive && !$currentUser)) loadEnvLocks();
 

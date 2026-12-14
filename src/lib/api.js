@@ -152,7 +152,7 @@ function _isOffSuccess(data) {
   return !!data.product;
 }
 
-// OFF nutriment keys behind each NutriTrace nutrient, with the factor that
+// OFF nutriment keys behind each Meal Time nutrient, with the factor that
 // turns OFF's unit into ours (g to mg is 1000, g to mcg 1000000). Calories
 // are handled separately (kcal, or kJ / 4.184).
 const _OFF_NUTRIENTS = [
@@ -851,7 +851,7 @@ const USDA = {
   }
 };
 
-// ── NutriTrace Server API ──────────────────────────────────────────────────
+// ── Meal Time Server API ──────────────────────────────────────────────────
 
 // In native standalone mode (Capacitor + no server URL), requests are served
 // from the local SQLite database via NtApiNative. In all other cases (web PWA,

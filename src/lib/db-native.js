@@ -2,7 +2,7 @@
  * db-native.js — SQLite database layer for the Capacitor native app.
  *
  * Uses @capacitor-community/sqlite to provide a local SQLite database that
- * mirrors the NutriTrace server schema. All data in standalone mode lives here.
+ * mirrors the Meal Time server schema. All data in standalone mode lives here.
  *
  * The local user_id is always 1 (single-user standalone mode).
  */

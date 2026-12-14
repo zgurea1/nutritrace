@@ -105,8 +105,8 @@ export default defineConfig({
         ]
       },
       manifest: {
-        name: 'NutriTrace',
-        short_name: 'NutriTrace',
+        name: 'Meal Time',
+        short_name: 'Meal Time',
         description: 'Trace Every Bite — Personal Nutrition Tracker',
         theme_color: '#0A0B0F',
         background_color: '#0A0B0F',

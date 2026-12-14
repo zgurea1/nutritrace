@@ -242,7 +242,7 @@
     "use_locally": "Uso Local",
     "use_locally_desc": "Todas as informações permanecerão nesse aparelho. Funcionando off-line, sem a necessidade de um servidor. Você pode se conectar a um servidor depois pelas configurações.",
     "connect_to_server": "Conectado ao Servidor",
-    "connect_to_server_desc": "Sincronizado com seu Servidor NutriTrace. Suas informações estarão disponíveis em todos os seus dispositivos e na pagina web.",
+    "connect_to_server_desc": "Sincronizado com seu Servidor Meal Time. Suas informações estarão disponíveis em todos os seus dispositivos e na pagina web.",
     "server_url": "URL do Servidor",
     "server_url_placeholder": "https://nutritrace.example.com",
     "back": "Voltar",
@@ -289,7 +289,7 @@
       "finish": "Concluído"
     },
     "welcome": {
-      "title": "Bem-Vindo ao NutriTrace"
+      "title": "Bem-Vindo ao Meal Time"
     },
     "name": {
       "placeholder": "Seu nome (Opcional)"

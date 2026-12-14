@@ -1,5 +1,5 @@
 /**
- * notifications.js — Local notification scheduling for NutriTrace
+ * notifications.js — Local notification scheduling for Meal Time
  *
  * Handles water reminders, meal reminders, and goal celebrations.
  * Uses @capacitor/local-notifications on native, Notification API on PWA.
@@ -36,8 +36,8 @@ async function _ensureChannel() {
   try {
     await LN.createChannel({
       id: 'nutritrace',
-      name: 'NutriTrace',
-      description: 'NutriTrace notifications',
+      name: 'Meal Time',
+      description: 'Meal Time notifications',
       importance: 4, // HIGH
       visibility: 1, // PUBLIC
       sound: 'default',
@@ -511,7 +511,7 @@ export async function sendGotify(url, token, title, message, priority = 5) {
 /** Test Gotify connection */
 export async function testGotify(url, token) {
   try {
-    await sendGotify(url, token, 'NutriTrace', 'Test notification — Gotify is connected!', 5);
+    await sendGotify(url, token, 'Meal Time', 'Test notification — Gotify is connected!', 5);
     return true;
   } catch {
     return false;
@@ -587,7 +587,7 @@ export async function showUpdateNotification(latest) {
       notifications: [{
         id: UPDATE_NOTIFICATION_ID,
         channelId: 'nutritrace-updates',
-        title: 'NutriTrace update available',
+        title: 'Meal Time update available',
         body: `${latest.version} is ready. Tap to install.`,
         // Extras ride along so the tap handler knows which version to
         // install without re-fetching from GitHub.

@@ -267,7 +267,7 @@
     // Confirm before an ambient long-running job: users with 100+ recipes
     // won't want this to kick off from a stray tap.
     const proceed = window.confirm(
-      'Import every recipe from CookTrace into your NutriTrace recipes catalog?\n\nRe-runs update existing imports in place. Any recipe you have edited on NT will still be updated with the CookTrace copy.'
+      'Import every recipe from CookTrace into your Meal Time recipes catalog?\n\nRe-runs update existing imports in place. Any recipe you have edited on NT will still be updated with the CookTrace copy.'
     );
     if (!proceed) return;
     ctBulkBusy = true;
@@ -387,7 +387,7 @@
       return;
     }
     const proceed = window.confirm(
-      "Import CookTrace pantry items into your NutriTrace foods library?\n\nStandalone items and variants come across. Generic parents (like 'Flour' with a Bread-flour variant) are skipped: their children carry the real nutrition. Safe to re-run."
+      "Import CookTrace pantry items into your Meal Time foods library?\n\nStandalone items and variants come across. Generic parents (like 'Flour' with a Bread-flour variant) are skipped: their children carry the real nutrition. Safe to re-run."
     );
     if (!proceed) return;
     ctPantryBulkBusy = true;
@@ -608,7 +608,7 @@
            (envLocks.off_local === true), and only to admin users so
            non-admin household members don't see it. Share-alike
            obligations flow to the operator serving other users, not
-           to NutriTrace itself. See LICENSES.md in the repo root. -->
+           to Meal Time itself. See LICENSES.md in the repo root. -->
       {#if $currentUser?.role === 'admin'}
         <div style="padding:12px 16px;display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,#3b82f6 6%,transparent);border-left:3px solid #3b82f6">
           <span class="material-symbols-rounded" style="font-size:18px;color:#3b82f6;flex-shrink:0;margin-top:2px">info</span>

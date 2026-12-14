@@ -36,7 +36,7 @@ import { DB } from './db.js';
 
 const GH_OWNER = 'TraceApps';
 const GH_REPO  = 'nutritrace';
-const APP_NAME = 'NutriTrace';
+const APP_NAME = 'Meal Time';
 const CACHE_KEY_LAST_CHECK   = 'wl_updates_last_check';   // ISO string
 const CACHE_KEY_LATEST       = 'wl_updates_latest';       // JSON blob
 const CACHE_KEY_SKIP_VERSION = 'wl_updates_skip_version'; // version string user chose to skip

@@ -102,7 +102,7 @@ function _buildHeader() {
   } catch {}
   const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
   const lines = [
-    `NutriTrace ${_appVersion} · ${mode} · ${new Date().toISOString()}`,
+    `Meal Time ${_appVersion} · ${mode} · ${new Date().toISOString()}`,
   ];
   if (server) lines.push(`Server: ${server}`);
   if (ua) lines.push(`User agent: ${ua}`);

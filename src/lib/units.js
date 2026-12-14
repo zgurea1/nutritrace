@@ -1,5 +1,5 @@
 /**
- * units.js — small NutriTrace unit catalog.
+ * units.js — small Meal Time unit catalog.
  *
  * Stored value is the short abbreviation ("g", "tsp", etc). The
  * <UnitPicker> shows full name + abbr in the popover. Anything not

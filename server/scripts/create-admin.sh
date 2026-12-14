@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run from an authorized NutriTrace server terminal with DB_PATH set.
+# Run from an authorized Meal Time server terminal with DB_PATH set.
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
@@ -47,7 +47,7 @@ try {
   const hash = bcrypt.hashSync(password, 12);
   const createAdmin = db.transaction(() => {
     if (!db.prepare("SELECT 1 FROM users LIMIT 1").get()) {
-      throw new Error("Instanța nu are conturi. Creează primul administrator din configurarea NutriTrace.");
+      throw new Error("Instanța nu are conturi. Creează primul administrator din configurarea Meal Time.");
     }
     if (db.prepare("SELECT id FROM users WHERE lower(username) = ?").get(username)) {
       throw new Error("Numele există deja.");

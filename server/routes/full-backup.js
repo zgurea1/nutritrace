@@ -169,7 +169,7 @@ export async function runScheduledBackup() {
       if (adminRow) {
         const { pushNotify } = await import('../lib/push-notify.js');
         await pushNotify(adminRow.id, 'notifBackupFailed',
-          '🛟 NutriTrace backup failed',
+          '🛟 Meal Time backup failed',
           `Scheduled backup error: ${e.message || 'unknown'}`,
           7);
       }

@@ -78,7 +78,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 validateRequestLoggingConfig();
 
 // ── Reverse-proxy / subpath support ───────────────────────────────────────
-// BASE_URL lets users mount NutriTrace at a path other than root, e.g. for
+// BASE_URL lets users mount Meal Time at a path other than root, e.g. for
 // `https://example.com/nutritrace/` set BASE_URL=/nutritrace. Empty string
 // (default) keeps current root-mounted behavior — no migration needed for
 // existing installs.
@@ -446,7 +446,7 @@ process.on('uncaughtException', (err) => {
 app.listen(PORT, async () => {
   try { if (ensureLibrary().ready) logger.info('[mealtime] private notebook ready'); }
   catch { logger.error('[mealtime] private notebook initialization failed; check private bundle and owner configuration'); }
-  logger.info(`NutriTrace ${APP_VERSION} running on port ${PORT}`);
+  logger.info(`Meal Time ${APP_VERSION} running on port ${PORT}`);
 
   // One-time repair for instances that enabled user management on a build
   // where the handover was incomplete (TraceApps/docs#2). No-op once clean.

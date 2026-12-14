@@ -1,5 +1,5 @@
 /**
- * db.js - IndexedDB abstraction layer for NutriTrace
+ * db.js - IndexedDB abstraction layer for Meal Time
  */
 import { settingPrefix } from './setting-key.js';
 import { foldText } from './search-text.js';

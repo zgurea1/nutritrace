@@ -1,4 +1,4 @@
-// One-time transfer run by the operator from inside the NutriTrace server.
+// One-time transfer run by the operator from inside the Meal Time server.
 import { parseArgs } from 'node:util';
 import Database from 'better-sqlite3';
 
@@ -13,7 +13,7 @@ try {
   if (!from || !to || from === to) {
     throw new Error('Usage: node scripts/transfer-mealtime.js --from USER --to USER [--apply]');
   }
-  if (!process.env.DB_PATH) throw new Error('Set DB_PATH to the existing NutriTrace database.');
+  if (!process.env.DB_PATH) throw new Error('Set DB_PATH to the existing Meal Time database.');
 
   const db = new Database(process.env.DB_PATH, { fileMustExist: true, readonly: !values.apply });
   try {

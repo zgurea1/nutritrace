@@ -291,7 +291,7 @@
   async function _unlinkCtSource() {
     if (!meal?.source_app) return;
     const proceed = window.confirm(
-      "Unlink this recipe from CookTrace?\n\nThe recipe stays in NutriTrace but stops trying to sync with CookTrace. You can safely delete the CookTrace copy after unlinking."
+      "Unlink this recipe from CookTrace?\n\nThe recipe stays in Meal Time but stops trying to sync with CookTrace. You can safely delete the CookTrace copy after unlinking."
     );
     if (!proceed) return;
     meal = { ...meal, source_app: null, source_external_id: null, source_url: null };
@@ -306,7 +306,7 @@
   async function _deleteCtLinkedMeal() {
     if (!meal?.id) return;
     const proceed = window.confirm(
-      "Delete this recipe from NutriTrace?\n\nThis removes the local copy. Any diary entries referencing it stay logged with their captured nutrition."
+      "Delete this recipe from Meal Time?\n\nThis removes the local copy. Any diary entries referencing it stay logged with their captured nutrition."
     );
     if (!proceed) return;
     try {
