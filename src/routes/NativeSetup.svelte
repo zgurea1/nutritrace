@@ -160,7 +160,7 @@
   <div class="setup-inner">
     <!-- Logo / branding -->
     <div class="setup-brand">
-      <img src={iconUrl('/icons/logo.png')} alt="Meal Time" class="setup-logo" />
+      <img src={iconUrl('/icons/logo.png')} alt="Meal Time" class="setup-logo mealtime-logo" />
 
       <p class="setup-subtitle">{$_('native_setup.subtitle')}</p>
     </div>
@@ -316,7 +316,7 @@
     align-items: center;
     gap: 8px;
   }
-  .setup-logo { width: 220px; max-width: 100%; height: auto; padding: 10px; border-radius: 12px; background: #f6faf5; }
+  .setup-logo { width: 220px; max-width: 100%; height: auto; padding: 10px; border-radius: 12px; background: transparent; }
   .setup-title {
     font-size: 28px;
     font-weight: 700;

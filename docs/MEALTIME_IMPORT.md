@@ -163,3 +163,6 @@ Replaced the displayed NutriTrace name with Meal Time across all locale catalogu
 Compatibility: storage/database filenames, cookie/cache keys, package IDs, OAuth/deep-link schemes, API protocol identifiers and upstream source/license links deliberately retain their established technical values; these are not application display names. No migration or original Meal Time changes. Android artwork is prepared in source; installing an updated native binary is required to change launcher branding. Existing installed PWAs can require reinstallation for the OS-managed home icon/name.
 
 Validation: Vite/PWA build, i18n catalogue check, 2 reset-template tests, 23 SMTP/email/public-origin tests and 19 MealTime browser/import/access/diary tests passed. Visually inspected 390px reset-email preview with embedded owner wordmark. Android binary/device runtime and all email clients are not tested. Upstream copyright/license notices remain intact.
+
+
+14 December 2026 — Dark-theme wordmarks now use transparent backing and CSS inversion with hue preservation; light theme keeps the original artwork. Shared `.mealtime-logo` styling covers login, recovery, invitations, native setup, sidebar and About. Light email templates and OS launcher assets remain unchanged.

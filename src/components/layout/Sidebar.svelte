@@ -123,7 +123,7 @@
   >
     <!-- App branding -->
     <div class="sidebar-brand" style="flex-wrap:wrap">
-      <img class="brand-icon" src={iconUrl('/icons/logo.png')} alt="Meal Time" />
+      <img class="brand-icon mealtime-logo" src={iconUrl('/icons/logo.png')} alt="Meal Time" />
       <div class="brand-text">
 
         <span class="brand-tagline">{$uiLocaleText("ui_text.t438871dd90c5")}</span>
@@ -226,7 +226,7 @@
     gap: 14px;
     padding: 20px 20px 16px;
   }
-  .brand-icon { width: 160px; max-width: 100%; height: auto; padding: 8px; border-radius: 10px; background: #f6faf5; object-fit: contain; }
+  .brand-icon { width: 160px; max-width: 100%; height: auto; padding: 8px; border-radius: 10px; background: transparent; object-fit: contain; }
   .brand-text { display: flex; flex-direction: column; gap: 2px; }
   .brand-name {
     font-size: 20px;

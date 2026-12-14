@@ -410,3 +410,7 @@ body.barcode-scanner-active {
 body.barcode-scanner-active > *:not(.native-scanner-overlay) {
   visibility: hidden !important;
 }
+
+/* Original transparent wordmark: inverted on the default dark theme. */
+.mealtime-logo { filter: invert(1) hue-rotate(180deg); }
+:root[data-theme="light"] .mealtime-logo { filter: none; }
