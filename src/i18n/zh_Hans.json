@@ -114,6 +114,9 @@
       "theme": "主题",
       "accent_color": "强调色",
       "navigation_style": "导航样式"
+    },
+    "foods": {
+      "section": "饮食"
     }
   },
   "recipe_tabs": {

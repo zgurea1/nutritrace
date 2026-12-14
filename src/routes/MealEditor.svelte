@@ -1311,7 +1311,7 @@
     <div class="card editor-card">
       <div style="display:flex;align-items:center;justify-content:space-between">
         <div class="editor-card-title">
-          {isRecipe ? $_("settings.foods.section") : $_("ui_text.t7c6426b2681b")}
+          {isRecipe ? $_("recipe_tabs.foods") : $_("ui_text.t7c6426b2681b")}
           {#if meal.items.length > 0}
             {@const _hdrEnergy = Nutrition.displayEnergy(totals.calories || 0, $energyUnit)}
             <span style="font-weight:400;color:var(--accent)">

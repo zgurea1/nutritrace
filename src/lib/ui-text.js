@@ -1,7 +1,7 @@
 // Translate built-in presentation labels; leave unknown/user-defined text intact.
 const keys = {
   "Diary": "settings.diary.section",
-  "Foods": "settings.foods.section",
+  "Foods": "recipe_tabs.foods",
   "Wellness": "goals_page.sections.wellness",
   "Statistics": "settings.statistics.section",
   "Goals": "routes.goals.title",

@@ -161,6 +161,9 @@
     },
     "authentication": {
       "section": "Autenticação"
+    },
+    "foods": {
+      "section": "Alimentação"
     }
   },
   "updates": {

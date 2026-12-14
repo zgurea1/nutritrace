@@ -6,6 +6,9 @@
   "settings": {
     "users": {
       "copy_link": "Skopiuj Link"
+    },
+    "foods": {
+      "section": "Odżywianie"
     }
   },
   "routes": {

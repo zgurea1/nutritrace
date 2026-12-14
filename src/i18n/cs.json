@@ -24,5 +24,10 @@
     "mic": "Snídaně",
     "pranz": "Oběd",
     "cina": "Večeře"
+  },
+  "settings": {
+    "foods": {
+      "section": "Výživa"
+    }
   }
 }

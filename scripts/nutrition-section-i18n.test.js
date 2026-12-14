@@ -6,6 +6,7 @@ test('nutrition navigation and page headings agree while the food tab stays dist
   for (const [name, locale] of Object.entries(locales)) {
     assert.ok(locale.nav.foods, name);
     assert.equal(locale.routes.foods.title, locale.nav.foods, name);
+    assert.equal(locale.settings.foods.section, locale.nav.foods, name);
     assert.ok(locale.recipe_tabs.foods, name);
     assert.notEqual(locale.recipe_tabs.foods, locale.nav.foods, name);
   }
