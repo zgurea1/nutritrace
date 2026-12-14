@@ -5,8 +5,8 @@ const SAFE_METHODS  = new Set(['GET', 'HEAD', 'OPTIONS']);
 // Wellness OAuth callbacks are exempt because OAuth providers redirect users back to us
 // via a top-level navigation that can't carry our CSRF header — those endpoints validate
 // their own state token (CSRF-equivalent) via the oauth_state DB table.
-const SKIP_PREFIXES = ['/api/auth/'];
-const SKIP_SUFFIXES = ['/callback'];
+const PUBLIC_AUTH = new Set(['/api/auth/login', '/api/auth/forgot-password', '/api/auth/reset-password', '/api/auth/accept-invite', '/api/auth/recover']);
+const OAUTH_CALLBACK = /^\/api\/(?:auth\/oidc|wellness\/(?:fitbit|google-health|withings|garmin))\/callback(?:\/[^/]+)?$/;
 const BEARER_ONLY = ['/api/v1', '/api/mcp'];
 
 /**
@@ -16,15 +16,15 @@ const BEARER_ONLY = ['/api/v1', '/api/mcp'];
  * - Requests signed in by our bearer token are CSRF-safe (attacker can't set headers via HTML form/img).
  *   A cookie session is checked even when the request also carries someone else's bearer.
  * - Single-user mode has no auth cookies, so CSRF isn't relevant.
- * - Old JWTs without a csrf field are let through for a seamless migration window.
- *   New sessions (issued after this change) are fully protected.
+ * - Legacy sessions must reauthenticate; there is no indefinite CSRF bypass.
  */
 export function csrfProtect(req, res, next) {
   if (SAFE_METHODS.has(req.method)) return next();
-  if (SKIP_PREFIXES.some(p => req.path.startsWith(p))) return next();
+  if (PUBLIC_AUTH.has(req.path)) return next();
+  if (req.path === '/api/auth/register' && !userMgmtActive()) return next();
   // Allow OAuth callback paths (e.g. /api/wellness/fitbit/callback) — they validate
   // their own state tokens, and the cross-origin redirect can't carry our CSRF header.
-  if (SKIP_SUFFIXES.some(s => req.path.endsWith(s))) return next();
+  if (OAUTH_CALLBACK.test(req.path)) return next();
   if (!userMgmtActive()) return next();                         // single-user mode
   // Signed in by our bearer token: CSRF-safe (a page can't set the header).
   // A session from the cookie is checked even when the request carries
@@ -33,7 +33,8 @@ export function csrfProtect(req, res, next) {
   // The API (/api/v1, /api/mcp) signs in by its own API token only, never
   // the cookie, and its clients send no CSRF token.
   if (BEARER_ONLY.some(p => req.path === p || req.path.startsWith(p + '/')) && req.headers.authorization?.startsWith('Bearer ')) return next();
-  if (!req.user?.csrf) return next();                           // old token — skip for now
+  if (!req.user) return next(); // requireAuth will reject unauthenticated writes.
+  if (!req.user.csrf) return res.status(403).json({ error: 'Sign in again to refresh this session' });
 
   const header = req.headers['x-csrf-token'];
   if (!header || header !== req.user.csrf) {

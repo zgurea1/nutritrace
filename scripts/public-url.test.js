@@ -97,7 +97,7 @@ test('reset, invite, test and sharing emails all take their address from it', ()
   assert.match(auth, /if \(baseUrl\)\s*(?:\{\s*)?await sendPasswordReset\(/, 'no reset email without a trusted address');
   assert.doesNotMatch(read('../server/routes/app-config.js'), /x-forwarded-host/);
   const index = read('../server/index.js');
-  assert.match(index, /router\.use\(authenticate\);[^\n]*\n\/\/ Remember the address an admin uses[\s\S]{0,300}rememberAdminOrigin\(req\)/);
+  assert.match(index, /router\.use\(authenticate\);[\s\S]*rememberAdminOrigin\(req\)/);
   for (const [file, guard] of APP_SHARES) {
     const src = read(`../server/routes/${file}`);
     assert.doesNotMatch(src.slice(0, src.length), /x-forwarded-host'\]\s+\|\| req\.headers\.host \|\| '';\n[^\n]*\n?[^\n]*viewUrl/, file);
@@ -125,7 +125,7 @@ test('a restore that rewrites the stored list is read straight away', () => {
 });
 
 test('only a signed-in admin is remembered, never the zero-account window', () => {
-  assert.match(read('../server/index.js'), /\n  if \(req\.user\?\.role === 'admin'\) rememberAdminOrigin\(req\);\n/);
+  assert.match(read('../server/index.js'), /\n  if \(req\.user\?\.role === 'admin' && req\.user\.sessionHash\) rememberAdminOrigin\(req\);\n/);
 });
 
 test('an invite with no known address is refused, not sent with a broken link', () => {

@@ -5,17 +5,20 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import db from '../db.js';
 import { wrap, logger } from '../logger.js';
-import { signToken, sessionMaxAge, userMgmtActive, requireAuth, requireAdmin } from '../middleware/auth.js';
+import { signToken, sessionMaxAge, revokeSession, signImageTicket, userMgmtActive, requireAuth, requireAdmin } from '../middleware/auth.js';
 import { listProviders as oidcListProviders, publicProvider as oidcPublicProvider, isPasswordLoginEnabled, listUserLinks } from '../lib/oidc.js';
 import { sendPasswordReset, sendInvite, isEmailConfigured } from '../email.js';
 import { estimate as estimatePasswordStrength, STRONG_MIN_SCORE } from '../lib/password-strength.js';
 import { claimAnonymousData, purgeUnreferencedUserData, purgeUserRows } from '../lib/claim-anonymous-data.js';
+import { makeRateLimiter } from '../middleware/rate-limit.js';
 import { ownerOrOptIn } from '../lib/outbound-policy.js';
 
 const router = Router();
+const anonymousAuthLimit = makeRateLimiter({ max: 10, windowMs: 15 * 60 * 1000, label: 'public-auth' });
+const publicAuthLimit = (req,res,next) => req.user ? next() : anonymousAuthLimit(req,res,next);
 
 function validatePassword(pw, userInputs = []) {
-  if (!pw || pw.length < 8) return 'Password must be at least 8 characters';
+  if (typeof pw !== 'string' || pw.length < 8 || pw.length > 1024) return 'Password must be at least 8 characters';
   if (!/[a-z]/.test(pw)) return 'Password must include a lowercase letter';
   if (!/[A-Z]/.test(pw)) return 'Password must include an uppercase letter';
   if (!/[0-9]/.test(pw)) return 'Password must include a number';
@@ -81,7 +84,7 @@ if (_insecureCookies) {
 const COOKIE_OPTS = {
   httpOnly: true,
   sameSite: 'lax',
-  maxAge:   30 * 24 * 60 * 60 * 1000, // 30 days
+  get maxAge() { return sessionMaxAge(); },
   secure:   !_insecureCookies,
 };
 
@@ -169,7 +172,7 @@ router.get('/me', wrap((req, res) => {
   const features = {};
   if (!req.user) return res.json({ user: null, csrf: null, features });
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
-  res.json({ user: user ? safeUser(user) : null, csrf: req.user.csrf || null, features });
+  res.json({ user: user ? safeUser(user) : null, csrf: req.user.csrf || null, image_token: signImageTicket(req.user), features });
 }));
 
 // ── Login ──────────────────────────────────────────────────────────────────
@@ -194,12 +197,14 @@ router.post('/login', rateLimitLogin, wrap((req, res) => {
 
 // ── Logout ─────────────────────────────────────────────────────────────────
 router.post('/logout', (req, res) => {
+  const token = req.authVia === 'bearer' ? req.headers.authorization?.slice(7) : req.cookies?.nt_token;
+  revokeSession(token);
   res.clearCookie('nt_token');
   res.json({ ok: true });
 });
 
 // ── Register (admin only, or first user = auto-admin) ─────────────────────
-router.post('/register', wrap((req, res) => {
+router.post('/register', publicAuthLimit, wrap((req, res) => {
   const isFirst = !userMgmtActive();
 
   // Only first registration is open; subsequent require admin JWT
@@ -405,9 +410,10 @@ router.delete('/management', requireAuth, requireAdmin, wrap((req, res) => {
 // ── Lockout recovery: disable user management without credentials ──────────
 // Requires RECOVERY_TOKEN env var to prevent unauthenticated account wipes.
 router.post('/recover', rateLimitLogin, wrap((req, res) => {
+  if (process.env.NODE_ENV === 'production' && process.env.ENABLE_WEB_RECOVERY !== '1') return res.status(404).json({ error: 'Not found' });
   if (req.user) return res.status(400).json({ error: 'You are already signed in. Use Settings to disable user management.' });
   const token = process.env.RECOVERY_TOKEN;
-  if (!token) return res.status(503).json({ error: 'Recovery not available. Set RECOVERY_TOKEN environment variable.' });
+  if (!token || (process.env.NODE_ENV === 'production' && token.length < 32)) return res.status(503).json({ error: 'Recovery not available. Set RECOVERY_TOKEN environment variable.' });
   // Constant-time comparison to defeat timing-attack guesses against the token.
   const provided = req.body?.token || '';
   const a = Buffer.from(token, 'utf8');
@@ -426,6 +432,14 @@ router.post('/recover', rateLimitLogin, wrap((req, res) => {
   res.clearCookie('nt_token');
   res.json({ ok: true });
 }));
+
+const resetDigest = token => 'sha256:' + crypto.createHash('sha256').update(String(token)).digest('hex');
+// Idempotent upgrade: old emailed links remain usable; DB no longer stores their secret.
+db.transaction(() => {
+  for (const row of db.prepare("SELECT token FROM password_reset_tokens WHERE token NOT LIKE 'sha256:%'").all()) {
+    db.prepare('UPDATE password_reset_tokens SET token=? WHERE token=?').run(resetDigest(row.token), row.token);
+  }
+})();
 
 // ── Forgot password ────────────────────────────────────────────────────────
 // Always returns 200 (after a small constant delay) so an unauthenticated caller
@@ -457,7 +471,7 @@ router.post('/forgot-password', rateLimitLogin, wrap(async (req, res) => {
 
   const token = crypto.randomBytes(32).toString('hex');
   const expires = new Date(Date.now() + 60 * 60 * 1000).toISOString(); // 1 hour
-  db.prepare('INSERT INTO password_reset_tokens (token, user_id, expires_at) VALUES (?, ?, ?)').run(token, user.id, expires);
+  db.prepare('INSERT INTO password_reset_tokens (token, user_id, expires_at) VALUES (?, ?, ?)').run(resetDigest(token), user.id, expires);
 
   const baseUrl = linkBase(req);
   try {
@@ -476,17 +490,21 @@ router.post('/forgot-password', rateLimitLogin, wrap(async (req, res) => {
 }));
 
 // ── Reset password (via token) ─────────────────────────────────────────────
-router.post('/reset-password', wrap((req, res) => {
+router.post('/reset-password', publicAuthLimit, wrap((req, res) => {
   const { token, password } = req.body;
   if (!token || !password) return res.status(400).json({ error: 'Token and password required' });
   { const pwErr = validatePassword(password); if (pwErr) return res.status(400).json({ error: pwErr }); }
 
-  const row = db.prepare('SELECT * FROM password_reset_tokens WHERE token = ?').get(token);
+  const row = db.prepare('SELECT * FROM password_reset_tokens WHERE token = ?').get(resetDigest(token));
   if (!row || row.used) return res.status(400).json({ error: 'Invalid or expired reset link' });
   if (new Date(row.expires_at) < new Date()) return res.status(400).json({ error: 'Reset link has expired' });
 
-  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(bcrypt.hashSync(password, 12), row.user_id);
-  db.prepare('UPDATE password_reset_tokens SET used = 1 WHERE token = ?').run(token);
+  db.transaction(() => {
+    const consumed = db.prepare('UPDATE password_reset_tokens SET used=1 WHERE token=? AND used=0').run(resetDigest(token));
+    if (consumed.changes !== 1) throw new Error('Reset token already used');
+    db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(bcrypt.hashSync(password, 12), row.user_id);
+    db.prepare('UPDATE password_reset_tokens SET used=1 WHERE user_id=?').run(row.user_id);
+  })();
 
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(row.user_id);
   res.cookie('nt_token', signToken(user), COOKIE_OPTS);
@@ -547,7 +565,7 @@ router.delete('/invites/:token', requireAuth, requireAdmin, wrap((req, res) => {
 }));
 
 // ── Accept invite ──────────────────────────────────────────────────────────
-router.post('/accept-invite', wrap((req, res) => {
+router.post('/accept-invite', publicAuthLimit, wrap((req, res) => {
   const { token, username, password, full_name } = req.body;
   if (!token || !username || !password) return res.status(400).json({ error: 'Token, username and password required' });
   { const pwErr = validatePassword(password); if (pwErr) return res.status(400).json({ error: pwErr }); }
@@ -587,7 +605,7 @@ router.get('/validate-token', wrap((req, res) => {
   if (!token || !type) return res.status(400).json({ error: 'token and type required' });
 
   if (type === 'reset') {
-    const row = db.prepare('SELECT * FROM password_reset_tokens WHERE token = ?').get(token);
+    const row = db.prepare('SELECT * FROM password_reset_tokens WHERE token = ?').get(resetDigest(token));
     if (!row || row.used || new Date(row.expires_at) < new Date()) return res.status(400).json({ error: 'Invalid or expired link' });
     const user = db.prepare('SELECT username FROM users WHERE id = ?').get(row.user_id);
     return res.json({ ok: true, username: user?.username });

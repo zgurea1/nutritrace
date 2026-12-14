@@ -7,7 +7,7 @@
 import { Router } from 'express';
 import { wrap } from '../logger.js';
 import { logger } from '../logger.js';
-import { signToken, sessionMaxAge, requireAuth, userMgmtActive } from '../middleware/auth.js';
+import { signToken, sessionMaxAge, revokeSession, requireAuth, userMgmtActive } from '../middleware/auth.js';
 import { claimAnonymousData } from '../lib/claim-anonymous-data.js';
 import {
   listProviders, publicProvider, getProvider, getClient,
@@ -264,6 +264,7 @@ function _redirectToLogin(res, returnPath, error, ok) {
  * redirect to the IdP's end_session_endpoint when available.
  */
 router.post('/logout', wrap(async (req, res) => {
+  revokeSession(req.authVia === 'bearer' ? req.headers.authorization?.slice(7) : req.cookies?.nt_token);
   const raw = req.cookies?.[LOGOUT_COOKIE];
   res.clearCookie('nt_token');
   res.clearCookie(LOGOUT_COOKIE);

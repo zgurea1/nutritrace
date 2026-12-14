@@ -33,8 +33,10 @@ RUN npm ci --omit=dev
 # Match the Debian release and architecture used for native dependencies.
 FROM debian:bookworm-slim
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates libatomic1 libstdc++6 \
+ && apt-get install -y --no-install-recommends ca-certificates libatomic1 libstdc++6 gosu passwd \
  && rm -rf /var/lib/apt/lists/*
+RUN groupadd --gid 10001 mealtime && useradd --uid 10001 --gid 10001 --no-create-home mealtime
+ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=server-deps /usr/local/bin/node /usr/local/bin/node
 COPY --from=server-deps /app/node_modules ./node_modules
@@ -65,5 +67,6 @@ COPY --from=build /app/package.json ./package.json
 ARG APP_VERSION=""
 ENV TRACEAPPS_APP_VERSION=${APP_VERSION}
 EXPOSE 3001
+HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3001)+(process.env.BASE_URL||'')+'/api/auth/status').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["node", "index.js"]

@@ -1,3 +1,4 @@
+import { registerUpload } from './upload-access.js';
 /**
  * image-localizer.js — Download external images to /uploads/ and return local path.
  *
@@ -40,6 +41,12 @@ const _EXT_BY_TYPE = {
  * original — never throws.
  */
 export async function localizeImage(img_url, opts = {}) {
+  const result = await _localizeImage(img_url, opts);
+  // Local references alone cannot establish ownership of another account's file.
+  if (typeof img_url === 'string' && /^(data:|https?:)/.test(img_url) && result !== img_url) registerUpload(result, opts.ownerId);
+  return result;
+}
+async function _localizeImage(img_url, opts = {}) {
   if (!img_url) return img_url;
   if (img_url.startsWith('data:')) return await _localizeDataUrl(img_url);
   if (!img_url.startsWith('http')) return img_url; // Already local

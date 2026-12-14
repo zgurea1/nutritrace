@@ -17,13 +17,13 @@ export function migrateDataUrlImages() {
 async function run() {
   let migrated = 0, failed = 0;
   for (const table of ['foods', 'meals']) {
-    const rows = db.prepare(`SELECT id, img_url FROM ${table} WHERE deleted_at IS NULL AND img_url LIKE 'data:%'`).all();
+    const rows = db.prepare(`SELECT id, user_id, img_url FROM ${table} WHERE deleted_at IS NULL AND img_url LIKE 'data:%'`).all();
     // changed_at triggers make the corrected URL visible to Android pulls.
     // Preserve updated_at (the edit time) and never overwrite a concurrent edit.
     const update = db.prepare(`UPDATE ${table} SET img_url = ? WHERE id = ? AND img_url = ?`);
     for (const row of rows) {
       try {
-        const image = await localizeImage(row.img_url);
+        const image = await localizeImage(row.img_url, { ownerId: row.user_id });
         if (!image || /^data:/i.test(image)) throw new Error('Image conversion failed');
         migrated += update.run(image, row.id, row.img_url).changes;
       } catch {

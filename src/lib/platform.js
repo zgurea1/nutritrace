@@ -152,6 +152,19 @@ export function explainConnectError(rawError, serverUrl) {
  * In-memory image cache map: server URL → local file URI.
  * Populated during sync by loadImageMap(). Used by resolveAssetUrl() synchronously.
  */
+let imageAccessToken = null;
+export function setImageAccessToken(token) { imageAccessToken = token || null; }
+function withImageAccess(url) {
+  if (!imageAccessToken) return url;
+  try {
+    const target = new URL(url), server = new URL(getServerUrl());
+    const relative = target.pathname.slice(server.pathname.replace(/\/$/,'').length);
+    if (target.origin !== server.origin || !/^\/(uploads\/|api\/mealtime\/images\/)/.test(relative)) return url;
+    target.searchParams.set('image_ticket',imageAccessToken);
+    target.searchParams.set('image_policy','2');
+    return target.href;
+  } catch { return url; }
+}
 let _imageMap = {};
 
 // Files under these public/ directories are copied into the Capacitor bundle.
@@ -233,6 +246,13 @@ export function iconUrl(path) {
 const _webviewOrigin = typeof window !== 'undefined' ? window.location.origin : '';
 
 export function resolveAssetUrl(path) {
+  const resolved = resolveAssetUrlBase(path);
+  if (!isNative && typeof path === 'string' && path.startsWith('/uploads/') && typeof resolved === 'string') {
+    return resolved + (resolved.includes('?') ? '&' : '?') + 'image_policy=2';
+  }
+  return resolved;
+}
+function resolveAssetUrlBase(path) {
   if (!path) return path;
   if (path.startsWith('data:') || path.startsWith('file:')) return path;
   if (_webviewOrigin && path.startsWith(_webviewOrigin)) return path;
@@ -254,10 +274,10 @@ export function resolveAssetUrl(path) {
     // IMG_ALLOWED list on the server (403 "Domain not allowed") — which is
     // what makes a pasted URL from an arbitrary site render broken after
     // save. See feedback_proxy_images.md for the full write-up.
-    if (path.startsWith('https://')) return path;
+    if (path.startsWith('https://')) return withImageAccess(path);
     // Server-hosted images
-    if (url && !path.startsWith('http')) return url + path;
-    if (path.startsWith('http')) return path;
+    if (url && !path.startsWith('http')) return withImageAccess(url + path);
+    if (path.startsWith('http')) return withImageAccess(path);
   }
   // PWA: prefix server-relative paths with base path so they resolve under
   // the configured subpath instead of the document root.

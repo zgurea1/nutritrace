@@ -1,3 +1,4 @@
+import { registerUpload } from '../lib/upload-access.js';
 import { Router } from 'express';
 import multer from 'multer';
 import path from 'path';
@@ -66,6 +67,7 @@ router.post('/', uploadLimit, (req, res, next) => {
         error: 'File is not a supported image (JPEG, PNG, WebP, GIF, HEIC, AVIF, BMP).',
       });
     }
+    registerUpload(`/uploads/${req.file.filename}`, req.user?.id ?? null);
     res.json({ url: `/uploads/${req.file.filename}` });
   });
 });

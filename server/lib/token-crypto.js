@@ -15,7 +15,7 @@
  * re-written encrypted on the next refresh / sync.
  */
 import crypto from 'crypto';
-import { JWT_SECRET } from '../middleware/auth.js';
+import { TOKEN_ENCRYPTION_SEED } from '../middleware/auth.js';
 
 const PREFIX = 'enc:v1:';
 const SALT   = 'nutritrace.token-crypto.v1';
@@ -23,7 +23,7 @@ const SALT   = 'nutritrace.token-crypto.v1';
 let _key = null;
 function _getKey() {
   if (_key) return _key;
-  const source = process.env.TOKEN_ENC_KEY || JWT_SECRET;
+  const source = process.env.TOKEN_ENC_KEY || TOKEN_ENCRYPTION_SEED;
   // hkdfSync returns ArrayBuffer in some Node versions — coerce to Buffer.
   const out = crypto.hkdfSync('sha256', Buffer.from(source, 'utf8'), Buffer.from(SALT, 'utf8'), Buffer.alloc(0), 32);
   _key = Buffer.isBuffer(out) ? out : Buffer.from(out);

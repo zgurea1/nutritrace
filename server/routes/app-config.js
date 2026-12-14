@@ -140,6 +140,7 @@ router.get('/', requireAuth, requireAdmin, wrap((req, res) => {
 // ── PUT /api/app-config — upsert one key ──────────────────────────────────
 router.put('/', requireAuth, requireAdmin, wrap((req, res) => {
   const { key, value } = req.body;
+  if (key === 'session_hours' && (!Number.isInteger(Number(value)) || Number(value) < 1 || Number(value) > 720)) return res.status(400).json({ error: 'Session duration must be between 1 and 720 hours' });
   if (!ALLOWED_KEYS.has(key)) return res.status(400).json({ error: 'Unknown config key' });
   // Block writes to env-locked sections
   if (key.startsWith('smtp_') && isSmtpEnvLocked()) return res.status(403).json({ error: 'SMTP is configured via environment variables and cannot be changed here.' });

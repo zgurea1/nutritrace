@@ -35,6 +35,7 @@ export const CLAIM_NULL = [
   'sync_deletions',
 ];
 export const CLAIM_ZERO = [
+  'upload_owners',
   'fitbit_tokens', 'google_health_tokens', 'withings_tokens', 'garmin_tokens',
 ];
 export const CLAIM_BOTH = ['wellness_data', 'workouts'];
@@ -105,6 +106,7 @@ export function repairOrphanedData() {
 // (NULL, or the 0 sentinel) belong to single-user mode, which is the state
 // the instance is returning to, so they stay readable.
 const NO_CASCADE_TABLES = [
+  'upload_owners',
   'wellness_data', 'workouts',
   'fitbit_tokens', 'google_health_tokens', 'withings_tokens', 'garmin_tokens',
   'oauth_state',

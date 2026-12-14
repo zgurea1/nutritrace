@@ -68,7 +68,7 @@ test('fails closed on garbage input', { skip: !mod }, () => {
 test('the guard runs before express.static, or it never fires', { skip: !mod }, () => {
   const src = fs.readFileSync(new URL('../server/index.js', import.meta.url), 'utf8');
   const guard = src.indexOf('isPrivateUploadPath(req.path)');
-  const statik = src.indexOf("router.use('/uploads', express.static");
+  const statik = src.indexOf("express.static(uploadsPath");
   assert.ok(guard > -1, 'the guard must be wired into the uploads mount');
   assert.ok(guard < statik, 'the guard must be registered before the static handler');
   // Specifically NOT a prefix route, which is bypassable.
@@ -92,5 +92,6 @@ test('uploads are served with no sniffing and a sandboxing policy', { skip: !mod
   assert.equal(UPLOAD_RESPONSE_HEADERS['X-Content-Type-Options'], 'nosniff');
   assert.match(UPLOAD_RESPONSE_HEADERS['Content-Security-Policy'], /sandbox/);
   const src = fs.readFileSync(new URL('../server/index.js', import.meta.url), 'utf8');
-  assert.match(src, /res\.set\(UPLOAD_RESPONSE_HEADERS\)/);
+  assert.match(src, /\.\.\.UPLOAD_RESPONSE_HEADERS/);
+  assert.match(src, /private, no-store/);
 });

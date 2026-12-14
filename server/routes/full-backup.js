@@ -1,3 +1,4 @@
+import { migrateUploadOwners, registerUpload, uploadName } from '../lib/upload-access.js';
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
@@ -9,7 +10,7 @@ import db from '../db.js';
 import { logger } from '../logger.js';
 import { seedSmtpFromEnv } from '../email.js';
 import { seedAiFromEnv } from '../ai.js';
-import { requireAuth, requireAdmin } from '../middleware/auth.js';
+import { requireAuth, requireAdmin, invalidateAllSessions } from '../middleware/auth.js';
 
 const router = express.Router();
 router.use(requireAuth);
@@ -353,6 +354,16 @@ function restoreFromZip(zip) {
       VALUES (@token, @email, @role, @created_by, @expires_at, @used)
     `);
     for (const i of data.invite_tokens || []) insInvite.run({ email: null, role: 'user', created_by: null, used: 0, ...i });
+    db.prepare('DELETE FROM upload_owners').run();
+    db.prepare("DELETE FROM app_config WHERE key='security_upload_owners_v1'").run();
+    if (Array.isArray(data.upload_owners)) {
+      for (const row of data.upload_owners) {
+        if (uploadName('/uploads/'+row.filename) && (row.user_id === 0 || db.prepare('SELECT 1 FROM users WHERE id=?').get(row.user_id))) registerUpload('/uploads/'+row.filename,row.user_id);
+      }
+      db.prepare("INSERT INTO app_config(key,value) VALUES ('security_upload_owners_v1','1')").run();
+    } else migrateUploadOwners();
+    // Restoring old account hashes must never resurrect an old stolen session.
+    invalidateAllSessions();
   })();
 
   // Restore images — guard against zip-slip and zip-bomb attacks
@@ -414,6 +425,8 @@ function dumpDatabase() {
   // server-side, revisit this and add an opt-out on the restore path so
   // per-device settings don't cross devices.
   return {
+    upload_owners:    db.prepare('SELECT * FROM upload_owners').all(),
+    // revoked_sessions is intentionally excluded: every restored session is invalidated.
     users:            db.prepare('SELECT * FROM users').all(),
     foods:            db.prepare('SELECT * FROM foods').all(),
     meals:            db.prepare('SELECT * FROM meals').all(),

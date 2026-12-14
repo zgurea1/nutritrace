@@ -46,7 +46,7 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     let validationAttempt = 0;
     await recoveryPage.route('**/api/auth/validate-token?**', route => {
       validationAttempt++;
-      return validationAttempt === 1 ? route.fulfill({ status: 503, contentType: 'text/html', body: '<h1>Unavailable</h1>' }) : route.fulfill({ json: { ok: true, username: 'reset-test' } });
+      return validationAttempt === 1 ? route.fulfill({ status: 503, contentType: 'text/html', body: '<h1>Unavailable</h1>' }) : route.fulfill({ json: { ok: true, username: '<img src=x onerror="window.__security_xss=1">' } });
     });
     await recoveryPage.goto(origin + '/#/reset-password?token=browser-test-token');
     await recoveryPage.getByRole('alert').waitFor();
@@ -54,6 +54,8 @@ export async function checkMealTimeBrowser({ token, recipeId, archive, db, realR
     await recoveryPage.getByRole('button', { name: 'Retry', exact: true }).click();
     await recoveryPage.locator('input[type="password"]').first().waitFor();
     assert.equal(validationAttempt, 2);
+    assert.equal(await recoveryPage.locator('img[src="x"]').count(),0,'reset username must be plain text');
+    assert.equal(await recoveryPage.evaluate(() => window.__security_xss),undefined,'injected HTML never executes');
     await publicContext.close();
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
     await context.addCookies([{ name: 'nt_token', value: token, url: origin, sameSite: 'Lax' }]);

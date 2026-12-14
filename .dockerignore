@@ -12,3 +12,8 @@ android
 
 # Private notebook archives, runtime tools and temporary test databases
 .local
+
+# Private persistent session keys and verified pre-upgrade backups
+**/session-signing.key
+**/security-upgrade-backups/
+**/.security-upgrade-v1

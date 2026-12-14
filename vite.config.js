@@ -75,17 +75,9 @@ export default defineConfig({
             }
           },
           {
-            // Food photos served by your own instance. Cache first: an image
-            // never changes under its filename, so this is what makes the
-            // diary and the food list look right offline instead of showing
-            // broken thumbnails (#211).
+            // Private server photos must follow current authorization on every read.
             urlPattern: ({ url }) => url.pathname.includes('/uploads/'),
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'uploads-cache',
-              expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 60 },
-              cacheableResponse: { statuses: [0, 200] },
-            }
+            handler: 'NetworkOnly',
           },
           {
             // Product photos for foods taken from Open Food Facts.

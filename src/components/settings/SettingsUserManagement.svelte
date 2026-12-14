@@ -38,7 +38,7 @@
   let enableUmLoading = false;
 
   // Session Duration (admin-only)
-  let sessionHours = '8760';
+  let sessionHours = '720';
   let sessionSaved = false;
 
   // Password Policy (admin-only) — 'standard' | 'strong'
@@ -110,7 +110,7 @@
         return;
       }
       const cfg = await res.json();
-      sessionHours = cfg.session_hours ?? '8760';
+      sessionHours = String(Math.min(720, Math.max(1, Number(cfg.session_hours) || 720)));
       passwordPolicy = cfg.password_policy || 'standard';
     } catch (e) {
       console.warn('[user-mgmt] loadSessionConfig threw', e);
@@ -621,13 +621,10 @@
           </div>
           <div class="select-wrap" style="width:130px">
             <select class="select sel-sm" bind:value={sessionHours} on:change={saveSessionHours}>
-              <option value="0">{$_('settings.users.session_never')}</option>
               <option value="8">{$_('settings.users.session_8h')}</option>
               <option value="24">{$_('settings.users.session_1d')}</option>
               <option value="168">{$_('settings.users.session_7d')}</option>
               <option value="720">{$_('settings.users.session_30d')}</option>
-              <option value="2160">{$_('settings.users.session_90d')}</option>
-              <option value="8760">{$_('settings.users.session_1y')}</option>
             </select>
           </div>
         </div>

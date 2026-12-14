@@ -65,7 +65,11 @@ test('forgot-password delivers a real reset message to an isolated SMTP catcher'
     const token=db.prepare('SELECT token FROM password_reset_tokens WHERE used=0').get()?.token;
     assert.ok(token);
     const plain=message.replace(/=\r\n/g,'').replace(/=3D/g,'=');
-    assert.ok(plain.includes('https://nutrition.example.invalid/#/reset-password?token='+token));
+    const raw = /reset-password\?token=([a-f0-9]{64})/.exec(plain)?.[1];
+    assert.ok(raw, 'email contains the raw single-use token');
+    const { createHash } = await import('node:crypto');
+    assert.equal(token, 'sha256:' + createHash('sha256').update(raw).digest('hex'));
+    assert.ok(!token.includes(raw), 'database does not store the email token');
     assert.deepEqual(await (await request('unknown@example.invalid')).json(),{ok:true});
     rejectRecipient=true;
     const logged=[];const originalError=console.error;

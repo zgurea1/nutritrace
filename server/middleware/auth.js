@@ -2,49 +2,77 @@ import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import db from '../db.js';
 
-// In production, refuse to start without an explicit JWT_SECRET — silently falling
-// back to a known default would mean every deploy ships forgeable tokens.
-if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
-  console.error('[FATAL] JWT_SECRET is required in production. Generate one with: openssl rand -base64 48');
-  process.exit(1);
-}
-export const JWT_SECRET = process.env.JWT_SECRET || 'nutritrace-dev-secret-change-in-production';
-if (!process.env.JWT_SECRET) {
-  console.warn('[WARN] JWT_SECRET not set — using insecure dev default. Set JWT_SECRET in your environment for production.');
-}
+import { sessionSigningKey, legacyEncryptionSeed } from '../lib/session-signing-key.js';
+export const JWT_SECRET = sessionSigningKey();
+// Existing encrypted integration secrets must survive a session-key upgrade.
+export const TOKEN_ENCRYPTION_SEED = legacyEncryptionSeed(process.env);
 
 /** Returns true if user management is active (at least one user exists) */
 export function userMgmtActive() {
   return db.prepare('SELECT 1 FROM users LIMIT 1').get() != null;
 }
 
-// Default raised from 720h (30 days) to 8760h (1 year) on 2026-06-09 after
-// users with biometric sign-in hit the silent 30-day token expiry. With
-// biometric on, the JWT is essentially a refresh proxy — the actual auth
-// gate is fingerprint/face on app open — so a 30-day expiry forces a
-// password re-login every month without any security benefit. Admins who
-// want shorter sessions still set Settings, Users, Session Duration.
-const DEFAULT_SESSION_HOURS = 8760;
-
-/** Sign a JWT for a user row */
+// Sessions are bounded and tied to the current account credentials and role.
+const DEFAULT_SESSION_HOURS = 720;
+const configuredMax = Number(process.env.MAX_SESSION_HOURS || 720);
+const MAX_SESSION_HOURS = Number.isFinite(configuredMax) && configuredMax > 0
+  ? Math.min(configuredMax, 8760) : DEFAULT_SESSION_HOURS;
+function sessionHours() {
+  const value = db.prepare("SELECT value FROM app_config WHERE key = 'session_hours'").get()?.value;
+  const hours = Number(value);
+  return Math.min(Number.isFinite(hours) && hours > 0 ? hours : DEFAULT_SESSION_HOURS, MAX_SESSION_HOURS);
+}
+export function invalidateAllSessions() {
+  db.prepare("INSERT OR REPLACE INTO app_config(key,value) VALUES ('security_session_epoch',?)").run(crypto.randomBytes(32).toString('hex'));
+}
+function accountStamp(user) {
+  return crypto.createHmac('sha256', JWT_SECRET)
+    .update(JSON.stringify([user.id, user.username, user.password_hash, user.role, user.created_at, db.prepare("SELECT value FROM app_config WHERE key='security_session_epoch'").get()?.value || 'initial'])).digest('hex');
+}
+const tokenHash = token => crypto.createHash('sha256').update(token).digest('hex');
 export function signToken(user) {
-  const cfg = db.prepare("SELECT value FROM app_config WHERE key = 'session_hours'").get();
-  const hours = cfg?.value != null && cfg.value !== '' ? parseInt(cfg.value) : DEFAULT_SESSION_HOURS;
-  const opts = hours > 0 ? { expiresIn: `${hours}h` } : {};
-  return jwt.sign(
-    { id: user.id, username: user.username, role: user.role, csrf: crypto.randomBytes(16).toString('hex') },
-    JWT_SECRET,
-    opts
-  );
+  const current = db.prepare('SELECT * FROM users WHERE id = ?').get(user.id);
+  if (!current) throw new Error('Account no longer exists');
+  return jwt.sign({ id: current.id, username: current.username, role: current.role,
+    sv: accountStamp(current), csrf: crypto.randomBytes(16).toString('hex'),
+    jti: crypto.randomUUID() }, JWT_SECRET, { expiresIn: `${sessionHours()}h` });
+}
+export function sessionMaxAge() { return sessionHours() * 60 * 60 * 1000; }
+export function revokeSession(token) {
+  if (typeof token !== 'string') return;
+  try {
+    const claims = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
+    if (!claims.exp) return;
+    db.prepare('INSERT OR REPLACE INTO revoked_sessions (token_hash, expires_at) VALUES (?,?)')
+      .run(tokenHash(token), claims.exp);
+    db.prepare('DELETE FROM revoked_sessions WHERE expires_at <= ?').run(Math.floor(Date.now()/1000));
+  } catch { /* Unverifiable tokens are already unusable. */ }
+}
+function currentSession(token) {
+  const claims = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
+  if (!claims.exp || !claims.sv || !claims.csrf || claims.scope) return null;
+  const current = db.prepare('SELECT * FROM users WHERE id = ?').get(claims.id);
+  if (!current || claims.sv !== accountStamp(current)) return null;
+  if (db.prepare('SELECT 1 FROM revoked_sessions WHERE token_hash = ?').get(tokenHash(token))) return null;
+  return { ...claims, sessionHash: tokenHash(token), username: current.username, role: current.role };
 }
 
-/** Read session maxAge for cookies (in ms). 0 = max-allowed (default 1 year). */
-const MAX_SESSION_HOURS = parseInt(process.env.MAX_SESSION_HOURS || '8760'); // 1 year default cap
-export function sessionMaxAge() {
-  const cfg = db.prepare("SELECT value FROM app_config WHERE key = 'session_hours'").get();
-  const raw = cfg?.value != null && cfg.value !== '' ? parseInt(cfg.value) : DEFAULT_SESSION_HOURS;
-  const hours = raw > 0 ? Math.min(raw, MAX_SESSION_HOURS) : MAX_SESSION_HOURS;
-  return hours * 60 * 60 * 1000;
+// This capability can read authorized image routes only, never other APIs.
+export function signImageTicket(user) {
+  const current = db.prepare('SELECT * FROM users WHERE id=?').get(user.id);
+  if (!current || !user.sessionHash) return null;
+  return jwt.sign({ id: current.id, sv: accountStamp(current), scope: 'images', parent: user.sessionHash },
+    JWT_SECRET, { expiresIn: Math.min(3600, Math.max(1, user.exp - Math.floor(Date.now()/1000))) });
+}
+export function imageTicketUser(token) {
+  if (typeof token !== 'string') return null;
+  try {
+    const claims = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
+    const user = db.prepare('SELECT * FROM users WHERE id=?').get(claims.id);
+    if (claims.scope !== 'images' || !claims.parent || !user || claims.sv !== accountStamp(user)) return null;
+    if (db.prepare('SELECT 1 FROM revoked_sessions WHERE token_hash=?').get(claims.parent)) return null;
+    return { id: user.id, role: user.role };
+  } catch { return null; }
 }
 
 // A bearer token is ours when its signature verifies with our secret,
@@ -53,7 +81,7 @@ export function sessionMaxAge() {
 // jsonwebtoken checks the signature before the times, so an expiry error
 // means the signature held.
 function _ourBearer(token) {
-  try { return { user: jwt.verify(token, JWT_SECRET) }; } catch (e) {
+  try { return { user: currentSession(token) }; } catch (e) {
     return e?.name === 'TokenExpiredError' || e?.name === 'NotBeforeError' ? { user: null } : null;
   }
 }
@@ -72,7 +100,7 @@ export function authenticate(req, res, next) {
   if (ours) { req.user = ours.user; req.authVia = 'bearer'; return next(); }
   const cookie = req.cookies?.nt_token;
   req.user = null;
-  if (cookie) { try { req.user = jwt.verify(cookie, JWT_SECRET); } catch { /* no session */ } }
+  if (cookie) { try { req.user = currentSession(cookie); } catch { /* no session */ } }
   req.authVia = req.user ? 'cookie' : null;
   next();
 }

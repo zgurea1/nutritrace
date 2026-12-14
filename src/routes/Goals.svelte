@@ -1,4 +1,5 @@
 <script>
+  import { escapeHtmlValues } from '../lib/escape-html.js';
   import { locale as uiActiveLocale } from 'svelte-i18n';
   import { _ as uiLocaleText } from 'svelte-i18n';
   import { translateUiText } from '../lib/ui-text.js';
@@ -803,11 +804,11 @@
             {#if _adaptive?.ready}
               {@const _tdeeE = Nutrition.displayEnergy(_adaptive.tdee, $energyUnit)}
               <div class="adaptive-sub">
-                {@html $_('goals_page.adaptive.learned', { values: { value: _tdeeE.value.toLocaleString(), unit: _tdeeE.unit, trend: (_adaptive.trendKgPerWeek > 0 ? '+' : '') + _adaptive.trendKgPerWeek } })}
+                {@html $_('goals_page.adaptive.learned', { values: escapeHtmlValues({ value: _tdeeE.value.toLocaleString(), unit: _tdeeE.unit, trend: (_adaptive.trendKgPerWeek > 0 ? '+' : '') + _adaptive.trendKgPerWeek }) })}
               </div>
             {:else}
               <div class="adaptive-sub">
-                {@html $_('goals_page.adaptive.building', { values: { available: _adaptive?.daysAvailable ?? 0, required: _adaptive?.daysRequired ?? 21 } })}
+                {@html $_('goals_page.adaptive.building', { values: escapeHtmlValues({ available: _adaptive?.daysAvailable ?? 0, required: _adaptive?.daysRequired ?? 21 }) })}
               </div>
             {/if}
           </div>
@@ -1436,7 +1437,7 @@
       <div class="sheet-handle"></div>
       <div class="sheet-header"><h3 class="sheet-title">{$_('goals_page.templates.apply_title')}</h3></div>
       <div class="sheet-body">
-        <p>{@html $_('goals_page.templates.apply_confirm', { values: { name: showApplyConfirm.name } })}</p>
+        <p>{@html $_('goals_page.templates.apply_confirm', { values: escapeHtmlValues({ name: showApplyConfirm.name }) })}</p>
         <p class="text-3 text-sm">{$_('goals_page.templates.apply_desc', { values: { count: showApplyConfirm.goalCount || Object.keys(showApplyConfirm.goals).filter(k => showApplyConfirm.goals[k]?.min != null || showApplyConfirm.goals[k]?.max != null).length + (showApplyConfirm.waterGoalMl > 0 ? 1 : 0) } })}</p>
       </div>
       <div class="sheet-footer" style="display:flex;flex-direction:column;gap:8px">

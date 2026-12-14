@@ -19,6 +19,15 @@ db.function('fold', { deterministic: true }, (s) => foldText(s));
 
 // ── Core tables ────────────────────────────────────────────────────────────
 db.exec(`
+  CREATE TABLE IF NOT EXISTS upload_owners (
+    filename TEXT NOT NULL,
+    user_id INTEGER NOT NULL,
+    PRIMARY KEY (filename,user_id)
+  );
+  CREATE TABLE IF NOT EXISTS revoked_sessions (
+    token_hash TEXT PRIMARY KEY,
+    expires_at INTEGER NOT NULL
+  );
   CREATE TABLE IF NOT EXISTS users (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     username      TEXT UNIQUE NOT NULL,

@@ -60,6 +60,10 @@ export function installRequestIdFetch() {
     }
 
     const method = String(init.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
+    // Central protection for every same-server cookie write, including auth forms.
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && !headers.has('X-CSRF-Token')) {
+      try { const csrf = localStorage.getItem('nt:csrf'); if (csrf) headers.set('X-CSRF-Token', csrf); } catch {}
+    }
     const path = (() => { try { return new URL(rawUrl, window.location.href).pathname; } catch { return '[invalid URL]'; } })();
     const startedAt = Date.now();
 

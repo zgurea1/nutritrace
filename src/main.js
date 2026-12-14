@@ -5,6 +5,10 @@ import { APP_VERSION } from './lib/version.js';
 import { installRequestIdFetch } from './lib/request-id-fetch.js';
 setAppVersion(APP_VERSION);
 installRequestIdFetch();
+// Remove legacy publicly cached uploads; the new worker uses NetworkOnly.
+if (typeof caches !== 'undefined') caches.keys().then(keys => Promise.all(
+  keys.filter(key => key === 'uploads-cache' || key.startsWith('uploads-cache-')).map(key => caches.delete(key))
+)).catch(() => {});
 import { startViewportProbe } from './lib/viewport-probe.js';
 startViewportProbe();
 // Exposed for iconUrl() in platform.js: appended to every icon <img>

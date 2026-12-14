@@ -25,4 +25,16 @@ for file_var in $(env | sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*_FILE\)=.*/\1/p'); do
   unset "$file_var"
 done
 
+# Existing root-owned volumes are preserved; the application drops privileges.
+if [ "$(id -u)" = "0" ]; then
+  for data_dir in /data/db /data/uploads; do
+    mkdir -p "$data_dir"
+    chown -R 10001:10001 "$data_dir"
+  done
+  chmod 0700 /data/db
+  find /data/db -type f -name '*.db*' -exec chmod 0600 {} +
+  gosu mealtime node /app/scripts/security-backup.js
+  exec gosu mealtime "$@"
+fi
+node /app/scripts/security-backup.js
 exec "$@"

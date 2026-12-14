@@ -1,9 +1,10 @@
 import { writable } from 'svelte/store';
 import { loadServerSettings } from './settings.js';
-import { isNative, getServerUrl, getAuthToken, apiUrl as _apiUrl } from '../lib/platform.js';
+import { isNative, getServerUrl, getAuthToken, setImageAccessToken, apiUrl as _apiUrl } from '../lib/platform.js';
 
 function _authHeaders() {
   const h = {};
+  try { const csrf = localStorage.getItem('nt:csrf'); if (csrf) h['X-CSRF-Token'] = csrf; } catch {}
   if (isNative && getServerUrl()) {
     const token = getAuthToken();
     if (token) h['Authorization'] = `Bearer ${token}`;
@@ -122,6 +123,7 @@ async function _fetchAuthFromServer() {
     ]);
     const statusData = await statusRes.json();
     const meData     = await meRes.json();
+    setImageAccessToken(meData.image_token);
     const user       = meData.user || null;
     const active     = !!statusData.active;
     userMgmtActive.set(active);
@@ -207,6 +209,7 @@ async function _refreshAuthFromServer() {
       }
       if (!meRes.ok) return; // actual server error — keep cached auth
       const meData     = await meRes.json();
+      setImageAccessToken(meData.image_token);
       const user       = meData.user || null;
       if (meData.features) serverFeatures.set(meData.features);
       if (!user) return; // don't clear auth on native — keep cached user
@@ -272,6 +275,7 @@ export async function handleOidcCallback() {
 }
 
 export async function logout() {
+  setImageAccessToken(null);
   let logoutUrl = null;
   // Native: the phone keeps its copy of the account, so signing back in to
   // the same account picks up where it left off. Send what's waiting first,
@@ -392,4 +396,9 @@ export async function logout() {
       window.location.href = logoutUrl;
     }
   }
+}
+
+// Native image capabilities expire independently of the long-lived account session.
+if (isNative && typeof window !== 'undefined') {
+  setInterval(() => { if (getServerUrl() && getAuthToken()) _refreshAuthFromServer(); }, 30 * 60 * 1000);
 }

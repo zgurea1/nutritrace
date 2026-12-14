@@ -228,8 +228,14 @@ async function account(name, admin) {
   const r = await fetch(base + '/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(admin ? { Authorization: `Bearer ${admin}` } : {}) }, body: JSON.stringify({ username: name, password: 'Str0ng-Pass-77!x' }) });
   if (!admin) return (await http(null, 'POST', '/api/auth/login', { username: name, password: 'Str0ng-Pass-77!x' })).token;
   const { user } = await r.json();
-  const jwt = createRequire(new URL('../server/package.json', import.meta.url))('jsonwebtoken');
-  return jwt.sign({ id: user.id, username: user.username, role: user.role, csrf: 'test' }, JWT_SECRET, { expiresIn: '1h' });
+  assert.equal(r.status,200,'admin can create the fixture account');
+  // Issue the fixture token through the real signer: sessions now carry a
+  // current credential stamp and cannot be constructed as legacy JWTs.
+  const issued = spawnSync(process.execPath, ['--input-type=module','-e',
+    "const {signToken}=await import('./server/middleware/auth.js');console.log('SESSION:'+signToken({id:Number(process.argv[1])}));", String(user.id)],
+    {cwd:root,env:{...process.env,DB_PATH:join(dir,'server.db'),JWT_SECRET,NODE_ENV:'test'},encoding:'utf8'});
+  assert.equal(issued.status,0,issued.stderr);
+  return issued.stdout.split('SESSION:')[1].trim();
 }
 const q = (sql, ...a) => sqlite.prepare(sql).all(...a);
 

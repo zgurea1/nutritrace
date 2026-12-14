@@ -44,8 +44,9 @@ import nutritionImportRoutes from './routes/nutrition-import.js';
 import offLocalRoutes from './routes/off-local.js';
 import updatesRoutes  from './routes/updates.js';
 import { logger }   from './logger.js';
-import { authenticate, userMgmtActive } from './middleware/auth.js';
+import { authenticate, userMgmtActive, imageTicketUser } from './middleware/auth.js';
 import { csrfProtect } from './middleware/csrf.js';
+import { corsProtection, securityHeaders } from './middleware/security.js';
 import { makeRateLimiter } from './middleware/rate-limit.js';
 import {
   captureRequestTraceBody,
@@ -62,6 +63,7 @@ import { APP_VERSION } from './routes/version-source.js';
 
 // Initialise DB (runs schema)
 import db from './db.js';
+import { uploadContext, uploadName, canReadUpload, migrateUploadOwners } from './lib/upload-access.js';
 import { isPrivateUploadPath, UPLOAD_RESPONSE_HEADERS } from './lib/upload-paths.js';
 
 // Seed config from env vars if provided (env vars take priority over UI)
@@ -72,6 +74,10 @@ initUpdateCheckSetting();
 seedOidcFromEnv();
 
 const app  = express();
+app.disable('x-powered-by');
+// Comma-separated IP/CIDR allowlist only; never trust arbitrary forwarded IPs.
+if (process.env.TRUSTED_PROXIES) app.set('trust proxy', process.env.TRUSTED_PROXIES.split(',').map(s => s.trim()).filter(Boolean));
+app.use(securityHeaders);
 const PORT = process.env.PORT || 3001;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -126,32 +132,7 @@ for (const path of ['/api/foods', '/api/meals', '/api/auth/profile']) {
 router.use(express.json({ limit: '1mb' }));
 router.use(cookieParser());
 
-// CORS — allow cross-origin requests from the Android app and same-origin.
-// Capacitor WebView origins we accept:
-//   https://localhost                — legacy default before the hostname flip
-//   http://localhost                 — legacy http scheme
-//   https://app.nutritrace.local     — current app identity (see
-//                                      capacitor.config.ts for why)
-// Same-host origins are always allowed (PWA served from this instance).
-router.use((req, res, next) => {
-  const origin = req.headers.origin;
-  if (origin) {
-    const host = req.headers.host;
-    const isCapacitor = origin === 'https://localhost'
-      || origin === 'http://localhost'
-      || origin === 'https://app.nutritrace.local';
-    const isSameHost = host && origin.includes(host);
-    if (isCapacitor || isSameHost) {
-      res.setHeader('Access-Control-Allow-Origin', origin);
-      res.setHeader('Access-Control-Allow-Credentials', 'true');
-      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-CSRF-Token, X-Request-ID');
-      res.setHeader('Access-Control-Expose-Headers', 'X-Request-ID');
-      if (req.method === 'OPTIONS') return res.sendStatus(204);
-    }
-  }
-  next();
-});
+router.use(corsProtection);
 
 // Serve uploaded images BEFORE auth — images are public (needed for Android WebView
 // which can't send Authorization headers on <img src> requests)
@@ -172,19 +153,31 @@ router.use('/uploads', (req, res, next) => {
   next();
 });
 
-router.use('/uploads', express.static(uploadsPath, {
-  setHeaders(res) { res.set('Cache-Control', 'public, max-age=3600'); res.set(UPLOAD_RESPONSE_HEADERS); }
-}));
-
 // Proxy also before auth — used by Android WebView to load external images
 // (DuckDuckGo, Walmart, etc. block direct WebView requests)
 router.use('/api/proxy', proxyRoutes);
 
 router.use(authenticate);   // attach req.user on every request
+router.use((req,res,next) => uploadContext.run({userId:req.user?.id ?? null},next));
+migrateUploadOwners();
+// Image-only capabilities keep native <img> requests independent of bearer headers.
+router.use(['/uploads', '/api/mealtime/images'], (req,res,next) => {
+  if (!req.user && req.method === 'GET') req.user = imageTicketUser(req.query.image_ticket);
+  next();
+});
+router.use('/uploads', (req,res,next) => {
+  const filename = uploadName('/uploads' + req.path);
+  if (!filename || isPrivateUploadPath(req.path)) return res.sendStatus(404);
+  if (!req.user && (userMgmtActive() || db.prepare("SELECT value FROM app_config WHERE key='single_user_mode'").get()?.value !== '1')) return res.sendStatus(401);
+  if (!canReadUpload(filename, req.user?.id ?? null)) return res.sendStatus(404);
+  res.set({ ...UPLOAD_RESPONSE_HEADERS, 'Cache-Control':'private, no-store' });
+  next();
+}, express.static(uploadsPath, { dotfiles:'deny', index:false }));
+
 // Remember the address an admin uses, so emailed links (password reset,
 // invite, sharing) go there instead of to whatever Host a request claims.
 router.use((req, res, next) => {
-  if (req.user?.role === 'admin') rememberAdminOrigin(req);
+  if (req.user?.role === 'admin' && req.user.sessionHash) rememberAdminOrigin(req);
   next();
 });
 router.use(csrfProtect);   // CSRF protection for cookie-based sessions

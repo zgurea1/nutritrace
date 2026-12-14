@@ -166,3 +166,7 @@ Validation: Vite/PWA build, i18n catalogue check, 2 reset-template tests, 23 SMT
 
 
 14 December 2026 — Dark-theme wordmarks now use transparent backing and CSS inversion with hue preservation; light theme keeps the original artwork. Shared `.mealtime-logo` styling covers login, recovery, invitations, native setup, sidebar and About. Light email templates and OS launcher assets remain unchanged.
+
+## 14 December 2026 — security fixes and compact recovery mail
+
+See SECURITY_HARDENING.md for session revocation, exact origins/CSRF, escaped HTML translations, private upload ownership/native image capabilities, reset-token hashes, verified upgrade backup and container/dependency hardening. The compact reset email removes the redundant hostname/full visible token URL and balances the logo/heading/CTA. Existing credentials and recipe content are preserved; legacy sessions require sign-in after deployment.
